@@ -390,22 +390,30 @@
         if (!file) return;
 
         const reader = new FileReader();
-        reader.onload = (e) => {
-          const content = e.target.result || '';
-          if (!content || typeof content !== 'string') {
-            log?.('Report: open report read failed — empty or unreadable file');
-            return;
-          }
-          const composer = (typeof globalThis !== 'undefined' && globalThis.MME_REPORT_COMPOSER) ||
-                           (typeof window !== 'undefined' && window.MME_REPORT_COMPOSER);
-          if (composer && typeof composer.openReportFromFile === 'function') {
-            composer.openReportFromFile(content);
-          } else {
-            log?.('Report: open report — Composer API not available');
+        reader.onload = async () => {
+          try {
+            const content = reader.result;
+            if (typeof content !== 'string' || !content.trim()) {
+              throw new Error('The selected report file is empty.');
+            }
+
+            const composer = globalThis.MME_REPORT_COMPOSER;
+            if (typeof composer?.openReportFromFile !== 'function') {
+              throw new Error('Report Composer is unavailable.');
+            }
+
+            safeStatus('');
+            await composer.openReportFromFile(content);
+            log('Report: saved file opened in Reader');
+          } catch (error) {
+            const message = error?.message || 'Unknown error';
+            log(`Report: open failed (${message})`);
+            safeStatus(`Could not open report: ${message}`, 'error');
           }
         };
         reader.onerror = () => {
-          log?.('Report: open report read failed — file read error');
+          log('Report: selected file could not be read');
+          safeStatus('Could not read the selected report file.', 'error');
         };
         reader.readAsText(file);
       });

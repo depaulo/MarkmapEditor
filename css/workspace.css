@@ -6510,7 +6510,8 @@ html.dark #workspaceKnowledgeFindFilesSection #workspaceFindFilesTagsToggle:hove
   width: 100%;
   box-sizing: border-box;
   font-family: var(--font-family, system-ui, -apple-system, sans-serif);
-  color: var(--text-primary, var(--mme-text, #1a1a1a));
+  color: var(--text);
+  background-color: var(--bg);
 }
 
 .reportReaderHeader {
@@ -6518,15 +6519,11 @@ html.dark #workspaceKnowledgeFindFilesSection #workspaceFindFilesTagsToggle:hove
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--border-color, var(--mme-border, #cbd5e0));
-  background: var(--bg-surface, var(--mme-bg-surface, #f7fafc));
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--toolbar-border);
+  background-color: var(--toolbar-bg);
+  color: var(--text);
   flex-shrink: 0;
-}
-
-html.dark .reportReaderHeader {
-  background: var(--mme-bg-surface, #2d3748);
-  border-bottom-color: var(--mme-border, #4a5568);
-  color: var(--mme-text, #e2e8f0);
 }
 
 .reportReaderBackButton {
@@ -6535,26 +6532,16 @@ html.dark .reportReaderHeader {
   gap: 6px;
   padding: 6px 12px;
   font-size: 13px;
-  background: var(--bg-button, var(--mme-bg-button, #fff));
-  border: 1px solid var(--border-color, var(--mme-border, #cbd5e0));
-  border-radius: 4px;
+  border: 1px solid var(--btn-border, var(--toolbar-border));
+  border-radius: 6px;
   cursor: pointer;
-  color: var(--text-primary, var(--mme-text, #1a1a1a));
+  color: var(--text);
+  background-color: var(--btn-bg, var(--toolbar-bg));
   flex-shrink: 0;
 }
 
-html.dark .reportReaderBackButton {
-  background: var(--mme-bg-button, #4a5568);
-  border-color: var(--mme-border, #4a5568);
-  color: var(--mme-text, #e2e8f0);
-}
-
 .reportReaderBackButton:hover {
-  background: var(--bg-button-hover, var(--mme-bg-button-hover, #edf2f7));
-}
-
-html.dark .reportReaderBackButton:hover {
-  background: var(--mme-bg-button-hover, #4a5568);
+  background-color: var(--btn-hover, var(--menu-hover));
 }
 
 .reportReaderTitle {
@@ -6567,9 +6554,12 @@ html.dark .reportReaderBackButton:hover {
 .reportReaderStatus {
   font-size: 12px;
   font-weight: 600;
-  color: var(--accent, var(--mme-accent, #2563eb));
+  color: var(--text);
   white-space: nowrap;
   flex-shrink: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--toolbar-border);
+  border-radius: 999px;
 }
 
 html.dark .reportReaderStatus {
@@ -6578,26 +6568,29 @@ html.dark .reportReaderStatus {
 
 .reportReaderPeriod {
   font-size: 13px;
-  color: var(--text-secondary, var(--mme-text-secondary, #718096));
+  color: var(--text);
   white-space: nowrap;
   flex-shrink: 0;
-}
-
-html.dark .reportReaderPeriod {
-  color: var(--mme-text-secondary, #a0aec0);
 }
 
 .reportReaderBody {
   flex: 1;
   overflow: auto;
-  padding: 20px 24px;
+  min-height: 0;
+  padding: clamp(16px, 3vw, 32px);
   box-sizing: border-box;
-  line-height: 1.6;
+  line-height: 1.65;
+  color: inherit;
 }
 
 .reportReaderContent {
   font-size: 14px;
-  max-width: 100%;
+  max-inline-size: 80ch;
+  margin-inline: auto;
+  color: inherit;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 640px) {
@@ -6626,4 +6619,41 @@ html.dark .reportReaderPeriod {
 html.dark .reportReaderContent th,
 html.dark .reportReaderContent td {
   border-color: var(--mme-border, #4a5568);
+}
+
+#workspaceReportPanel .reportOpenReportButton,
+#workspaceReportComposer :is(
+  .reportReaderBackButton,
+  .reportReaderEditButton,
+  .reportReaderSaveButton
+) {
+  padding: 6px 12px;
+  color: var(--text);
+  background-color: var(--btn-bg, var(--toolbar-bg));
+  border: 1px solid var(--btn-border, var(--toolbar-border));
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#workspaceReportPanel .reportOpenReportButton:hover,
+#workspaceReportComposer :is(
+  .reportReaderBackButton,
+  .reportReaderEditButton,
+  .reportReaderSaveButton
+):hover {
+  background-color: var(--btn-hover, var(--menu-hover));
+}
+
+#workspaceReportPanel .reportOpenReportButton:focus-visible,
+#workspaceReportComposer :is(
+  .reportReaderBackButton,
+  .reportReaderEditButton,
+  .reportReaderSaveButton
+):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+#workspaceReportPanel .workspaceReportPreviousNoReports {
+  color: var(--text);
 }

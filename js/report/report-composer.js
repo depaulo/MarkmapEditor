@@ -1773,10 +1773,9 @@ function openReport() {
   renderReaderView(getComposerContainer());
 }
 
-function openReportFromFile(content) {
+async function openReportFromFile(content) {
   if (!content || typeof content !== 'string') {
-    logComposer('No markdown content to open');
-    return;
+    throw new Error('No markdown content to open');
   }
 
   // Parse the frontmatter to recognize a saved report
@@ -1818,6 +1817,25 @@ function openReportFromFile(content) {
     logComposer('Recognized as Markdown (not a report format); opening as read-only');
   }
 
+  // Activate the Report Composer view via the Workspace Host before mutating state.
+  const host = getComposerHost();
+  if (!host || typeof host.switchTo !== 'function') {
+    throw new Error('Report view is unavailable.');
+  }
+
+  const result = await host.switchTo('report-composer', {
+    reason: 'open saved report',
+    context: { openSavedReport: true },
+  });
+
+  if (!result || !['activated', 'noop'].includes(result.status)) {
+    throw new Error(
+      result?.status === 'busy'
+        ? 'The workspace is switching. Try opening the report again.'
+        : 'Could not activate the Report view.'
+    );
+  }
+
   // Restore Composer configuration from the saved report
   restoreReportConfig(reportMetadata);
 
@@ -1837,7 +1855,6 @@ function openReportFromFile(content) {
   var container = getComposerContainer();
   if (!container) return;
   container.innerHTML = '';
-  container.hidden = false;
 
   var period = state.config.period || { startDate: '', endDate: '' };
   var periodNorm = normalizePeriod(period.startDate, period.endDate);
@@ -2064,16 +2081,15 @@ function syncSidebarConfigToComposerIfEmpty() {
   });
 }
 
-function composerActivate() {
-  // Seed Composer config from Sidebar on first open (empty period only).
-  syncSidebarConfigToComposerIfEmpty();
+function composerActivate(context = {}) {
+  const openingSavedReport = context.openSavedReport === true;
+  if (!openingSavedReport) syncSidebarConfigToComposerIfEmpty();
+
   const container = getComposerContainer();
   container.hidden = false;
-  // Suspend the Journal/editor/sidebar presentation (splitters included) so
-  // they are neither visible nor interactive while the Composer is active.
-  // Restored on deactivate (Back). Mirrors html.workspace-index-active.
   document.documentElement.classList.add('report-composer-active');
-  renderComposerView(container);
+
+  if (!openingSavedReport) renderComposerView(container);
   return Object.freeze({ activated: true });
 }
 
