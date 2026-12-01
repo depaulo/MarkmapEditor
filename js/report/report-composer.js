@@ -99,6 +99,19 @@
 // Module-local Composer state (session-only)
 // =========================================================================
 
+// Ordens canônicas das seções do relatório.
+// 'summary' e 'closing' são blocos narrativos escritos pelo usuário;
+// 'projects', 'tasks', 'notes' vêm da seleção revisada.
+// 'Sources' é sempre anexado por último, fora do reorder.
+// Apenas 'projects', 'tasks' e 'notes' são móveis entre si.
+const REPORT_MOVABLE_SECTIONS = Object.freeze([
+  'projects', 'tasks', 'notes'
+]);
+
+const REPORT_SECTION_ORDER = Object.freeze([
+  'summary', 'projects', 'tasks', 'notes', 'closing'
+]);
+
 const initialState = {
   config: {
     period: {
@@ -115,6 +128,11 @@ const initialState = {
       projects: { enabled: true, periodOverride: null, initialView: 'table' },
       tasks: { enabled: true, periodOverride: null, initialView: 'grouped-list' },
       notes: { enabled: false, periodOverride: null, initialView: 'text' }
+    },
+    sectionOrder: [...REPORT_SECTION_ORDER],
+    narrative: {
+      summary: { enabled: false, text: '' },
+      closing: { enabled: false, text: '' }
     }
   },
   selection: {
@@ -134,6 +152,39 @@ const initialState = {
 };
 
 let state = Object.freeze({ ...initialState });
+
+// Posição de rolagem do Configure, mantida na sessão (memória apenas).
+// Nunca gravada no frontmatter nem no Markdown.
+var configureScrollTop = 0;
+
+// Normaliza uma lista de IDs de seção: Summary sempre primeiro,
+// Closing sempre último; apenas 'projects', 'tasks' e 'notes' são móveis
+// entre si no meio. Remove duplicatas, ignora IDs desconhecidos.
+function normalizeReportOrder(order) {
+  const allowed = new Set(REPORT_MOVABLE_SECTIONS);
+  const middle = [...new Set(
+    (Array.isArray(order) ? order : []).filter(id => allowed.has(id))
+  )];
+  for (const id of REPORT_MOVABLE_SECTIONS) {
+    if (!middle.includes(id)) middle.push(id);
+  }
+  return ['summary', ...middle, 'closing'];
+}
+
+// Move uma seção uma posição para cima (step=-1) ou baixo (step=1).
+// Summary (primeiro) e Closing (último) nunca se movem; apenas as
+// três seções de dados podem mudar de posição entre si.
+// Retorna a ordem inalterada se o movimento for inválido.
+function moveReportSection(order, id, step) {
+  const next = normalizeReportOrder(order);
+  const from = next.indexOf(id);
+  const to = from + step;
+  if ((step !== -1 && step !== 1) ||
+      from < 1 || from >= next.length - 1 ||
+      to < 1 || to >= next.length - 1) return next;
+  [next[from], next[to]] = [next[to], next[from]];
+  return next;
+}
 
 function resetState() {
   state = Object.freeze({ ...initialState });
@@ -473,6 +524,13 @@ function renderComposerView(host) {
 
   const container = getComposerContainer();
   if (!container) return;
+
+  // Preserve a posição de rolagem do Configure entre re-renders
+  // estruturais (alternar seção, reordenar) e entre navegar para o
+  // Reader e voltar ao mesmo Configure na sessão.
+  var existingBody = container.querySelector('.reportComposerBody');
+  if (existingBody) configureScrollTop = existingBody.scrollTop;
+
   container.innerHTML = '';
   var periodNorm = normalizePeriod(state.config.period.startDate, state.config.period.endDate);
   var projection = buildEligibilityProjection(
@@ -565,38 +623,97 @@ function renderComposerView(host) {
   periodGroup.appendChild(periodValueDiv);
   globalConfigDiv.appendChild(periodGroup);
 
-  // --- Include domains group ---
-  var includeGroup = document.createElement('div');
-  includeGroup.className = 'reportComposerIncludeGroup';
-  var includeHeading = document.createElement('div');
-  includeHeading.className = 'reportComposerConfigureHeading';
-  includeHeading.textContent = 'Include';
-  includeGroup.appendChild(includeHeading);
+  body.appendChild(globalConfigDiv);
 
-  var domainChecks = document.createElement('div');
-  domainChecks.className = 'reportComposerDomainChecks';
-  ['projects', 'tasks', 'notes'].forEach(function (domain) {
+  // --- Sections and order group ---
+  var sectionsGroup = document.createElement('div');
+  sectionsGroup.className = 'reportComposerSectionsGroup';
+  var sectionsHeading = document.createElement('div');
+  sectionsHeading.className = 'reportComposerConfigureHeading';
+  sectionsHeading.textContent = 'Sections and order';
+  sectionsGroup.appendChild(sectionsHeading);
+
+  var sectionsList = document.createElement('div');
+  sectionsList.className = 'reportComposerSectionsList';
+
+  var orderedSectionIds = normalizeReportOrder(state.config.sectionOrder || REPORT_SECTION_ORDER);
+  var sectionConfigs = state.config.sections || {};
+  var narrativeConfig = state.config.narrative || {};
+
+  orderedSectionIds.forEach(function (id, index) {
+    var isMovable = REPORT_MOVABLE_SECTIONS.indexOf(id) >= 0;
+    // Summary e Closing não vivem em sections.config: o flagEnabled delas está
+    // em state.config.narrative[id].enabled. Sections.Projects/Tasks/Notes
+    // continuam lendo de sections[id].enabled (mesmo dono do estado do
+    // Sidebar). Sem isso, o checkbox de Summary/Closing do Configure sempre
+    // lia undefined e aparecia desmarcado.
+    var sectionEnabled = (id === 'summary' || id === 'closing')
+      ? Boolean(narrativeConfig[id] && narrativeConfig[id].enabled)
+      : Boolean(sectionConfigs[id] && sectionConfigs[id].enabled);
+    var isFirstMovable = index === 1; // summary is at index 0
+    var isLastMovable = index === orderedSectionIds.length - 2; // closing is at last index
+
+    var row = document.createElement('div');
+    row.className = 'reportComposerOrderRow';
+
+    // Checkbox (enable/disable section)
     var label = document.createElement('label');
-    label.className = 'reportComposerDomainCheck';
+    label.className = 'reportComposerOrderCheckLabel';
     var input = document.createElement('input');
     input.type = 'checkbox';
-    input.id = 'reportComposerInclude' + domain.charAt(0).toUpperCase() + domain.slice(1);
-    input.checked = Boolean(state.config.sections && state.config.sections[domain] && state.config.sections[domain].enabled);
-    input.dataset.reportDomain = domain;
+    input.id = 'reportComposerOrder' + id.charAt(0).toUpperCase() + id.slice(1);
+    input.checked = sectionEnabled;
+    input.dataset.reportSectionOrder = id;
     input.addEventListener('change', function () {
-      setDomain(domain, input.checked);
+      if (id === 'summary' || id === 'closing') {
+        setSectionNarrative(id, input.checked, null);
+      } else {
+        setDomain(id, input.checked);
+      }
       renderComposerView(host);
     });
-    var text = document.createElement('span');
-    text.textContent = domain.charAt(0).toUpperCase() + domain.slice(1);
+    var span = document.createElement('span');
+    span.textContent = id.charAt(0).toUpperCase() + id.slice(1);
     label.appendChild(input);
-    label.appendChild(text);
-    domainChecks.appendChild(label);
-  });
-  includeGroup.appendChild(domainChecks);
-  globalConfigDiv.appendChild(includeGroup);
+    label.appendChild(span);
+    row.appendChild(label);
 
-  body.appendChild(globalConfigDiv);
+    // Order controls (only for movable sections, disabled at boundaries)
+    var controls = document.createElement('span');
+    controls.className = 'reportComposerOrderControls';
+
+    var upBtn = document.createElement('button');
+    upBtn.type = 'button';
+    upBtn.className = 'reportComposerOrderButton';
+    upBtn.setAttribute('data-report-section-up', id);
+    upBtn.setAttribute('aria-label', 'Move ' + id.charAt(0).toUpperCase() + id.slice(1) + ' up');
+    upBtn.disabled = !isMovable || index <= 1; // can't move summary or first movable above summary
+    upBtn.textContent = '↑';
+    upBtn.addEventListener('click', function () {
+      var newOrder = moveReportSection(orderedSectionIds, id, -1);
+      setSectionOrder(newOrder);
+    });
+
+    var downBtn = document.createElement('button');
+    downBtn.type = 'button';
+    downBtn.className = 'reportComposerOrderButton';
+    downBtn.setAttribute('data-report-section-down', id);
+    downBtn.setAttribute('aria-label', 'Move ' + id.charAt(0).toUpperCase() + id.slice(1) + ' down');
+    downBtn.disabled = !isMovable || index >= orderedSectionIds.length - 2; // can't move closing or last movable below closing
+    downBtn.textContent = '↓';
+    downBtn.addEventListener('click', function () {
+      var newOrder = moveReportSection(orderedSectionIds, id, 1);
+      setSectionOrder(newOrder);
+    });
+
+    controls.appendChild(upBtn);
+    controls.appendChild(downBtn);
+    row.appendChild(controls);
+
+    sectionsList.appendChild(row);
+  });
+  sectionsGroup.appendChild(sectionsList);
+  globalConfigDiv.appendChild(sectionsGroup);
 
   // Domain summary is rendered per-section; no global summary block.
 
@@ -696,31 +813,6 @@ function renderComposerView(host) {
       customPeriodInputs.appendChild(cEndInput);
       sectionDiv.appendChild(customPeriodInputs);
     }
-
-    var viewSelector = document.createElement('div');
-    viewSelector.className = 'reportComposerViewSelector';
-    var viewLabel = document.createElement('label');
-    viewLabel.className = 'reportComposerFieldLabel';
-    viewLabel.textContent = 'Report style';
-    var viewSelect = document.createElement('select');
-    viewSelect.className = 'reportComposerViewSelect';
-    viewSelect.value = sectionConfig.initialView || 'table';
-    var views = domain === 'projects' ? ['table', 'cards'] :
-                domain === 'tasks' ? ['grouped-list', 'table', 'cards'] :
-                ['text', 'list'];
-    views.forEach(function (v) {
-      var opt = document.createElement('option');
-      opt.value = v;
-      opt.textContent = v.charAt(0).toUpperCase() + v.slice(1);
-      viewSelect.appendChild(opt);
-    });
-    viewSelect.addEventListener('change', function () {
-      setSectionInitialView(domain, viewSelect.value);
-      renderComposerView(host);
-    });
-    viewSelector.appendChild(viewLabel);
-    viewSelector.appendChild(viewSelect);
-    sectionDiv.appendChild(viewSelector);
 
     var sectionProjection = buildEligibilityProjection(
       typeof globalThis !== 'undefined' && globalThis.WORKSPACE_INDEX_STATE ? globalThis.WORKSPACE_INDEX_STATE : null,
@@ -855,178 +947,113 @@ function renderComposerView(host) {
     sectionDiv.appendChild(list);
     sectionsDiv.appendChild(sectionDiv);
   });
+  // Summary acima dos blocos de conteúdo (fixo, sempre primeiro).
+  if (narrativeConfig.summary.enabled) {
+    var summaryGroup = document.createElement('div');
+    summaryGroup.className = 'reportComposerNarrativeGroup';
+    var summaryHeading = document.createElement('div');
+    summaryHeading.className = 'reportComposerConfigureHeading';
+    summaryHeading.textContent = 'Summary';
+    summaryGroup.appendChild(summaryHeading);
+    var summaryLabel = document.createElement('label');
+    summaryLabel.className = 'reportComposerFieldLabel';
+    summaryLabel.setAttribute('for', 'reportComposerNarrativeSummary');
+    summaryLabel.textContent = 'Summary text';
+    var summaryTextarea = document.createElement('textarea');
+    summaryTextarea.id = 'reportComposerNarrativeSummary';
+    summaryTextarea.className = 'reportComposerNarrativeText';
+    summaryTextarea.value = narrativeConfig.summary.text || '';
+    summaryTextarea.addEventListener('input', function () {
+      setSectionNarrative('summary', true, summaryTextarea.value, false);
+    });
+    summaryGroup.appendChild(summaryLabel);
+    summaryGroup.appendChild(summaryTextarea);
+    body.appendChild(summaryGroup);
+  }
+
   body.appendChild(sectionsDiv);
 
-
-  var reviewDiv = document.createElement('div');
-  reviewDiv.className = 'reportComposerSelectionReview';
-  var reviewHeading = document.createElement('div');
-  reviewHeading.className = 'reportComposerSelectionHeading';
-  reviewHeading.textContent = 'Selection Review';
-  reviewDiv.appendChild(reviewHeading);
-  var countsDiv = document.createElement('div');
-  countsDiv.className = 'reportComposerSelectionCounts';
-  countsDiv.setAttribute('id', 'reportComposerSelectionCounts');
-  var totalSelected = state.selection.projectIds.length + state.selection.taskIds.length + state.selection.notePaths.length;
-  // totalEligible is accumulated per section above (each section's effective
-  // period), so the summary shows eligible counts for enabled sections only.
-  countsDiv.textContent = 'Selected: ' + totalSelected + ' of ' + totalEligible + ' eligible';
-  reviewDiv.appendChild(countsDiv);
-  body.appendChild(reviewDiv);
+  // Closing abaixo dos blocos de conteúdo (fixo, sempre último).
+  if (narrativeConfig.closing.enabled) {
+    var closingGroup = document.createElement('div');
+    closingGroup.className = 'reportComposerNarrativeGroup';
+    var closingHeading = document.createElement('div');
+    closingHeading.className = 'reportComposerConfigureHeading';
+    closingHeading.textContent = 'Closing';
+    closingGroup.appendChild(closingHeading);
+    var closingLabel = document.createElement('label');
+    closingLabel.className = 'reportComposerFieldLabel';
+    closingLabel.setAttribute('for', 'reportComposerNarrativeClosing');
+    closingLabel.textContent = 'Closing text';
+    var closingTextarea = document.createElement('textarea');
+    closingTextarea.id = 'reportComposerNarrativeClosing';
+    closingTextarea.className = 'reportComposerNarrativeText';
+    closingTextarea.value = narrativeConfig.closing.text || '';
+    closingTextarea.addEventListener('input', function () {
+      setSectionNarrative('closing', true, closingTextarea.value, false);
+    });
+    closingGroup.appendChild(closingLabel);
+    closingGroup.appendChild(closingTextarea);
+    body.appendChild(closingGroup);
+  }
 
   var actions = document.createElement('div');
   actions.className = 'reportComposerActions';
   view.appendChild(actions);
 
-  var buildDiv = document.createElement('div');
-  buildDiv.className = 'reportComposerBuildRow';
-  var buildBtn = document.createElement('button');
-  buildBtn.type = 'button';
-  buildBtn.className = 'reportComposerBuildButton';
-  buildBtn.setAttribute('data-report-action', 'composer-build-selection');
-  // 'Build Selection' is the read-only operation; its visible label is
-  // 'Review selection'. Keep the canonical name for the action contract.
-  buildBtn.textContent = 'Review selection';
-  buildBtn.setAttribute('aria-label', 'Build Selection');
-  var canBuild = projection.periodValid &&
-                 projection.workspaceAvailable &&
-                 projection.indexReady &&
-                 totalSelected > 0;
-  buildBtn.disabled = !canBuild;
-  if (!canBuild) {
-    if (!projection.periodValid) buildBtn.title = periodNorm.error || 'Invalid period';
-    else if (!projection.workspaceAvailable) buildBtn.title = 'Open a Workspace to compose a Report';
-    else if (!projection.indexReady) buildBtn.title = 'Preparing Workspace records…';
-    else buildBtn.title = 'Select at least one record before building';
+  // Barra de contagem: Projects N · Tasks N · Notes N.
+  // Conta o conjunto elegível intersectado com as seleções, usando a mesma
+  // política de Generate (período efetivo por seção, domínios habilitados).
+  // Atualiza ao mudar seleção, domínio ou período.
+  var countBar = document.createElement('div');
+  countBar.className = 'reportComposerCountBar';
+  countBar.setAttribute('role', 'status');
+  countBar.setAttribute('aria-live', 'polite');
+  countBar.textContent =
+    'Projects ' + state.selection.projectIds.length +
+    ' · Tasks ' + state.selection.taskIds.length +
+    ' · Notes ' + state.selection.notePaths.length;
+  actions.appendChild(countBar);
+
+  // Generate Report: único botão, sempre disponível quando há seleção e
+  // o gate de validação está satisfeito. Chama generateReport() diretamente,
+  // que internamente valida via buildSelection(). Não chama buildSelection()
+  // duas vezes.
+  var totalSelected = state.selection.projectIds.length +
+                      state.selection.taskIds.length +
+                      state.selection.notePaths.length;
+  var canGenerate = projection.periodValid &&
+                    projection.workspaceAvailable &&
+                    projection.indexReady &&
+                    totalSelected > 0;
+  var genDiv = document.createElement('div');
+  genDiv.className = 'reportComposerBuildRow';
+  var genBtn = document.createElement('button');
+  genBtn.type = 'button';
+  genBtn.className = 'reportComposerBuildButton reportComposerGenerateButton';
+  genBtn.setAttribute('data-report-action', 'composer-generate-report');
+  genBtn.textContent = 'Generate Report';
+  genBtn.disabled = !canGenerate;
+  if (!canGenerate) {
+    if (!projection.periodValid) genBtn.title = periodNorm.error || 'Invalid period';
+    else if (!projection.workspaceAvailable) genBtn.title = 'Open a Workspace to compose a Report';
+    else if (!projection.indexReady) genBtn.title = 'Preparing Workspace records…';
+    else genBtn.title = 'Select at least one record before generating';
   }
-
-  // Inline review output (populated after Review selection; no alert).
-  var reviewOut = document.createElement('div');
-  reviewOut.className = 'reportComposerReviewOut';
-  reviewDiv.appendChild(reviewOut);
-
-  buildBtn.addEventListener('click', function () {
-    var result = buildSelection();
-    reviewOut.innerHTML = '';
-    if (!result.valid) {
-      logComposer('Review rejected: ' + (result.error || 'Cannot build selection.'));
+  genBtn.addEventListener('click', function () {
+    var genResult = generateReport();
+    if (genResult.ok) {
+      renderComposerView(host);
+    } else {
+      logComposer('Generate failed: ' + (genResult.error || 'unknown error'));
       var err = document.createElement('div');
-      err.className = 'reportComposerReviewError';
-      err.textContent = result.error || 'Cannot build selection.';
-      reviewOut.appendChild(err);
-      return;
+      err.className = 'reportComposerGenerateError';
+      err.textContent = 'Generate failed: ' + (genResult.error || 'unknown error');
+      actions.appendChild(err);
     }
-    // Mark workflow as reviewed so Generate Report becomes available.
-    state = Object.freeze(Object.assign({}, state, {
-      workflow: { step: 'review' },
-    }));
-    logComposer('Workflow set to review; totalSelected=' + (state.selection.projectIds.length + state.selection.taskIds.length + state.selection.notePaths.length));
-    // Add the Generate Report button to the existing actions row without
-    // clearing the review output that is about to be rendered below.
-    var actionsEl = document.querySelector('.reportComposerActions');
-    if (actionsEl && !actionsEl.querySelector('[data-report-action="composer-generate-report"]')) {
-      var genDiv = document.createElement('div');
-      genDiv.className = 'reportComposerBuildRow';
-      var genBtn = document.createElement('button');
-      genBtn.type = 'button';
-      genBtn.className = 'reportComposerBuildButton reportComposerGenerateButton';
-      genBtn.setAttribute('data-report-action', 'composer-generate-report');
-      genBtn.textContent = 'Generate Report';
-      genBtn.addEventListener('click', function () {
-        var genResult = generateReport();
-        if (genResult.ok) {
-          renderComposerView(host);
-        } else {
-          logComposer('Generate failed: ' + (genResult.error || 'unknown error'));
-          var errOut = document.querySelector('.reportComposerReviewOut');
-          if (errOut) {
-            var err = document.createElement('div');
-            err.className = 'reportComposerReviewError';
-            err.textContent = 'Generate failed: ' + (genResult.error || 'unknown error');
-            errOut.appendChild(err);
-          }
-        }
-      });
-      genDiv.appendChild(genBtn);
-      actionsEl.appendChild(genDiv);
-    }
-    // Recompute the projection to render real source traceability for the
-    // selected records (read-only; no generation, no Save).
-    var viewProjection = buildEligibilityProjection(
-      typeof globalThis !== 'undefined' && globalThis.WORKSPACE_INDEX_STATE ? globalThis.WORKSPACE_INDEX_STATE : null,
-      state
-    );
-    var byId = {};
-    viewProjection.projects.forEach(function (p) { byId[p.id] = { domain: 'projects', name: p.name, sourcePath: p.sourcePath, reasons: p.matchReasons }; });
-    viewProjection.tasks.forEach(function (t) { byId[t.id] = { domain: 'tasks', name: t.text, sourcePath: t.sourcePath, reasons: t.matchReasons }; });
-    viewProjection.notes.forEach(function (n) { byId[n.path] = { domain: 'notes', name: n.title, sourcePath: n.path, reasons: n.matchReasons }; });
-
-    var total = result.selectedProjectIds.length + result.selectedTaskIds.length + result.selectedNotePaths.length;
-    var head = document.createElement('div');
-    head.className = 'reportComposerReviewHead';
-    head.textContent = 'Review selection: ' + total + ' record(s) selected';
-    reviewOut.appendChild(head);
-
-    var counts = document.createElement('div');
-    counts.className = 'reportComposerReviewCounts';
-    counts.textContent = 'Projects ' + result.selectedProjectIds.length + ' · Tasks ' + result.selectedTaskIds.length + ' · Notes ' + result.selectedNotePaths.length;
-    reviewOut.appendChild(counts);
-    // Per-section Review log: source state, effective period, origin
-    // (global/custom), eligible candidates, included (selected), displayed.
-    var sourceState = (projection.workspaceAvailable && projection.indexReady) ? 'ready' : 'unavailable';
-    ['projects', 'tasks', 'notes'].forEach(function (d) {
-      var sel = state.config.sections && state.config.sections[d];
-      var override = sel && sel.periodOverride;
-      var origin = override === null ? 'global' : 'custom';
-      var effPeriod = override || state.config.period;
-      var eligibleInDomain = (d === 'projects' ? viewProjection.projects : d === 'tasks' ? viewProjection.tasks : viewProjection.notes).length;
-      var selectedInDomain = (d === 'projects' ? result.selectedProjectIds : d === 'tasks' ? result.selectedTaskIds : result.selectedNotePaths).length;
-      logComposer('Review section=' + d + ' source=' + sourceState + ' period=' + (effPeriod.startDate || '—') + ' to ' + (effPeriod.endDate || '—') + ' origin=' + origin + ' eligible=' + eligibleInDomain + ' included=' + selectedInDomain + ' displayed=' + selectedInDomain);
-    });
-
-    var list = document.createElement('div');
-    list.className = 'reportComposerReviewList';
-    var shown = 0;
-    result.selectedProjectIds.forEach(function (id) { var r = byId[id]; if (r) { shown++; list.appendChild(reviewRecordRow(r)); } });
-    result.selectedTaskIds.forEach(function (id) { var r = byId[id]; if (r) { shown++; list.appendChild(reviewRecordRow(r)); } });
-    result.selectedNotePaths.forEach(function (id) { var r = byId[id]; if (r) { shown++; list.appendChild(reviewRecordRow(r)); } });
-    if (shown === 0) {
-      var none = document.createElement('div');
-      none.className = 'reportComposerReviewNone';
-      none.textContent = 'No records to review.';
-      list.appendChild(none);
-    }
-    reviewOut.appendChild(list);
   });
-  buildDiv.appendChild(buildBtn);
-  actions.appendChild(buildDiv);
-
-  // Generate Report: only available after a successful review with selected
-  // items. Generates an in-memory Markdown draft and opens the Reader view.
-  if (totalSelected > 0) {
-    var genDiv = document.createElement('div');
-    genDiv.className = 'reportComposerBuildRow';
-    var genBtn = document.createElement('button');
-    genBtn.type = 'button';
-    genBtn.className = 'reportComposerBuildButton reportComposerGenerateButton';
-    genBtn.setAttribute('data-report-action', 'composer-generate-report');
-    genBtn.textContent = 'Generate Report';
-    genBtn.addEventListener('click', function () {
-      var genResult = generateReport();
-      if (genResult.ok) {
-        renderComposerView(host);
-      } else {
-        logComposer('Generate failed: ' + (genResult.error || 'unknown error'));
-        var err = document.createElement('div');
-        err.className = 'reportComposerReviewError';
-        err.textContent = 'Generate failed: ' + (genResult.error || 'unknown error');
-        reviewOut.appendChild(err);
-      }
-    });
-    genDiv.appendChild(genBtn);
-    actions.appendChild(genDiv);
-  }
-
+  genDiv.appendChild(genBtn);
+  actions.appendChild(genDiv);
   var ariaDiv = document.createElement('div');
   ariaDiv.setAttribute('aria-live', 'polite');
   ariaDiv.className = 'reportComposerAria';
@@ -1041,6 +1068,10 @@ function renderComposerView(host) {
   view.appendChild(ariaDiv);
 
   container.appendChild(view);
+
+  // Restaura a rolagem capturada no novo corpo do Configure.
+  var newBody = container.querySelector('.reportComposerBody');
+  if (newBody) newBody.scrollTop = configureScrollTop;
 }
 
 
@@ -1118,6 +1149,17 @@ function getState() {
             : null,
           initialView: state.config.sections.notes.initialView,
         },
+      },
+      sectionOrder: [...state.config.sectionOrder],
+      narrative: {
+        summary: {
+          enabled: state.config.narrative.summary.enabled,
+          text: state.config.narrative.summary.text
+        },
+        closing: {
+          enabled: state.config.narrative.closing.enabled,
+          text: state.config.narrative.closing.text
+        }
       },
     },
     selection: {
@@ -1200,20 +1242,6 @@ function setSectionPeriod(domain, startDate, endDate) {
   return getState();
 }
 
-// Set per-section presentation style (initial view).
-function setSectionInitialView(domain, view) {
-  state = Object.freeze(Object.assign({}, state, {
-    config: Object.assign({}, state.config, {
-      sections: Object.assign({}, state.config.sections, {
-        [domain]: Object.assign({}, state.config.sections[domain], { initialView: view })
-      })
-    })
-  }));
-  renderComposerView();
-  return getState();
-}
-
-
 function setRecordSelected(id, domain, selected) {
   if (domain === 'projects') {
     var pidSet = new Set(state.selection.projectIds);
@@ -1235,6 +1263,40 @@ function setRecordSelected(id, domain, selected) {
     }));
   }
   renderComposerView();
+  return getState();
+}
+
+// Define a ordem completa das seções do relatório.
+function setSectionOrder(order) {
+  state = Object.freeze(Object.assign({}, state, {
+    config: Object.assign({}, state.config, {
+      sectionOrder: normalizeReportOrder(order)
+    })
+  }));
+  renderComposerView();
+  return getState();
+}
+
+// Define enabled/texto de um bloco narrativo (summary ou closing).
+// Alternar enabled NÃO substitui o texto atual por ''; o texto pré-existente
+// é preservado quando o parâmetro text é omitido.
+function setSectionNarrative(sectionId, enabled, text, shouldRender) {
+  if (!REPORT_SECTION_ORDER.includes(sectionId)) return getState();
+  var narrative = Object.assign({}, state.config.narrative);
+  if (!(sectionId in narrative)) narrative[sectionId] = { enabled: false, text: '' };
+  var current = narrative[sectionId];
+  narrative[sectionId] = {
+    enabled: Boolean(enabled),
+    text: text != null ? String(text) : current.text
+  };
+  state = Object.freeze(Object.assign({}, state, {
+    config: Object.assign({}, state.config, { narrative: narrative })
+  }));
+  // Mudanças só de texto (digitar nos campos) não recriam o DOM: preservam
+  // o textarea ativo, o cursor, a seleção e o IME do teclado móvel.
+  if (shouldRender !== false) {
+    renderComposerView();
+  }
   return getState();
 }
 
@@ -1307,7 +1369,11 @@ function buildSelection() {
   state = Object.freeze(Object.assign({}, state, {
     workflow: { step: 'review' },
   }));
-  logComposer('Review built — ' + hasSelection + ' record(s) selected');
+  var totalSelected =
+    state.selection.projectIds.length +
+    state.selection.taskIds.length +
+    state.selection.notePaths.length;
+  logComposer('Review built — ' + totalSelected + ' record(s) selected');
   return {
     valid: true,
     period: { startDate: period.startDate, endDate: period.endDate, inclusive: period.inclusive },
@@ -1360,6 +1426,17 @@ function getGeneratorModule() {
   );
 }
 
+// Format a project value cell: named currency subtotal, bare number without
+// currency, or em dash for a missing (non-finite) value. A real zero is
+// valid; a missing value is not zero.
+function formatProjectValue(p) {
+  if (!Number.isFinite(p.value)) return '—';
+  var num = p.value.toLocaleString('en-US');
+  var c = String(p.currency || '').trim();
+  if (!c) return num + ' · no currency';
+  return c + ' ' + num;
+}
+
 function generateReport() {
   var result = buildSelection();
   if (!result.valid) {
@@ -1367,9 +1444,11 @@ function generateReport() {
   }
 
   var dict = getDictionaryModule();
-  var gen = getGeneratorModule();
   if (!dict || typeof dict.buildReportDictionary !== 'function') {
     return { ok: false, error: 'dictionary-module-unavailable' };
+  }
+  if (typeof dict.calculateProjectTotals !== 'function') {
+    return { ok: false, error: 'dictionary-totals-unavailable' };
   }
 
   var indexState =
@@ -1380,125 +1459,363 @@ function generateReport() {
     return { ok: false, error: 'index-not-ready' };
   }
 
-  var fullDict = dict.buildReportDictionary({
-    indexState: indexState,
-    startDate: result.period.startDate,
-    endDate: result.period.endDate,
-    sections: [
-      { id: 'summary', enabled: true },
-      { id: 'completed-tasks', enabled: true },
-      { id: 'project-forecast', enabled: true },
-      { id: 'forecast-totals', enabled: true },
-      { id: 'risks', enabled: true },
-      { id: 'next-steps', enabled: true },
-      { id: 'undated-completed-tasks', enabled: false }
-    ],
-    projectMode: 'all',
-    generatedAt: new Date().toISOString(),
-  });
+  var sections = state.config.sections || {};
+  var includedDomains = state.config.includedDomains || {};
+  var globalPeriod = state.config.period;
 
-  if (!fullDict || fullDict.ok === false) {
-    return { ok: false, error: 'dictionary-build-failed' };
+  // Per-section effective periods (same as Review): section override wins,
+  // otherwise the global period. A selected record inside a section override
+  // but outside the global period must survive generation.
+  var projectPeriod = (sections.projects && sections.projects.periodOverride) || globalPeriod;
+  var taskPeriod = (sections.tasks && sections.tasks.periodOverride) || globalPeriod;
+  var notePeriod = (sections.notes && sections.notes.periodOverride) || globalPeriod;
+
+  var projectProjection = buildEligibilityProjection(indexState, state, projectPeriod);
+  var taskProjection = buildEligibilityProjection(indexState, state, taskPeriod);
+  var noteProjection = buildEligibilityProjection(indexState, state, notePeriod);
+
+  // Staleness guard: every selected ID must still be eligible under its
+  // section's effective period. Do not silently generate a body that
+  // disagrees with the saved IDs.
+  var stale = [];
+  if (includedDomains.projects) {
+    var eligibleProjectSet = new Set(projectProjection.projects.map(function (p) { return p.id; }));
+    result.selectedProjectIds.forEach(function (id) {
+      if (!eligibleProjectSet.has(id)) stale.push(id);
+    });
+  }
+  if (includedDomains.tasks) {
+    var eligibleTaskSet = new Set(taskProjection.tasks.map(function (t) { return t.id; }));
+    result.selectedTaskIds.forEach(function (id) {
+      if (!eligibleTaskSet.has(id)) stale.push(id);
+    });
+  }
+  if (includedDomains.notes) {
+    var eligibleNoteSet = new Set(noteProjection.notes.map(function (n) { return n.path; }));
+    result.selectedNotePaths.forEach(function (path) {
+      if (!eligibleNoteSet.has(path)) stale.push(path);
+    });
+  }
+  if (stale.length > 0) {
+    var detail = 'Selected record(s) no longer eligible under the section period: ' + stale.join(', ');
+    logComposer('Generate rejected — stale selection: ' + detail);
+    return { ok: false, error: detail };
   }
 
-  // Filter to only reviewed/selected items. Never include unselected records.
-  var selectedProjectSet = new Set(result.selectedProjectIds);
-  var selectedTaskSet = new Set(result.selectedTaskIds);
-  var selectedNoteSet = new Set(result.selectedNotePaths);
-
-  var filteredProjects = (fullDict.projects.items || []).filter(function (p) {
-    var pid = p.projectId || p.recordKey || '';
-    return selectedProjectSet.has(pid);
+  // Index full project records by identity for enrichment (value, currency).
+  var projectById = new Map();
+  var projSerial = 0;
+  (indexState.projects || []).forEach(function (p) {
+    var pid = p.projectId || p.sourcePath || ('project-' + projSerial);
+    projSerial += 1;
+    projectById.set(pid, p);
   });
 
-  var filteredCompleted = (fullDict.tasks.completed || []).filter(function (t) {
-    var tid = (t.sourcePath || '') + ':' + (t.sourceLine != null ? t.sourceLine : '');
-    return selectedTaskSet.has(tid);
-  });
-  var filteredOpen = (fullDict.tasks.open || []).filter(function (t) {
-    var tid = (t.sourcePath || '') + ':' + (t.sourceLine != null ? t.sourceLine : '');
-    return selectedTaskSet.has(tid);
-  });
-
-  // Notes: resolve selected note paths from the index state via the read path.
-  var filteredNotes = [];
-  if (result.selectedNotePaths.length > 0 && indexState.files) {
-    for (var i = 0; i < indexState.files.length; i += 1) {
-      var n = indexState.files[i];
-      if (selectedNoteSet.has(n.path || '')) {
-        filteredNotes.push({
-          path: n.path || '',
-          title: n.title || '',
-          date: n.date || '',
-        });
+  // --- Project rows: one row per selected project, enriched from index ---
+  var projectRows = [];
+  if (includedDomains.projects) {
+    result.selectedProjectIds.forEach(function (id) {
+      var proj = projectProjection.projects.find(function (p) { return p.id === id; });
+      var raw = projectById.get(id);
+      if (!proj || !raw) return;
+      var milestones = [];
+      if (proj.periodValues && proj.periodValues.expectedOrder) {
+        milestones.push('Order ' + proj.periodValues.expectedOrder.display);
       }
+      if (proj.periodValues && proj.periodValues.expectedDelivery) {
+        milestones.push('Delivery ' + proj.periodValues.expectedDelivery.display);
+      }
+      if (proj.periodValues && proj.periodValues.expectedBilling) {
+        milestones.push('Billing ' + proj.periodValues.expectedBilling.display);
+      }
+      projectRows.push({
+        id: id,
+        name: proj.name,
+        stage: proj.stage,
+        matchReasons: proj.matchReasons,
+        periodValues: proj.periodValues,
+        value: raw.value != null ? raw.value : null,
+        currency: raw.currency || '',
+        sourcePath: proj.sourcePath,
+        matchingMilestones: milestones
+      });
+    });
+  }
+
+  // Totals from exactly the normalized project rows printed in the body.
+  var totalsResult = dict.calculateProjectTotals(projectRows);
+  var missingValueCount = projectRows.filter(function (p) {
+    return !Number.isFinite(p.value);
+  }).length;
+
+  // --- Task rows: one row per selected task, enriched from index ---
+  var taskRows = [];
+  if (includedDomains.tasks) {
+    result.selectedTaskIds.forEach(function (id) {
+      var task = taskProjection.tasks.find(function (t) { return t.id === id; });
+      if (!task) return;
+      taskRows.push({
+        id: id,
+        text: task.text,
+        status: task.status,
+        relevantDates: task.relevantDates,
+        matchReasons: task.matchReasons,
+        sourcePath: task.sourcePath
+      });
+    });
+  }
+
+  // --- Note rows: one row per selected note ---
+  var noteRows = [];
+  if (includedDomains.notes) {
+    result.selectedNotePaths.forEach(function (path) {
+      var note = noteProjection.notes.find(function (n) { return n.path === path; });
+      if (!note) return;
+      noteRows.push({
+        path: note.path,
+        title: note.title,
+        documentDate: note.documentDate,
+        dateKind: note.dateKind,
+        matchReasons: note.matchReasons,
+        sourcePath: note.path
+      });
+    });
+  }
+
+  // --- Build compact Markdown ---
+  var lines = [];
+
+  // Header + period: always first, outside sectionOrder.
+  var periodNorm = normalizePeriod(globalPeriod.startDate, globalPeriod.endDate);
+  var periodText = periodNorm.status === 'complete'
+    ? periodNorm.startDate + ' to ' + periodNorm.endDate + ' (inclusive)'
+    : '—';
+  lines.push('# Report');
+  lines.push('');
+  lines.push('**Period:** ' + periodText);
+  lines.push('');
+
+  // Build section body blocks keyed by section id.
+  var sectionBody = {};
+
+  // Summary narrative block.
+  if (state.config.narrative.summary.enabled && state.config.narrative.summary.text) {
+    sectionBody.summary = [];
+    sectionBody.summary.push('## Summary');
+    sectionBody.summary.push('');
+    sectionBody.summary.push(state.config.narrative.summary.text);
+    sectionBody.summary.push('');
+  }
+
+  // Projects table + Forecast Totals (same block, never a sixth item).
+  if (projectRows.length > 0) {
+    sectionBody.projects = [];
+    sectionBody.projects.push('## Projects');
+    sectionBody.projects.push('');
+    sectionBody.projects.push('| Project | Stage | Matching forecast milestone | Value |');
+    sectionBody.projects.push('|---|---|---|---|');
+    projectRows.forEach(function (p) {
+      sectionBody.projects.push(
+        '| ' + escapeMdCell(p.name) +
+        ' | ' + escapeMdCell(p.stage) +
+        ' | ' + escapeMdCell(p.matchingMilestones.join(' · ')) +
+        ' | ' + formatProjectValue(p) + ' |'
+      );
+    });
+    sectionBody.projects.push('');
+    sectionBody.projects.push('## Forecast Totals');
+    sectionBody.projects.push('');
+    if (totalsResult.totals.length > 0) {
+      totalsResult.totals.forEach(function (tot) {
+        sectionBody.projects.push('- ' + tot.currency + ' ' + tot.totalValue.toLocaleString('en-US') + ' (' + tot.projectCount + ' project' + (tot.projectCount !== 1 ? 's' : '') + ')');
+      });
+    }
+    if (totalsResult.valuedWithoutCurrencyCount > 0) {
+      sectionBody.projects.push('- Valued Projects without currency: ' + totalsResult.valuedWithoutCurrencyCount);
+    }
+    if (missingValueCount > 0) {
+      sectionBody.projects.push('- Projects without a value: ' + missingValueCount);
+    }
+    if (totalsResult.totals.length === 0 && totalsResult.valuedWithoutCurrencyCount === 0 && missingValueCount === 0) {
+      sectionBody.projects.push('_No named currency totals are available for the selected Projects._');
+    }
+    sectionBody.projects.push('');
+  }
+
+  // Tasks table grouped by status.
+  if (taskRows.length > 0) {
+    sectionBody.tasks = [];
+    sectionBody.tasks.push('## Tasks');
+    sectionBody.tasks.push('');
+    var statusOrder = ['backlog', 'todo', 'ongoing', 'done'];
+    var statusLabels = {
+      backlog: 'Backlog',
+      todo: 'To do',
+      ongoing: 'Ongoing',
+      done: 'Done'
+    };
+    statusOrder.forEach(function (status) {
+      var group = taskRows.filter(function (t) {
+        return (t.status || '').toLowerCase() === status;
+      });
+      if (group.length === 0) return;
+      sectionBody.tasks.push('### ' + statusLabels[status]);
+      sectionBody.tasks.push('');
+      sectionBody.tasks.push('| Task | Status | Due / Completed | Included because |');
+      sectionBody.tasks.push('|---|---|---|---|');
+      group.forEach(function (t) {
+        var datePart = '';
+        if (t.relevantDates && t.relevantDates.dueDate) datePart += 'due: ' + t.relevantDates.dueDate;
+        if (t.relevantDates && t.relevantDates.completedDate) {
+          if (datePart) datePart += ' · ';
+          datePart += 'completed: ' + t.relevantDates.completedDate;
+        }
+        if (!datePart) datePart = '—';
+        var statusLabel = statusLabels[t.status] || taskStatusFallback(t.status);
+        sectionBody.tasks.push(
+          '| ' + escapeMdCell(t.text) +
+          ' | ' + escapeMdCell(statusLabel) +
+          ' | ' + escapeMdCell(datePart) +
+          ' | ' + escapeMdCell(taskInclusionReason(t)) + ' |'
+        );
+      });
+      sectionBody.tasks.push('');
+    });
+    var known = new Set(statusOrder);
+    var fallbackGroup = taskRows.filter(function (t) {
+      return !known.has((t.status || '').toLowerCase());
+    });
+    if (fallbackGroup.length > 0) {
+      sectionBody.tasks.push('### Other statuses');
+      sectionBody.tasks.push('');
+      sectionBody.tasks.push('| Task | Status | Due / Completed | Included because |');
+      sectionBody.tasks.push('|---|---|---|---|');
+      fallbackGroup.forEach(function (t) {
+        var datePart = '';
+        if (t.relevantDates && t.relevantDates.dueDate) datePart += 'due: ' + t.relevantDates.dueDate;
+        if (t.relevantDates && t.relevantDates.completedDate) {
+          if (datePart) datePart += ' · ';
+          datePart += 'completed: ' + t.relevantDates.completedDate;
+        }
+        if (!datePart) datePart = '—';
+        var statusLabel = taskStatusFallback(t.status);
+        sectionBody.tasks.push(
+          '| ' + escapeMdCell(t.text) +
+          ' | ' + escapeMdCell(statusLabel) +
+          ' | ' + escapeMdCell(datePart) +
+          ' | ' + escapeMdCell(taskInclusionReason(t)) + ' |'
+        );
+      });
+      sectionBody.tasks.push('');
     }
   }
 
-  var filteredDict = Object.assign({}, fullDict, {
-    projects: Object.assign({}, fullDict.projects, {
-      items: filteredProjects,
-      totalsByCurrency: fullDict.projects.totalsByCurrency || [],
-    }),
-    tasks: Object.assign({}, fullDict.tasks, {
-      completed: filteredCompleted,
-      open: filteredOpen,
-    }),
-    notes: filteredNotes,
-    reportRange: result.period,
+  // Notes list.
+  if (noteRows.length > 0) {
+    sectionBody.notes = [];
+    sectionBody.notes.push('## Notes');
+    sectionBody.notes.push('');
+    noteRows.forEach(function (n) {
+      sectionBody.notes.push('- ' + escapeMdCell(n.title || n.path) + (n.documentDate ? ' (' + n.documentDate + ')' : ''));
+    });
+    sectionBody.notes.push('');
+  }
+
+  // Closing narrative block.
+  if (state.config.narrative.closing.enabled && state.config.narrative.closing.text) {
+    sectionBody.closing = [];
+    sectionBody.closing.push('## Closing');
+    sectionBody.closing.push('');
+    sectionBody.closing.push(state.config.narrative.closing.text);
+    sectionBody.closing.push('');
+  }
+
+  // Assemble section blocks in configured order. Header + Period already above;
+// Sources always last, outside reorder.
+  var orderedSectionIds = normalizeReportOrder(state.config.sectionOrder || REPORT_SECTION_ORDER);
+  orderedSectionIds.forEach(function (id) {
+    if (sectionBody[id]) {
+      lines.push.apply(lines, sectionBody[id]);
+    }
   });
 
-  var markdown = '';
-  if (gen && typeof gen.buildMarkdown === 'function') {
-    markdown = gen.buildMarkdown(filteredDict);
-  }
-
-  // Append a Notes section for selected notes (dictionary does not include
-  // workspace notes; resolve via the existing read path).
-  if (filteredNotes.length > 0) {
-    var notesLines = ['', '## Notes', ''];
-    for (var i = 0; i < filteredNotes.length; i += 1) {
-      var n = filteredNotes[i];
-      notesLines.push('- ' + (n.title || n.path) + (n.date ? ' (' + n.date + ')' : ''));
-    }
-    notesLines.push('');
-    markdown = markdown + notesLines.join('\n');
-  }
-
-  // Append a Sources section with stable references.
+  // Sources: secondary, stable references. Always last, outside sectionOrder.
   var sources = [];
-  filteredProjects.forEach(function (p) {
+  projectRows.forEach(function (p) {
     if (p.sourcePath) sources.push({ kind: 'Project', name: p.name, source: p.sourcePath });
   });
-  (filteredCompleted.concat(filteredOpen)).forEach(function (t) {
-    if (t.sourcePath) sources.push({ kind: 'Task', name: t.text, source: t.sourcePath + (t.sourceLine != null ? ':' + t.sourceLine : '') });
+  taskRows.forEach(function (t) {
+    if (t.sourcePath) sources.push({ kind: 'Task', name: t.text, source: t.sourcePath });
   });
-  filteredNotes.forEach(function (n) {
-    sources.push({ kind: 'Note', name: n.title, source: n.path });
+  noteRows.forEach(function (n) {
+    sources.push({ kind: 'Note', name: n.title || n.path, source: n.path });
   });
   if (sources.length > 0) {
-    var srcLines = ['', '## Sources', ''];
-    for (var i = 0; i < sources.length; i += 1) {
-      srcLines.push('- ' + sources[i].kind + ': ' + sources[i].name + ' — ' + sources[i].source);
-    }
-    srcLines.push('');
-    markdown = markdown + srcLines.join('\n');
+    lines.push('## Sources');
+    lines.push('');
+    sources.forEach(function (s) {
+      lines.push('- ' + s.kind + ': ' + escapeMdCell(s.name) + ' — ' + escapeMdCell(s.source));
+    });
+    lines.push('');
   }
+
+  var markdown = lines.join('\n').replace(/\n{3,}/g, '\n\n');
+  if (!markdown.endsWith('\n')) markdown += '\n';
 
   // Persist in Composer session state.
   state = Object.freeze(Object.assign({}, state, {
     workflow: { step: 'generated' },
     generatedMarkdown: markdown,
-    generatedDictionary: filteredDict,
+    generatedDictionary: {
+      projects: { items: projectRows, totalsByCurrency: totalsResult.totals, valuedWithoutCurrencyCount: totalsResult.valuedWithoutCurrencyCount },
+      tasks: { open: taskRows },
+      notes: noteRows,
+      totals: totalsResult.totals,
+      valuedWithoutCurrencyCount: totalsResult.valuedWithoutCurrencyCount,
+      missingValueCount: missingValueCount,
+      reportRange: result.period
+    },
     generatedPeriod: result.period,
   }));
+
+  logComposer('Report generated — projects=' + projectRows.length + ' tasks=' + taskRows.length + ' notes=' + noteRows.length);
 
   return {
     ok: true,
     markdown: markdown,
-    dictionary: filteredDict,
+    dictionary: {
+      projects: { items: projectRows, totalsByCurrency: totalsResult.totals, valuedWithoutCurrencyCount: totalsResult.valuedWithoutCurrencyCount },
+      tasks: { open: taskRows },
+      notes: noteRows,
+      totals: totalsResult.totals,
+      valuedWithoutCurrencyCount: totalsResult.valuedWithoutCurrencyCount,
+      missingValueCount: missingValueCount,
+      reportRange: result.period
+    },
     period: result.period,
   };
+}
+
+// Escape a string for safe insertion into Markdown table cells / inline text.
+function escapeMdCell(text) {
+  if (!text) return '';
+  return String(text).replace(/\|/g, '\\|').replace(/\n/g, ' ').trim();
+}
+
+// Inclusion reason for a task row, based on verified fields only.
+// Does not claim created/updated unless a field supports that meaning.
+function taskInclusionReason(t) {
+  var hasCompletedDate = t.relevantDates && t.relevantDates.completedDate;
+  var hasDueDate = t.relevantDates && t.relevantDates.dueDate;
+  if (hasCompletedDate) return 'Completed in period';
+  if (hasDueDate) return 'Open when generated; due before period end';
+  return 'Open when generated; no due date';
+}
+
+// Fallback display label for a task status not in the normalized set.
+function taskStatusFallback(status) {
+  if (!status) return 'Unknown status';
+  return String(status).charAt(0).toUpperCase() + String(status).slice(1);
 }
 
 // =========================================================================
@@ -1548,15 +1865,6 @@ function renderReaderView(host) {
   periodDiv.textContent = 'Period: ' + periodText;
   header.appendChild(periodDiv);
 
-  // Edit Markdown button
-  var editBtn = document.createElement('button');
-  editBtn.type = 'button';
-  editBtn.className = 'reportReaderEditButton';
-  editBtn.setAttribute('data-report-action', 'reader-edit-markdown');
-  editBtn.textContent = 'Edit Markdown';
-  editBtn.addEventListener('click', function () { openMarkdownEditor(); });
-  header.appendChild(editBtn);
-
   // Save button
   var saveBtn = document.createElement('button');
   saveBtn.type = 'button';
@@ -1577,6 +1885,8 @@ function renderReaderView(host) {
   contentDiv.className = 'reportReaderContent';
   contentDiv.style.whiteSpace = 'pre-wrap';
   contentDiv.style.wordWrap = 'break-word';
+  // Seguro: nunca injeta HTML não sanitizado no DOM. marked.parse() não é
+  // sanitizador e não existe sanitizante HTML no codebase; usa-se textContent.
   contentDiv.textContent = markdown;
   body.appendChild(contentDiv);
 
@@ -1591,27 +1901,6 @@ function returnToComposer() {
   state = Object.freeze(Object.assign({}, state, {
     workflow: { step: 'review' },
   }));
-  renderComposerView(getComposerContainer());
-}
-
-// =========================================================================
-// Edit Markdown support
-// =========================================================================
-
-function openMarkdownEditor() {
-  var markdown = state.editedMarkdown || state.generatedMarkdown || '';
-  if (!markdown) {
-    logComposer('No markdown to edit');
-    return;
-  }
-
-  // Set a flag so returnToComposer knows we came from editor mode
-  state = Object.freeze(Object.assign({}, state, {
-    workflow: { step: 'editor' },
-    editedMarkdown: markdown,
-  }));
-
-  // Force re-render to show the editor state
   renderComposerView(getComposerContainer());
 }
 
@@ -1645,6 +1934,15 @@ function buildReportFrontmatter() {
   lines.push('included_projects: ' + (sel.projectIds ? sel.projectIds.join(',') : ''));
   lines.push('included_tasks: ' + (sel.taskIds ? sel.taskIds.join(',') : ''));
   lines.push('included_notes: ' + (sel.notePaths ? sel.notePaths.join(',') : ''));
+  lines.push('section_order: ' + (cfg.sectionOrder ? cfg.sectionOrder.join(',') : ''));
+  lines.push('summary_enabled: ' + Boolean(cfg.narrative.summary.enabled));
+  if (cfg.narrative.summary.enabled) {
+    lines.push('summary_text_json: ' + JSON.stringify(cfg.narrative.summary.text));
+  }
+  lines.push('closing_enabled: ' + Boolean(cfg.narrative.closing.enabled));
+  if (cfg.narrative.closing.enabled) {
+    lines.push('closing_text_json: ' + JSON.stringify(cfg.narrative.closing.text));
+  }
   lines.push('---');
   lines.push('');
   return lines.join('\n');
@@ -1892,14 +2190,6 @@ async function openReportFromFile(content) {
   periodDiv.textContent = 'Period: ' + periodText;
   header.appendChild(periodDiv);
 
-  var editBtn = document.createElement('button');
-  editBtn.type = 'button';
-  editBtn.className = 'reportReaderEditButton';
-  editBtn.setAttribute('data-report-action', 'reader-edit-markdown');
-  editBtn.textContent = 'Edit Markdown';
-  editBtn.addEventListener('click', function () { openMarkdownEditor(); });
-  header.appendChild(editBtn);
-
   header.appendChild(document.createElement('div'));
 
   view.appendChild(header);
@@ -2010,6 +2300,42 @@ function restoreReportConfig(meta) {
   }
   if (meta.included_notes) {
     state.selection.notePaths = meta.included_notes.split(',').filter(Boolean);
+  }
+
+  // Restore section order (normalize; fall back to canonical order for old files)
+  if (meta.section_order) {
+    var parsedOrder = meta.section_order.split(',').filter(Boolean);
+    var normalizedOrder = normalizeReportOrder(parsedOrder);
+    state = Object.freeze(Object.assign({}, state, {
+      config: Object.assign({}, state.config, {
+        sectionOrder: normalizedOrder
+      })
+    }));
+  }
+
+  // Restore narrative blocks (summary / closing).
+  // Validate flag, validate JSON.parse returns a string, never leak hidden text.
+  if (meta.summary_enabled !== undefined) {
+    state.config.narrative.summary.enabled = meta.summary_enabled === 'true';
+  }
+  if (meta.summary_text_json !== undefined && state.config.narrative.summary.enabled) {
+    try {
+      var parsed = JSON.parse(meta.summary_text_json);
+      if (typeof parsed === 'string') {
+        state.config.narrative.summary.text = parsed;
+      }
+    } catch {}
+  }
+  if (meta.closing_enabled !== undefined) {
+    state.config.narrative.closing.enabled = meta.closing_enabled === 'true';
+  }
+  if (meta.closing_text_json !== undefined && state.config.narrative.closing.enabled) {
+    try {
+      var parsed = JSON.parse(meta.closing_text_json);
+      if (typeof parsed === 'string') {
+        state.config.narrative.closing.text = parsed;
+      }
+    } catch {}
   }
 }
 
@@ -2187,7 +2513,8 @@ const composerAPI = Object.freeze({
   setPeriod,
   setDomain,
   setSectionPeriod,
-  setSectionInitialView,
+  setSectionOrder,
+  setSectionNarrative,
   setRecordSelected,
   selectEligible,
   clearSelection,

@@ -3242,11 +3242,101 @@ html.dark .reportComposerSectionTool {
   color: var(--text, #d4d4d4);
   border-color: var(--border-subtle, #3e3e42);
 }
+
 .reportComposerSectionSubhead {
   font-size: 12px;
   font-weight: 600;
   color: var(--muted, #888);
   margin: 8px 0 4px;
+}
+
+/* Expanded Configure / Composer: unified button treatment for primary actions
+   (Generate) and neutral actions (Back), limited to Reports scope. */
+#workspaceReportComposer .reportComposerView :is(
+  .reportComposerBackButton,
+  .reportComposerBuildButton,
+  .reportComposerGenerateButton,
+  .reportSectionMoveButton
+) {
+  padding: .4rem .7rem;
+  border: 1px solid var(--btn-border, var(--toolbar-border));
+  border-radius: 6px;
+  background: var(--btn-bg, var(--toolbar-bg));
+  color: var(--text);
+  cursor: pointer;
+  font-size: inherit;
+}
+#workspaceReportComposer .reportComposerView :is(
+  .reportComposerBackButton,
+  .reportComposerBuildButton,
+  .reportComposerGenerateButton,
+  .reportSectionMoveButton
+):hover:not(:disabled) {
+  background: var(--btn-hover, var(--toolbar-bg));
+}
+#workspaceReportComposer .reportComposerView :is(
+  .reportComposerBackButton,
+  .reportComposerBuildButton,
+  .reportComposerGenerateButton,
+  .reportSectionMoveButton
+):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+#workspaceReportComposer .reportComposerView :is(
+  .reportComposerBackButton,
+  .reportComposerBuildButton,
+  .reportComposerGenerateButton,
+  .reportSectionMoveButton
+):disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* Compact section list in Sidebar / Expanded Configure */
+.reportCompactList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0;
+}
+.reportCompactListRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reportCompactCheckLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.reportCompactOrderControls {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+}
+.reportCompactOrderButton {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1;
+  border: 1px solid var(--border-subtle, #ccc);
+  border-radius: 3px;
+  background: var(--surface-raised, #fafafa);
+  color: var(--text);
+  cursor: pointer;
+}
+.reportCompactOrderButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+html.dark .reportCompactOrderButton {
+  background: var(--surface-panel, #2d2d2d);
+  color: var(--text, #d4d4d4);
+  border-color: var(--border-subtle, #3e3e42);
 }
 html.dark .reportComposerSectionSubhead {
   color: var(--muted, #aaaaaa);
@@ -6656,4 +6746,78 @@ html.dark .reportReaderContent td {
 
 #workspaceReportPanel .workspaceReportPreviousNoReports {
   color: var(--text);
+}
+
+/* ========================================================================
+   Report Composer — Configure: textareas narrativos (Summary / Closing).
+   Largura total da coluna, mínimo confortável no celular, redimensionável
+   verticalmente. Sem rolagem horizontal do Configure.
+   ======================================================================== */
+.reportComposerNarrativeGroup {
+  margin: 10px 0;
+}
+.reportComposerNarrativeText {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 7rem;
+  resize: vertical;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 6px 8px;
+  border: 1px solid var(--border-subtle, #ccc);
+  border-radius: 4px;
+  background: var(--surface-raised, #fff);
+  color: var(--text, #1a1a1a);
+}
+html.dark .reportComposerNarrativeText {
+  background: var(--surface-panel, #2d2d2d);
+  border-color: var(--border-strong, #555555);
+  color: var(--text, #d4d4d4);
+}
+.reportComposerConfigure .reportComposerFieldLabel {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  color: var(--muted, #888);
+}
+
+/* Checkboxes de ordem: input nativo + label associado (clique no rótulo
+   alterna uma única vez), sem pseudo-elementos que imitem marcação. */
+.reportComposerOrderCheckLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text, #1a1a1a);
+  white-space: normal;
+}
+.reportComposerOrderCheckLabel input {
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent, #1976d2);
+}
+.reportComposerOrderControls {
+  display: flex;
+  gap: 4px;
+  margin-left: 10px;
+}
+.reportComposerOrderButton {
+  font-size: 13px;
+  padding: 2px 6px;
+  border: 1px solid var(--border-subtle, #ccc);
+  border-radius: 4px;
+  background: var(--surface-raised, #fafafa);
+  color: var(--text, #1a1a1a);
+  cursor: pointer;
+}
+.reportComposerOrderButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+html.dark .reportComposerOrderButton {
+  background: var(--surface-panel, #2d2d2d);
+  border-color: var(--border-subtle, #3e3e42);
+  color: var(--text, #d4d4d4);
 }
