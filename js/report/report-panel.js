@@ -238,20 +238,16 @@
               <label class="reportFieldLabel" for="reportEndDate">End date</label>
               <input class="reportInput reportDateInput" type="date" id="reportEndDate" />
             </div>
-            <div class="reportDomainRow">
-              <label class="reportDomainOption">
-                <input type="checkbox" id="reportProjects" checked />
-                <span>Projects</span>
-              </label>
-              <label class="reportDomainOption">
-                <input type="checkbox" id="reportTasks" checked />
-                <span>Tasks</span>
-              </label>
-              <label class="reportDomainOption">
-                <input type="checkbox" id="reportNotes" />
-                <span>Notes</span>
-              </label>
+
+            <div class="reportCompactBatchActions">
+              <button type="button" class="reportCompactBatchButton" data-report-batch="all">
+                Marcar todas as seções
+              </button>
+              <button type="button" class="reportCompactBatchButton" data-report-batch="none">
+                Desmarcar todas as seções
+              </button>
             </div>
+
             <button
               type="button"
               id="reportOpenComposerButton"
@@ -259,30 +255,85 @@
               data-action="open-report-composer"
               title="Configure Report"
             >Configure Report</button>
+            <div class="reportCompactList">
+              <div class="reportCompactListRow" id="reportCompactListRow-summary">
+                <label class="reportCompactCheckLabel">
+                  <input type="checkbox" id="reportCompactSummary" />
+                  <span>Summary</span>
+                </label>
+                <span class="reportCompactOrderControls">
+                  <button type="button" class="reportCompactOrderButton" data-report-compact-up="summary" aria-label="Move Summary up" disabled>↑</button>
+                  <button type="button" class="reportCompactOrderButton" data-report-compact-down="summary" aria-label="Move Summary down">↓</button>
+                </span>
+              </div>
+              <div class="reportCompactListRow" id="reportCompactListRow-projects">
+                <label class="reportCompactCheckLabel">
+                  <input type="checkbox" id="reportCompactProjects" />
+                  <span>Projects</span>
+                </label>
+                <span class="reportCompactOrderControls">
+                  <button type="button" class="reportCompactOrderButton" data-report-compact-up="projects" aria-label="Move Projects up" disabled>↑</button>
+                  <button type="button" class="reportCompactOrderButton" data-report-compact-down="projects" aria-label="Move Projects down">↓</button>
+                </span>
+              </div>
+              <div class="reportCompactListRow" id="reportCompactListRow-tasks">
+                <label class="reportCompactCheckLabel">
+                  <input type="checkbox" id="reportCompactTasks" />
+                  <span>Tasks</span>
+                </label>
+                <span class="reportCompactOrderControls">
+                  <button type="button" class="reportCompactOrderButton" data-report-compact-up="tasks" aria-label="Move Tasks up">↑</button>
+                  <button type="button" class="reportCompactOrderButton" data-report-compact-down="tasks" aria-label="Move Tasks down">↓</button>
+                </span>
+              </div>
+              <div class="reportCompactListRow" id="reportCompactListRow-notes">
+                <label class="reportCompactCheckLabel">
+                  <input type="checkbox" id="reportCompactNotes" />
+                  <span>Notes</span>
+                </label>
+                <span class="reportCompactOrderControls">
+                  <button type="button" class="reportCompactOrderButton" data-report-compact-up="notes" aria-label="Move Notes up">↑</button>
+                  <button type="button" class="reportCompactOrderButton" data-report-compact-down="notes" aria-label="Move Notes down">↓</button>
+                </span>
+              </div>
+              <div class="reportCompactListRow" id="reportCompactListRow-closing">
+                <label class="reportCompactCheckLabel">
+                  <input type="checkbox" id="reportCompactClosing" />
+                  <span>Closing</span>
+                </label>
+                <span class="reportCompactOrderControls">
+                  <button type="button" class="reportCompactOrderButton" data-report-compact-up="closing" aria-label="Move Closing up">↑</button>
+                  <button type="button" class="reportCompactOrderButton" data-report-compact-down="closing" aria-label="Move Closing down" disabled>↓</button>
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              id="reportOpenReportButton"
+              class="reportOpenReportButton"
+              title="Open Report…"
+            >Open Report…</button>
+            <input type="file" id="reportOpenFileInput" accept=".md,.markdown,.txt" style="display: none" />
           </fieldset>
 
-          <!-- PREVIOUS REPORTS section -->
-          <fieldset class="reportFieldset" id="reportPreviousReportsFieldset">
+          <!-- PREVIOUS REPORTS section — escondido nesta versão (sem descoberta de arquivos) -->
+          <fieldset class="reportFieldset" id="reportPreviousReportsFieldset" hidden>
             <legend class="reportFieldsetLegend">PREVIOUS REPORTS</legend>
             <div id="workspaceReportPreviousList" class="workspaceReportPreviousList"></div>
             <span class="workspaceReportPreviousNoReports" id="workspaceReportPreviousNoReports">No previous Reports found.</span>
           </fieldset>
 
-          <!-- Legacy Quick Report configuration — secondary actions, kept
-               separate from the Composer-owned New Report configuration. -->
-          <fieldset class="reportFieldset" id="reportLegacyActionsFieldset">
+          <!-- Legacy Quick Report configuration — escondido do fluxo normal;
+               handlers e módulo legado mantidos, sem apagar funcionalidade. -->
+          <fieldset class="reportFieldset" id="reportLegacyActionsFieldset" hidden>
             <legend class="reportFieldsetLegend">More report actions</legend>
             <button type="button" id="reportGenerateButton" class="reportGenerateButton">
               Generate Quick Report
             </button>
-            <button type="button" id="reportOpenReportButton" class="reportOpenReportButton">
-              Open Report…
-            </button>
-            <input type="file" id="reportOpenFileInput" accept=".md,.markdown,.txt" style="display: none" />
           </fieldset>
 
           <!-- ACT H3: Draw.io reconciliation entry point. -->
-          <fieldset class="reportFieldset drawioReportEntryFieldset">
+          <fieldset class="reportFieldset drawioReportEntryFieldset" hidden>
             <legend class="reportFieldsetLegend">Draw.io Report</legend>
             <button type="button" id="reportDrawioReconcileButton" class="drawioReportEntryButton">
               Reconcile Draw.io Template
@@ -307,6 +358,60 @@
     }
 
         log('Report: panel rendered');
+
+    // Sincroniza os checks do Sidebar com o estado canônico do Composer.
+    // Chamado pelo Composer após ações em lote (mesma fonte para as duas telas).
+    globalThis.__mme_report_sync_sidebar = function syncSidebarChecks() {
+      var composer = (typeof globalThis !== 'undefined' && globalThis.MME_REPORT_COMPOSER) ||
+        (typeof window !== 'undefined' && window.MME_REPORT_COMPOSER);
+      if (!composer || typeof composer.getState !== 'function') return;
+      var cfg = composer.getState().config || {};
+      var narr = cfg.narrative || {};
+      var secs = cfg.sections || {};
+      var order = cfg.sectionOrder || ['summary', 'projects', 'tasks', 'notes', 'closing'];
+
+      // Sincroniza checks (fonte canônica: estado do Composer)
+      ['summary', 'projects', 'tasks', 'notes', 'closing'].forEach(function (id) {
+        var checked;
+        if (id === 'summary') checked = !!(narr.summary && narr.summary.enabled);
+        else if (id === 'closing') checked = !!(narr.closing && narr.closing.enabled);
+        else checked = !!(secs[id] && secs[id].enabled);
+        var el = document.getElementById('reportCompact' + id.charAt(0).toUpperCase() + id.slice(1));
+        if (el) el.checked = Boolean(checked);
+      });
+
+      // Reordena linhas da Sidebar conforme a ordem canônica do Composer
+      var list = document.querySelector('.reportCompactList');
+      if (!list) return;
+      var rows = {};
+      ['summary', 'projects', 'tasks', 'notes', 'closing'].forEach(function (id) {
+        var row = document.getElementById('reportCompactListRow-' + id);
+        if (row) rows[id] = row;
+      });
+      order.forEach(function (id) {
+        if (rows[id]) list.appendChild(rows[id]);
+      });
+
+      // Recalcula setas: Summary e Closing sempre desabilitados;
+      // Projects/Tasks/Notes desabilitados nas bordas da ordem
+      var movable = ['projects', 'tasks', 'notes'];
+      order.forEach(function (id, index) {
+        var row = rows[id];
+        if (!row) return;
+        var upBtn = row.querySelector('[data-report-compact-up]');
+        var downBtn = row.querySelector('[data-report-compact-down]');
+        if (!upBtn || !downBtn) return;
+        if (movable.indexOf(id) < 0) {
+          upBtn.disabled = true;
+          downBtn.disabled = true;
+        } else {
+          upBtn.disabled = (index <= 0);
+          downBtn.disabled = (index >= order.length - 1);
+        }
+      });
+    };
+    globalThis.__mme_report_sync_sidebar();
+
     return panel;
   }
 
@@ -443,30 +548,79 @@
       });
     });
 
-    // Section enable toggle + up/down delegation.
+    // Compact list checkboxes — enable/disable sections via Composer API.
+    // Summary/Closing → setSectionNarrative; Projects/Tasks/Notes → setDomain.
+    ['summary', 'projects', 'tasks', 'notes', 'closing'].forEach((id) => {
+      const cb = document.getElementById('reportCompact' + id.charAt(0).toUpperCase() + id.slice(1));
+      if (cb) {
+        cb.addEventListener('change', () => {
+          try {
+            const composer = (typeof globalThis !== 'undefined' && globalThis.MME_REPORT_COMPOSER) ||
+              (typeof window !== 'undefined' && window.MME_REPORT_COMPOSER);
+            if (!composer) return;
+            if (id === 'summary' || id === 'closing') {
+              composer.setSectionNarrative(id, cb.checked, null);
+            } else {
+              composer.setDomain(id, cb.checked);
+            }
+          } catch (e) {}
+          refreshGenerateAvailability();
+          safeStatus('');
+        });
+      }
+    });
+
+    // Section order up/down delegation — uses Composer API setSectionOrder.
     panel.addEventListener('click', (event) => {
-      const toggle = event.target.closest('[data-report-section-toggle]');
-      const up = event.target.closest('[data-report-section-up]');
-      const down = event.target.closest('[data-report-section-down]');
-
-      if (toggle) {
-        const id = toggle.dataset.reportSectionToggle;
-        const section = temporaryConfig.sections.find((s) => s.id === id);
-        if (section) section.enabled = toggle.checked;
+      const batchBtn = event.target.closest('[data-report-batch]');
+      if (batchBtn) {
+        event.preventDefault();
+        try {
+          var composer = (typeof globalThis !== 'undefined' && globalThis.MME_REPORT_COMPOSER) ||
+            (typeof window !== 'undefined' && window.MME_REPORT_COMPOSER);
+          if (composer && typeof composer.setSectionsEnabled === 'function') {
+            var checkAll = batchBtn.dataset.reportBatch === 'all';
+            composer.setSectionsEnabled({
+              summary: checkAll,
+              projects: checkAll,
+              tasks: checkAll,
+              notes: checkAll,
+              closing: checkAll
+            });
+          }
+        } catch (e) {}
         refreshGenerateAvailability();
-        safeStatus('');
         return;
       }
 
-      if (up) {
+      const compactUp = event.target.closest('[data-report-compact-up]');
+      const compactDown = event.target.closest('[data-report-compact-down]');
+
+      if (compactUp) {
         event.preventDefault();
-        moveSection(up.dataset.reportSectionUp, -1);
+        const id = compactUp.dataset.reportCompactUp;
+        try {
+          const composer = (typeof globalThis !== 'undefined' && globalThis.MME_REPORT_COMPOSER) ||
+            (typeof window !== 'undefined' && window.MME_REPORT_COMPOSER);
+          if (composer && typeof composer.moveSectionOrder === 'function') {
+              composer.moveSectionOrder(id, -1);
+          }
+        } catch (e) {}
+        refreshGenerateAvailability();
         return;
       }
 
-      if (down) {
+      if (compactDown) {
         event.preventDefault();
-        moveSection(down.dataset.reportSectionDown, 1);
+        const id = compactDown.dataset.reportCompactDown;
+        try {
+          const composer = (typeof globalThis !== 'undefined' && globalThis.MME_REPORT_COMPOSER) ||
+            (typeof window !== 'undefined' && window.MME_REPORT_COMPOSER);
+          if (composer && typeof composer.moveSectionOrder === 'function') {
+              composer.moveSectionOrder(id, 1);
+          }
+        } catch (e) {}
+        refreshGenerateAvailability();
         return;
       }
     });
@@ -918,7 +1072,22 @@
         ? dict.normalizeReportRange(temporaryConfig.startDate || '', temporaryConfig.endDate || '')
         : { ok: false };
 
-    const enabledCount = (temporaryConfig.sections || []).filter((s) => s.enabled).length;
+    // Read enabled section count from Composer state (single source of truth),
+    // falling back to temporaryConfig for backward compatibility.
+    let enabledCount = (temporaryConfig.sections || []).filter((s) => s.enabled).length;
+    try {
+      const composer = (typeof globalThis !== 'undefined' && globalThis.MME_REPORT_COMPOSER) ||
+        (typeof window !== 'undefined' && window.MME_REPORT_COMPOSER);
+      if (composer && typeof composer.getState === 'function') {
+        const cs = composer.getState();
+        const sc = cs && cs.config && cs.config.sections;
+        if (sc) {
+          enabledCount = [
+            'projects', 'tasks', 'notes', 'summary', 'closing'
+          ].filter((id) => Boolean(sc[id] && sc[id].enabled)).length;
+        }
+      }
+    } catch {}
 
     const valid =
       rangeResult.ok === true &&

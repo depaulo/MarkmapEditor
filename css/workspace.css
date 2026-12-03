@@ -6821,3 +6821,66 @@ html.dark .reportComposerOrderButton {
   border-color: var(--border-subtle, #3e3e42);
   color: var(--text, #d4d4d4);
 }
+
+/* Ações em lote: Marcar / Desmarcar todas as seções (Sidebar e Configure). */
+.reportComposerBatchActions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 8px 0 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+.reportComposerBatchButton {
+  font-size: 12px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-subtle, #ccc);
+  border-radius: 4px;
+  background: var(--surface-raised, #fafafa);
+  color: var(--text, #1a1a1a);
+  cursor: pointer;
+  white-space: normal;
+  text-align: center;
+}
+.reportComposerBatchButton:hover:not(:disabled) {
+  background: var(--surface-hover, #f0f0f0);
+}
+.reportComposerBatchButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+html.dark .reportComposerBatchButton {
+  background: var(--surface-panel, #2d2d2d);
+  border-color: var(--border-subtle, #3e3e42);
+  color: var(--text, #d4d4d4);
+}
+html.dark .reportComposerBatchButton:hover:not(:disabled) {
+  background: var(--surface-hover, #3a3a3a);
+}
+
+/* Sidebar compact: botões em lote alinhados à lista de seções. */
+.reportCompactBatchActions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 8px 0 4px;
+}
+.reportCompactBatchButton {
+  font-size: 11px;
+  padding: 3px 8px;
+  border: 1px solid var(--border-subtle, #ccc);
+  border-radius: 4px;
+  background: var(--surface-raised, #fafafa);
+  color: var(--text, #1a1a1a);
+  cursor: pointer;
+  white-space: normal;
+  text-align: center;
+}
+.reportCompactBatchButton:hover:not(:disabled) {
+  background: var(--surface-hover, #f0f0f0);
+}
+html.dark .reportCompactBatchButton {
+  background: var(--surface-panel, #2d2d2d);
+  border-color: var(--border-subtle, #3e3e42);
+  color: var(--text, #d4d4d4);
+}

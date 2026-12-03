@@ -713,6 +713,28 @@ function renderComposerView(host) {
     sectionsList.appendChild(row);
   });
   sectionsGroup.appendChild(sectionsList);
+
+  // Ações em lote: marcar / desmarcar todas as seções.
+  var batchDiv = document.createElement('div');
+  batchDiv.className = 'reportComposerBatchActions';
+  ['Marcar todas as seções', 'Desmarcar todas as seções'].forEach(function (label) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'reportComposerBatchButton';
+    btn.textContent = label;
+    var checkAll = label.indexOf('Marcar') === 0;
+    btn.addEventListener('click', function () {
+      setSectionsEnabled({
+        summary: checkAll,
+        projects: checkAll,
+        tasks: checkAll,
+        notes: checkAll,
+        closing: checkAll
+      });
+    });
+    batchDiv.appendChild(btn);
+  });
+  sectionsGroup.appendChild(batchDiv);
   globalConfigDiv.appendChild(sectionsGroup);
 
   // Domain summary is rendered per-section; no global summary block.
@@ -722,7 +744,13 @@ function renderComposerView(host) {
   sectionsDiv.className = 'reportComposerSections';
 
   var totalEligible = 0;
-  ['projects', 'tasks', 'notes'].forEach(function (domain) {
+  // Blocos de conteúdo seguem a ordem configurada (orderedSectionIds).
+  // Summary e Closing são narrative blocks renderizados acima/abaixo;
+  // apenas Projects/Tasks/Notes são móveis entre si. Sources fica no rodapé
+  // da saída, fora da ordem configurável (generateReport).
+  orderedSectionIds.forEach(function (id) {
+    if (!REPORT_MOVABLE_SECTIONS.includes(id)) return;
+    var domain = id;
     var sectionConfig = state.config.sections && state.config.sections[domain] || {};
     var sectionEnabled = Boolean(sectionConfig.enabled);
     if (!sectionEnabled) return;
@@ -1274,6 +1302,57 @@ function setSectionOrder(order) {
     })
   }));
   renderComposerView();
+  return getState();
+}
+
+// Move uma seção configurável uma posição (step=-1 sobe, step=1 desce).
+// Summary e Closing nunca se movem; apenas Projects/Tasks/Notes.
+// Encapsula a normalização para ser usado pelo Composer e pelo Sidebar.
+function moveSectionOrder(id, step) {
+  if (step !== -1 && step !== 1) return getState();
+  if (REPORT_MOVABLE_SECTIONS.indexOf(id) < 0) return getState();
+  var order = state.config.sectionOrder || REPORT_SECTION_ORDER;
+  var newOrder = moveReportSection(order, id, step);
+  var result = setSectionOrder(newOrder);
+  // Sincroniza a Sidebar para refletir a nova ordem nas linhas visíveis
+  if (typeof globalThis !== 'undefined' &&
+      typeof globalThis.__mme_report_sync_sidebar === 'function') {
+    globalThis.__mme_report_sync_sidebar();
+  }
+  return result;
+}
+
+// Habilita/desabilita todas as seções de uma vez (Summary, Projects, Tasks,
+// Notes, Closing). Não é "selecionar todos os registros": afeta os cinco flags
+// de seção. Uma única mutação de estado e um único render; os checks das duas
+// telas refletem o estado canônico depois (via __mme_report_sync_sidebar).
+function setSectionsEnabled(flags) {
+  if (!flags || typeof flags !== 'object') return getState();
+  var narrative = Object.assign({}, state.config.narrative);
+  if (flags.summary !== undefined) narrative.summary.enabled = Boolean(flags.summary);
+  if (flags.closing !== undefined) narrative.closing.enabled = Boolean(flags.closing);
+  var sections = Object.assign({}, state.config.sections);
+  var included = Object.assign({}, state.config.includedDomains);
+  REPORT_MOVABLE_SECTIONS.forEach(function (domain) {
+    if (flags[domain] !== undefined) {
+      var enabled = Boolean(flags[domain]);
+      sections[domain] = Object.assign({}, sections[domain], { enabled: enabled });
+      included[domain] = enabled;
+    }
+  });
+  state = Object.freeze(Object.assign({}, state, {
+    config: Object.assign({}, state.config, {
+      narrative: narrative,
+      sections: sections,
+      includedDomains: included
+    })
+  }));
+  renderComposerView();
+  // Sincroniza os checks do painel Sidebar, se montado (mesma fonte canônica).
+  if (typeof globalThis !== 'undefined' &&
+      typeof globalThis.__mme_report_sync_sidebar === 'function') {
+    globalThis.__mme_report_sync_sidebar();
+  }
   return getState();
 }
 
@@ -2514,6 +2593,8 @@ const composerAPI = Object.freeze({
   setDomain,
   setSectionPeriod,
   setSectionOrder,
+  moveSectionOrder,
+  setSectionsEnabled,
   setSectionNarrative,
   setRecordSelected,
   selectEligible,
