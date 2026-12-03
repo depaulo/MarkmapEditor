@@ -492,6 +492,409 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
+// Sanitizador HTML local (sem CDN, sem dependências externas).
+// Remove tags não permitidas, atributos de evento e URLs inseguras.
+// Permite apenas: h1-h6, p, ul, ol, li, table, thead, tbody, tr, th, td,
+// hr, strong, em, b, i, blockquote, pre, code, br, a, span, div.
+// Para <a> permite apenas href (se não for javascript:/data:/vbscript:).
+function sanitizeHtml(html) {
+  if (!html) return '';
+  var div = document.createElement('div');
+  div.innerHTML = html;
+
+  var allowedTags = {
+    h1: 1, h2: 1, h3: 1, h4: 1, h5: 1, h6: 1,
+    p: 1, ul: 1, ol: 1, li: 1,
+    table: 1, thead: 1, tbody: 1, tr: 1, th: 1, td: 1,
+    hr: 1, strong: 1, em: 1, b: 1, i: 1,
+    blockquote: 1, pre: 1, code: 1, br: 1,
+    a: 1, span: 1, div: 1
+  };
+  var allowedAttrs = {
+    a: ['href'],
+    th: ['colspan', 'rowspan'],
+    td: ['colspan', 'rowspan']
+  };
+  var unsafeUrlPrefixes = ['javascript:', 'data:', 'vbscript:', 'file:'];
+
+  function clean(node) {
+    if (node.nodeType === Node.TEXT_NODE) return;
+    if (node.nodeType !== Node.ELEMENT_NODE) {
+      node.parentNode.removeChild(node);
+      return;
+    }
+    var tag = node.nodeName.toLowerCase();
+    if (!allowedTags[tag]) {
+      // Remove a tag mas mantém os filhos
+      var parent = node.parentNode;
+      while (node.firstChild) {
+        parent.insertBefore(node.firstChild, node);
+      }
+      parent.removeChild(node);
+      return;
+    }
+    // Remove atributos não permitidos ou perigosos
+    var attrs = node.attributes;
+    for (var i = attrs.length - 1; i >= 0; i--) {
+      var attr = attrs[i];
+      var name = attr.name.toLowerCase();
+      // Remove atributos de evento e style
+      if (name.indexOf('on') === 0 || name === 'style' || name === 'class' || name === 'id') {
+        node.removeAttribute(name);
+        continue;
+      }
+      // Para <a>, valida href
+      if (tag === 'a' && name === 'href') {
+        var href = attr.value;
+        var unsafe = false;
+        for (var j = 0; j < unsafeUrlPrefixes.length; j++) {
+          if (href.toLowerCase().indexOf(unsafeUrlPrefixes[j]) === 0) {
+            unsafe = true;
+            break;
+          }
+        }
+        if (unsafe) {
+          node.removeAttribute(name);
+        }
+        continue;
+      }
+      // Remove atributos não na whitelist
+      var tagAttrs = allowedAttrs[tag] || [];
+      if (tagAttrs.indexOf(name) < 0) {
+        node.removeAttribute(name);
+      }
+    }
+    // Recursão nos filhos
+    var child = node.firstChild;
+    while (child) {
+      var next = child.nextSibling;
+      clean(child);
+      child = next;
+    }
+  }
+
+  clean(div);
+  return div.innerHTML;
+}
+
+// Extrai o corpo do Markdown removendo o frontmatter YAML (entre ---).
+function stripFrontmatter(markdown) {
+  if (!markdown) return '';
+  var trimmed = markdown.trim();
+  if (trimmed.indexOf('---') === 0) {
+    var first = trimmed.indexOf('---', 0);
+    var second = trimmed.indexOf('---', first + 3);
+    if (second > first) {
+      return trimmed.substring(second + 3);
+    }
+  }
+  return markdown;
+}
+
+// ACT 1: Simplify task inclusion reasons in the Reader.
+// Operates on already-sanitized HTML inside contentDiv.
+// Detects generated task tables (columns: Task | Status | Due / Completed | Included because).
+// - If every displayed task shares the same nonempty reason: show it once below Tasks,
+//   and drop the reason column from all task tables.
+// - If reasons differ: number distinct reasons in first-seen order, add a superscript
+//   beside the corresponding task name, and list each reason once below the task groups.
+// - If the table structure is unrecognized: keep the original column untouched.
+// All UI is built with DOM APIs and textContent; no HTML strings are inserted.
+function simplifyTaskReasons(contentDiv) {
+  if (!contentDiv) return;
+
+  var tables = contentDiv.querySelectorAll('table');
+  var taskTables = [];
+
+  // Identify tables that match the generated task-table structure.
+  for (var i = 0; i < tables.length; i++) {
+    var table = tables[i];
+    var firstRow = table.querySelector('tr');
+    if (!firstRow) continue;
+    var cells = firstRow.querySelectorAll('th, td');
+    if (cells.length < 4) continue;
+    var firstHeader = cells[0] ? cells[0].textContent.trim() : '';
+    var lastHeader = cells[cells.length - 1] ? cells[cells.length - 1].textContent.trim() : '';
+    if (firstHeader === 'Task' && lastHeader === 'Included because') {
+      taskTables.push(table);
+    }
+  }
+
+  if (taskTables.length === 0) return;
+
+  // Collect all reason cells (last column of each data row) across task tables.
+  // Skip header rows (first cell is <th>).
+  var reasonCells = [];
+  taskTables.forEach(function (table) {
+    var rows = table.querySelectorAll('tbody tr');
+    rows.forEach(function (row) {
+      var rowCells = row.querySelectorAll('td');
+      if (rowCells.length >= 4) {
+        var lastCell = rowCells[rowCells.length - 1];
+        if (lastCell && lastCell.textContent.trim() !== '') {
+          reasonCells.push({ cell: lastCell, text: lastCell.textContent.trim() });
+        }
+      }
+    });
+  });
+
+  if (reasonCells.length === 0) return;
+
+  // Distinct nonempty reasons in first-seen order.
+  var distinctReasons = [];
+  reasonCells.forEach(function (rc) {
+    if (distinctReasons.indexOf(rc.text) < 0) {
+      distinctReasons.push(rc.text);
+    }
+  });
+
+  // Build the reason summary block (used in both branches).
+  var buildReasonSummary = function () {
+    var wrapper = document.createElement('div');
+    wrapper.className = 'reportReaderTaskReasons';
+    var title = document.createElement('p');
+    title.className = 'reportReaderTaskReasonsTitle';
+    title.textContent = 'Included because:';
+    wrapper.appendChild(title);
+    var list = document.createElement('ul');
+    list.className = 'reportReaderTaskReasonsList';
+    distinctReasons.forEach(function (reason, idx) {
+      var item = document.createElement('li');
+      item.className = 'reportReaderTaskReasonsItem';
+      var num = document.createElement('span');
+      num.className = 'reportReaderTaskReasonsNum';
+      num.textContent = (idx + 1) + '.';
+      item.appendChild(num);
+      var text = document.createElement('span');
+      text.className = 'reportReaderTaskReasonsText';
+      text.textContent = reason;
+      item.appendChild(text);
+      list.appendChild(item);
+    });
+    wrapper.appendChild(list);
+    return wrapper;
+  };
+
+  // Find the insertion point: after the last task table, before the next section heading.
+  var lastTable = taskTables[taskTables.length - 1];
+  var insertAfter = lastTable;
+  var node = lastTable.nextSibling;
+  while (node) {
+    if (node.nodeType === 1) {
+      var tag = node.nodeName.toLowerCase();
+      if (tag === 'h1' || tag === 'h2') break;
+      insertAfter = node;
+    }
+    node = node.nextSibling;
+  }
+
+  var parent = lastTable.parentNode;
+
+  if (distinctReasons.length === 1) {
+    // Single shared reason: drop the reason column from all task tables.
+    taskTables.forEach(function (table) {
+      // Remove reason header cell.
+      var headerRow = table.querySelector('thead tr');
+      if (headerRow) {
+        var headerCells = headerRow.querySelectorAll('th');
+        if (headerCells.length >= 4) {
+          var lastHeader = headerCells[headerCells.length - 1];
+          if (lastHeader && lastHeader.textContent.trim() === 'Included because') {
+            lastHeader.remove();
+          }
+        }
+      }
+      // Remove reason cell from data rows.
+      var rows = table.querySelectorAll('tbody tr');
+      rows.forEach(function (row) {
+        var cells = row.querySelectorAll('td');
+        if (cells.length >= 4) {
+          var last = cells[cells.length - 1];
+          if (last) last.remove();
+        }
+      });
+    });
+    // Show the reason once below Tasks.
+    var summary = buildReasonSummary();
+    parent.insertBefore(summary, insertAfter.nextSibling);
+  } else {
+    // Multiple reasons: number them, add superscript beside task name.
+    var reasonIndex = {};
+    distinctReasons.forEach(function (reason, idx) {
+      reasonIndex[reason] = idx + 1;
+    });
+
+    taskTables.forEach(function (table) {
+      // Remove reason header cell.
+      var headerRow = table.querySelector('thead tr');
+      if (headerRow) {
+        var headerCells = headerRow.querySelectorAll('th');
+        if (headerCells.length >= 4) {
+          var lastHeader = headerCells[headerCells.length - 1];
+          if (lastHeader && lastHeader.textContent.trim() === 'Included because') {
+            lastHeader.remove();
+          }
+        }
+      }
+      var rows = table.querySelectorAll('tbody tr');
+      rows.forEach(function (row) {
+        var cells = row.querySelectorAll('td');
+        if (cells.length < 4) return;
+        // First cell is the task name; last cell is the reason.
+        var nameCell = cells[0];
+        var reasonCell = cells[cells.length - 1];
+        var reasonText = reasonCell ? reasonCell.textContent.trim() : '';
+        if (!reasonText || reasonIndex[reasonText] == null) return;
+
+        // Drop the reason column.
+        reasonCell.remove();
+
+        // Add superscript beside the task name.
+        var sup = document.createElement('sup');
+        sup.className = 'reportReaderTaskReasonSup';
+        sup.textContent = reasonIndex[reasonText];
+        nameCell.appendChild(sup);
+      });
+    });
+
+    // List each reason once below the task groups.
+    var summary = buildReasonSummary();
+    parent.insertBefore(summary, insertAfter.nextSibling);
+  }
+}
+
+// ACT 1: Wrap report sections in semantic wrappers.
+// Only recognized section headings (Summary, Projects, Tasks, Notes, Closing)
+// get wrappers. Header (doc title/period) and Sources remain fixed outside.
+// If boundaries are ambiguous, keeps body generic (no wrapping, no content loss).
+function wrapReaderSections(contentDiv) {
+  if (!contentDiv) return;
+
+  var sectionNames = ['Summary', 'Projects', 'Tasks', 'Notes', 'Closing'];
+  var children = Array.from(contentDiv.childNodes);
+  var result = [];
+  var currentWrapper = null;
+
+  for (var i = 0; i < children.length; i++) {
+    var node = children[i];
+    if (node.nodeType !== 1) {
+      // Nós de texto entre elementos: preservar no resultado atual
+      if (currentWrapper) {
+        currentWrapper.appendChild(node);
+      } else {
+        result.push(node);
+      }
+      continue;
+    }
+
+    var tag = node.nodeName.toLowerCase();
+    var text = node.textContent.trim();
+
+    if (tag === 'h2' && sectionNames.indexOf(text) >= 0) {
+      // Fecha wrapper anterior e inicia um novo
+      if (currentWrapper) {
+        result.push(currentWrapper);
+      }
+      currentWrapper = document.createElement('div');
+      currentWrapper.className = 'reportReaderSection reportReaderSection-' + text.toLowerCase();
+      currentWrapper.appendChild(node);
+    } else if (currentWrapper) {
+      if (tag === 'h2' && sectionNames.indexOf(text) >= 0) {
+        // Novo título de seção: fecha wrapper atual, inicia novo
+        result.push(currentWrapper);
+        currentWrapper = document.createElement('div');
+        currentWrapper.className = 'reportReaderSection reportReaderSection-' + text.toLowerCase();
+        currentWrapper.appendChild(node);
+      } else if (tag === 'h2' && text === 'Sources') {
+        // Sources é apresentação fixa: fecha wrapper atual, deixa Sources como nó solto
+        if (currentWrapper) {
+          result.push(currentWrapper);
+          currentWrapper = null;
+        }
+        result.push(node);
+      } else {
+        currentWrapper.appendChild(node);
+      }
+    } else {
+      // Nó antes do primeiro título de seção, ou após Sources sem wrapper ativo
+      result.push(node);
+    }
+  }
+
+  if (currentWrapper) {
+    result.push(currentWrapper);
+  }
+
+  // Reconstruir o contentDiv com a nova ordem (evita que appendChild mova
+  // wrappers para o final e deixe nós soltos para trás)
+  while (contentDiv.firstChild) {
+    contentDiv.removeChild(contentDiv.firstChild);
+  }
+  for (var i = 0; i < result.length; i++) {
+    contentDiv.appendChild(result[i]);
+  }
+}
+
+// --- Reader font size (ACT 3) ---
+// Stored in localStorage; never written to .md. Applies to Reader content only.
+var READER_FONT_SIZE_KEY = 'mme-report-reader-font-size';
+var READER_FONT_SIZES = [0.75, 0.875, 1, 1.125, 1.25, 1.375, 1.5];
+var READER_FONT_SIZE_DEFAULT_IDX = 2; // 1.0
+
+function getReaderFontSizeIdx() {
+  try {
+    var raw = localStorage.getItem(READER_FONT_SIZE_KEY);
+    if (raw !== null) {
+      var v = Number(raw);
+      if (!isNaN(v)) {
+        var i = READER_FONT_SIZES.indexOf(v);
+        if (i >= 0) return i;
+      }
+    }
+  } catch (e) {}
+  return READER_FONT_SIZE_DEFAULT_IDX;
+}
+
+function setReaderFontSize(idx) {
+  if (idx < 0) idx = 0;
+  if (idx >= READER_FONT_SIZES.length) idx = READER_FONT_SIZES.length - 1;
+  try {
+    localStorage.setItem(READER_FONT_SIZE_KEY, String(READER_FONT_SIZES[idx]));
+  } catch (e) {}
+  return idx;
+}
+
+function getReaderFontSize() {
+  return READER_FONT_SIZES[getReaderFontSizeIdx()];
+}
+
+function getReaderFontSizePercent() {
+  return Math.round(getReaderFontSize() * 100);
+}
+
+function adjustReaderFontSize(delta) {
+  var idx = getReaderFontSizeIdx() + delta;
+  return setReaderFontSize(idx);
+}
+
+function refreshReaderFontSizeUI() {
+  var val = document.querySelector('.reportReaderFontSizeVal');
+  if (val) val.textContent = getReaderFontSizePercent() + '%';
+}
+
+function applyReaderFontSize(contentDiv) {
+  if (!contentDiv) return;
+  contentDiv.style.fontSize = (getReaderFontSize() * 100) + '%';
+}
+
+// Aplica o tamanho de leitura atual ao contentDiv do Reader (usado pelos botões A-/A+).
+function applyReaderFontSizeToContent() {
+  var contentDiv = document.querySelector('.reportReaderContent');
+  if (contentDiv) {
+    applyReaderFontSize(contentDiv);
+  }
+}
+
 // Read-only review row: name, match reasons, source path. No generation, no Save.
 function reviewRecordRow(rec) {
   var row = document.createElement('div');
@@ -1795,7 +2198,23 @@ function generateReport() {
     sectionBody.notes.push('## Notes');
     sectionBody.notes.push('');
     noteRows.forEach(function (n) {
-      sectionBody.notes.push('- ' + escapeMdCell(n.title || n.path) + (n.documentDate ? ' (' + n.documentDate + ')' : ''));
+      var noteTitle = n.title || '';
+      var notePath = n.path || '';
+      var lastSlash = notePath.lastIndexOf('/');
+      var noteFilename = lastSlash >= 0 ? notePath.slice(lastSlash + 1) : notePath;
+      var displayTitle = noteTitle || noteFilename;
+      var metaParts = [];
+      if (noteTitle && noteFilename !== noteTitle) {
+        metaParts.push(noteFilename);
+      }
+      if (n.documentDate) {
+        metaParts.push(n.documentDate);
+      }
+      var line = '- ' + escapeMdCell(displayTitle);
+      if (metaParts.length > 0) {
+        line += '\n  ' + escapeMdCell(metaParts.join(' · '));
+      }
+      sectionBody.notes.push(line);
     });
     sectionBody.notes.push('');
   }
@@ -1843,7 +2262,7 @@ function generateReport() {
 
   // Persist in Composer session state.
   state = Object.freeze(Object.assign({}, state, {
-    workflow: { step: 'generated' },
+    workflow: { step: 'generated', source: 'generate' },
     generatedMarkdown: markdown,
     generatedDictionary: {
       projects: { items: projectRows, totalsByCurrency: totalsResult.totals, valuedWithoutCurrencyCount: totalsResult.valuedWithoutCurrencyCount },
@@ -1917,7 +2336,7 @@ function renderReaderView(host) {
   view.className = 'reportReaderView';
   view.hidden = false;
 
-  // Header
+  // Header (toolbar compacto — sem período completo).
   var header = document.createElement('div');
   header.className = 'reportReaderHeader';
 
@@ -1929,20 +2348,12 @@ function renderReaderView(host) {
   backBtn.addEventListener('click', function () { returnToComposer(); });
   header.appendChild(backBtn);
 
-  var titleDiv = document.createElement('div');
-  titleDiv.className = 'reportReaderTitle';
-  titleDiv.textContent = 'Report';
-  header.appendChild(titleDiv);
-
   var statusDiv = document.createElement('div');
   statusDiv.className = 'reportReaderStatus';
-  statusDiv.textContent = 'Unsaved draft';
+  statusDiv.textContent = (state.workflow && state.workflow.source === 'open')
+    ? 'Saved report'
+    : 'Unsaved draft';
   header.appendChild(statusDiv);
-
-  var periodDiv = document.createElement('div');
-  periodDiv.className = 'reportReaderPeriod';
-  periodDiv.textContent = 'Period: ' + periodText;
-  header.appendChild(periodDiv);
 
   // Save button
   var saveBtn = document.createElement('button');
@@ -1953,7 +2364,72 @@ function renderReaderView(host) {
   saveBtn.addEventListener('click', function () { saveReport(); });
   header.appendChild(saveBtn);
 
+  // Font size controls (A- / current / A+ / reset), Reader only.
+  var fontSizeDiv = document.createElement('div');
+  fontSizeDiv.className = 'reportReaderFontSize';
+  fontSizeDiv.setAttribute('aria-label', 'Tamanho da leitura');
+
+  var fontDecBtn = document.createElement('button');
+  fontDecBtn.type = 'button';
+  fontDecBtn.className = 'reportReaderFontSizeBtn';
+  fontDecBtn.setAttribute('aria-label', 'Diminuir tamanho da leitura');
+  fontDecBtn.textContent = 'A−';
+  fontDecBtn.addEventListener('click', function () {
+    adjustReaderFontSize(-1);
+    refreshReaderFontSizeUI();
+    applyReaderFontSizeToContent();
+  });
+  fontSizeDiv.appendChild(fontDecBtn);
+
+  var fontValSpan = document.createElement('span');
+  fontValSpan.className = 'reportReaderFontSizeVal';
+  fontValSpan.setAttribute('aria-live', 'polite');
+  fontValSpan.textContent = getReaderFontSizePercent() + '%';
+  fontSizeDiv.appendChild(fontValSpan);
+
+  var fontIncBtn = document.createElement('button');
+  fontIncBtn.type = 'button';
+  fontIncBtn.className = 'reportReaderFontSizeBtn';
+  fontIncBtn.setAttribute('aria-label', 'Aumentar tamanho da leitura');
+  fontIncBtn.textContent = 'A+';
+  fontIncBtn.addEventListener('click', function () {
+    adjustReaderFontSize(1);
+    refreshReaderFontSizeUI();
+    applyReaderFontSizeToContent();
+  });
+  fontSizeDiv.appendChild(fontIncBtn);
+
+  var fontResetBtn = document.createElement('button');
+  fontResetBtn.type = 'button';
+  fontResetBtn.className = 'reportReaderFontSizeBtn reportReaderFontSizeReset';
+  fontResetBtn.setAttribute('aria-label', 'Restaurar tamanho padrão da leitura');
+  fontResetBtn.textContent = 'Padrão';
+  fontResetBtn.addEventListener('click', function () {
+    setReaderFontSize(READER_FONT_SIZE_DEFAULT_IDX);
+    refreshReaderFontSizeUI();
+    applyReaderFontSizeToContent();
+  });
+  fontSizeDiv.appendChild(fontResetBtn);
+
+  header.appendChild(fontSizeDiv);
+
   view.appendChild(header);
+
+  // Document header (título + período, uma única vez, no corpo).
+  var docHeader = document.createElement('div');
+  docHeader.className = 'reportReaderDocHeader';
+
+  var docTitle = document.createElement('h1');
+  docTitle.className = 'reportReaderDocTitle';
+  docTitle.textContent = 'Report';
+  docHeader.appendChild(docTitle);
+
+  var docPeriod = document.createElement('p');
+  docPeriod.className = 'reportReaderDocPeriod';
+  docPeriod.textContent = 'Period: ' + periodText;
+  docHeader.appendChild(docPeriod);
+
+  view.appendChild(docHeader);
 
   // Body - scrollable content area
   var body = document.createElement('div');
@@ -1962,11 +2438,92 @@ function renderReaderView(host) {
   var markdown = state.generatedMarkdown || '';
   var contentDiv = document.createElement('div');
   contentDiv.className = 'reportReaderContent';
-  contentDiv.style.whiteSpace = 'pre-wrap';
   contentDiv.style.wordWrap = 'break-word';
-  // Seguro: nunca injeta HTML não sanitizado no DOM. marked.parse() não é
-  // sanitizador e não existe sanitizante HTML no codebase; usa-se textContent.
-  contentDiv.textContent = markdown;
+  // Renderiza o corpo do Markdown como HTML, sem o frontmatter, sanitizado.
+  // marked.parse() converte o Markdown; sanitizeHtml remove tags/atributos
+  // não permitidos antes da inserção no DOM.
+  var bodyMd = stripFrontmatter(markdown);
+  var html = '';
+  if (typeof marked !== 'undefined' && typeof marked.parse === 'function') {
+    html = marked.parse(bodyMd);
+  }
+  contentDiv.innerHTML = sanitizeHtml(html);
+  // Envolve tabelas largas em container com scroll horizontal em telas estreitas.
+  contentDiv.querySelectorAll('table').forEach(function (table) {
+    var wrapper = document.createElement('div');
+    wrapper.className = 'reportReaderTableWrap';
+    table.parentNode.insertBefore(wrapper, table);
+    wrapper.appendChild(table);
+  });
+  // ACT 1: simplificar razões de inclusão de tarefas (apenas tabelas geradas).
+  simplifyTaskReasons(contentDiv);
+  // ACT 1: envolver seções em wrappers semânticos (Summary, Projects, Tasks,
+  // Notes, Closing). Header e Sources permanecem fixos fora dos wrappers.
+  wrapReaderSections(contentDiv);
+  // Marca o primeiro h2 como superfície do Summary quando existe.
+  var firstH2 = contentDiv.querySelector('h2');
+  if (firstH2 && firstH2.textContent.trim() === 'Summary') {
+    firstH2.classList.add('reportReaderSummary');
+  }
+
+  // ACT 1: remover cópia duplicada de título/período no preâmbulo do corpo.
+  // O docHeader já exibe Report + período uma única vez. Se o corpo renderizado
+  // começa com o h1 "Report" (título padrão do app), remover a cópia.
+  // Também remove o <p> com "Period:" quando presente.
+  // Estrutura ambígua: preservar o texto original.
+  var firstChild = contentDiv.firstElementChild;
+  if (firstChild && firstChild.tagName === 'H1' && firstChild.textContent.trim() === 'Report') {
+    firstChild.remove();
+    // Percorrer elementos irmãos após o h1 procurando um <p> com "Period:".
+    var node = contentDiv.firstElementChild;
+    var periodP = null;
+    while (node) {
+      if (node.tagName === 'P' && node.textContent.indexOf('Period:') === 0) {
+        periodP = node;
+        break;
+      }
+      if (node.tagName === 'H1' || node.tagName === 'H2') {
+        break;
+      }
+      node = node.nextElementSibling;
+    }
+    if (periodP) {
+      periodP.remove();
+    }
+  }
+
+  // ACT 2: Sources em contêiner próprio no final, fora da ordem configurável.
+  // Busca o h2 "Sources" que é filho direto do contentDiv (não dentro de
+  // wrappers de seção). Estrutura ambígua: preservar o texto original.
+  var sourcesHeading = null;
+  var contentChildren = contentDiv.children;
+  for (var i = 0; i < contentChildren.length; i++) {
+    var child = contentChildren[i];
+    if (child.tagName === 'H2' && child.textContent.trim() === 'Sources') {
+      sourcesHeading = child;
+      break;
+    }
+  }
+  if (sourcesHeading) {
+    var sourcesWrapper = document.createElement('div');
+    sourcesWrapper.className = 'reportReaderSources';
+    // Capturar o próximo irmão ANTES de mover o heading para o wrapper.
+    var sibling = sourcesHeading.nextSibling;
+    sourcesWrapper.appendChild(sourcesHeading);
+    while (sibling) {
+      var next = sibling.nextSibling;
+      sourcesWrapper.appendChild(sibling);
+      sibling = next;
+    }
+    contentDiv.appendChild(sourcesWrapper);
+  }
+
+  // Aplica o tamanho de leitura salvo (ou padrão) ao conteúdo do Reader.
+  applyReaderFontSize(contentDiv);
+  // Fallback seguro: se não houver HTML sanitizado, mostra texto puro.
+  if (!contentDiv.innerHTML.trim()) {
+    contentDiv.textContent = bodyMd;
+  }
   body.appendChild(contentDiv);
 
   view.appendChild(body);
@@ -2216,10 +2773,10 @@ async function openReportFromFile(content) {
   // Restore Composer configuration from the saved report
   restoreReportConfig(reportMetadata);
 
-  // Switch to saved-snapshot mode
+  // Switch to generated mode so renderComposerView shows the Reader.
   state = Object.freeze(Object.assign({}, state, {
-    workflow: { step: 'snapshot' },
-  }));
+    workflow: { step: 'generated', source: 'open' },
+  }))
 
   // Extract body (content after frontmatter, or full content if no frontmatter)
   var bodyContent = content;
@@ -2228,64 +2785,14 @@ async function openReportFromFile(content) {
     bodyContent = bodyContent.replace(/^\n*/, '');
   }
 
-  // Render the Reader showing the original Markdown from file
-  var container = getComposerContainer();
-  if (!container) return;
-  container.innerHTML = '';
+  // Persist the body as generatedMarkdown so renderReaderView can render it.
+  state = Object.freeze(Object.assign({}, state, {
+    generatedMarkdown: bodyContent,
+  }))
 
-  var period = state.config.period || { startDate: '', endDate: '' };
-  var periodNorm = normalizePeriod(period.startDate, period.endDate);
-  var periodText = periodNorm.status === 'complete'
-    ? periodNorm.startDate + ' to ' + periodNorm.endDate + ' (inclusive)'
-    : '—';
-
-  var view = document.createElement('div');
-  view.className = 'reportReaderView';
-  view.hidden = false;
-
-  var header = document.createElement('div');
-  header.className = 'reportReaderHeader';
-
-  var backBtn = document.createElement('button');
-  backBtn.type = 'button';
-  backBtn.className = 'reportReaderBackButton';
-  backBtn.setAttribute('data-report-action', 'reader-back-to-composer');
-  backBtn.textContent = 'Back to Composer';
-  backBtn.addEventListener('click', function () { returnToComposer(); });
-  header.appendChild(backBtn);
-
-  var titleDiv = document.createElement('div');
-  titleDiv.className = 'reportReaderTitle';
-  titleDiv.textContent = 'Report';
-  header.appendChild(titleDiv);
-
-  var statusDiv = document.createElement('div');
-  statusDiv.className = 'reportReaderStatus';
-  statusDiv.textContent = 'Saved report';
-  header.appendChild(statusDiv);
-
-  var periodDiv = document.createElement('div');
-  periodDiv.className = 'reportReaderPeriod';
-  periodDiv.textContent = 'Period: ' + periodText;
-  header.appendChild(periodDiv);
-
-  header.appendChild(document.createElement('div'));
-
-  view.appendChild(header);
-
-  var body = document.createElement('div');
-  body.className = 'reportReaderBody';
-
-  var contentDiv = document.createElement('div');
-  contentDiv.className = 'reportReaderContent';
-  contentDiv.style.whiteSpace = 'pre-wrap';
-  contentDiv.style.wordWrap = 'break-word';
-  contentDiv.textContent = bodyContent;
-  body.appendChild(contentDiv);
-
-  view.appendChild(body);
-
-  container.appendChild(view);
+  // Render the Reader via the shared render path (sanitization, task-reason
+  // simplification, document header — all handled by renderReaderView).
+  render(getComposerHost());
 }
 
 function restoreReportConfig(meta) {

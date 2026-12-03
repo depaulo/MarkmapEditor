@@ -12,7 +12,7 @@ if (composer.includes('export ') || composer.includes('import ')) { ok &= fail('
 if (!composer.includes('globalThis.MME_REPORT_COMPOSER')) { ok &= fail('report-composer.js: must publish globalThis.MME_REPORT_COMPOSER'); } else { ok &= pass('report-composer.js: publishes globalThis.MME_REPORT_COMPOSER'); }
 const composerGlobalCount = (composer.match(/MME_REPORT_COMPOSER/g) || []).length;
 if (composerGlobalCount > 4) { ok &= fail('report-composer.js: multiple MME_REPORT_COMPOSER references'); } else { ok &= pass('report-composer.js: single MME_REPORT_COMPOSER owner'); }
-const requiredMethods = ['open', 'returnToWorkspace', 'render', 'refresh', 'reset', 'getState', 'setPeriod', 'setDomain', 'setRecordSelected', 'selectEligible', 'clearSelection', 'buildSelection'];
+const requiredMethods = ['open', 'returnToWorkspace', 'render', 'refresh', 'reset', 'getState', 'setPeriod', 'setDomain', 'setRecordSelected', 'selectEligible', 'clearSelection', 'buildSelection', 'generateReport'];
 for (const method of requiredMethods) { if (!composer.includes('function ' + method)) { ok &= fail('report-composer.js: missing method ' + method); } else { ok &= pass('report-composer.js: method ' + method + ' present'); } }
 const periodFuncs = ['normalizePeriod', 'isDateWithinInclusivePeriod', 'quarterToRange', 'quarterIntersectsPeriod'];
 for (const func of periodFuncs) { if (!composer.includes('function ' + func)) { ok &= fail('report-composer.js: missing period function ' + func); } else { ok &= pass('report-composer.js: period function ' + func + ' present'); } }
@@ -37,7 +37,7 @@ if (!composer.includes('function applyDefaultSelection')) { ok &= fail('report-c
 if (!composer.includes('stale-project') && !composer.includes('stale-task') && !composer.includes('stale-note')) { ok &= fail('report-composer.js: missing stale identity diagnostics'); } else { ok &= pass('report-composer.js: stale identity diagnostics present'); }
 if (!composer.includes('function returnToWorkspace')) { ok &= fail('report-composer.js: missing returnToWorkspace function'); } else { ok &= pass('report-composer.js: returnToWorkspace function present'); }
 if (!composer.includes('reportComposerView')) { ok &= fail('report-composer.js: missing .reportComposerView class'); } else { ok &= pass('report-composer.js: .reportComposerView class present'); }
-const evSections = ['Back to Workspace', 'Period', 'Domains', 'Projects', 'Tasks', 'Notes', 'Selection Review', 'Build Selection'];
+const evSections = ['Back to Workspace', 'Period', 'Sections and order', 'Projects', 'Tasks', 'Notes', 'Build Selection'];
 for (const section of evSections) { if (!composer.includes(section)) { ok &= fail('report-composer.js: Expanded View missing section ' + section); } else { ok &= pass('report-composer.js: Expanded View has section ' + section); } }
 const fixtureDir = 'tests/fixtures/workspaces/projects-review';
 const fixtureFiles = ['CUSTOMER_A.md', 'CUSTOMER_B.md', 'PROJECTS_TEST.md'];
@@ -52,5 +52,30 @@ const requiredScenarios = [
   { label: 'completed Task', pattern: '\\[x\\]' },
 ];
 for (const s of requiredScenarios) { const re = new RegExp(s.pattern, 'i'); if (!re.test(fixtureContent)) { ok &= fail('fixture: missing scenario ' + s.label); } else { ok &= pass('fixture: scenario ' + s.label + ' present'); } }
+
+const genChecks = [
+  { label: 'generateReport function present', pattern: 'function generateReport' },
+  { label: 'calculateProjectTotals used for totals', pattern: 'calculateProjectTotals' },
+  { label: 'valuedWithoutCurrencyCount diagnostic', pattern: 'valuedWithoutCurrencyCount' },
+  { label: 'missingValueCount diagnostic', pattern: 'missingValueCount' },
+  { label: 'formatProjectValue helper', pattern: 'function formatProjectValue' },
+  { label: 'taskInclusionReason helper', pattern: 'function taskInclusionReason' },
+  { label: 'taskStatusFallback helper', pattern: 'function taskStatusFallback' },
+  { label: 'escapeMdCell helper', pattern: 'function escapeMdCell' },
+  { label: 'Projects table header', pattern: 'Project | Stage | Matching forecast milestone | Value' },
+  { label: 'Tasks table header', pattern: 'Task | Status | Due / Completed | Included because' },
+  { label: 'Status labels map', pattern: 'statusLabels' },
+  { label: 'Backlog label', pattern: "backlog: 'Backlog'" },
+  { label: 'To do label', pattern: "todo: 'To do'" },
+  { label: 'Ongoing label', pattern: "ongoing: 'Ongoing'" },
+  { label: 'Done label', pattern: "done: 'Done'" },
+  { label: 'Other statuses fallback', pattern: '### Other statuses' },
+  { label: 'Completed in period wording', pattern: 'Completed in period' },
+  { label: 'Open when generated; due before period end wording', pattern: 'Open when generated; due before period end' },
+  { label: 'Open when generated; no due date wording', pattern: 'Open when generated; no due date' },
+  { label: 'Staleness guard', pattern: 'no longer eligible' },
+];
+for (const c of genChecks) { if (!composer.includes(c.pattern)) { ok &= fail('Generate Report: missing ' + c.label); } else { ok &= pass('Generate Report: ' + c.label); } }
+
 console.log('\\n=== Report Composer ACT R1A Validator Result ===');
 if (ok) { console.log('RESULT: PASS'); process.exit(0); } else { console.log('RESULT: FAIL'); process.exit(1); }
