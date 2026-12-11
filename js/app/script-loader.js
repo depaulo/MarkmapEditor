@@ -167,6 +167,15 @@ function appendStylesheet(href) {
   // via its module-ready event; loaded before the dictionary/generator/panel.
   appendScript('./js/report/drawio-report-panel.js');
 
+  // Expanded View presentation blocks — shared visual vocabulary for Index,
+  // Composer, and Reader. Load before Report modules so MME_EXPANDED_VIEW_BLOCKS
+  // is available at call time.
+  appendScript('./js/ui/expanded-view-blocks.js');
+
+  // Report period presets — single source of truth for Sidebar and Configure.
+  // Must load before report-dictionary, report-composer, and report-panel.
+  appendScript('./js/report/report-period.js');
+
   // ACT E + ACT F — Quick Report modules. Order: dictionary, generator, panel.
   // The panel tolerates an absent Workspace Index at load and dispatches a
   // narrow module-ready event; main.js ensures the panel during sidebar

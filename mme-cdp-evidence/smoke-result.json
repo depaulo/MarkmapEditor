@@ -1,0 +1,16 @@
+{
+  "cdpConnected": false,
+  "appLoaded": false,
+  "fixtureActivated": false,
+  "welcomeClosed": false,
+  "journalSelected": false,
+  "sidebarVisible": false,
+  "reportSectionExpanded": false,
+  "composerOpened": false,
+  "composerControlsVisible": false,
+  "pageErrors": [],
+  "consoleErrors": [],
+  "errors": [
+    "fatal: browserType.connectOverCDP: connect ECONNREFUSED 127.0.0.1:9222\nCall log:\n  - <ws preparing> retrieving websocket url from http://127.0.0.1:9222\n"
+  ]
+}

@@ -1,0 +1,245 @@
+# Expanded Views & Reports
+
+*MARKMAPEDITOR / 1.0 CONSISTENCY PACKAGE*
+
+> Implementation runbook and resumable acceptance checklist
+
+The current Report screens are functional but harder to scan than Workspace Index. This package brings the Index layout language to Composer and Reader, improves the Sidebar and Projects, and makes Journal the default entry without rewriting the existing Workspace or report engines.
+
+## Execution order
+
+- [ ] B0  Capture the live baseline and protect existing work.
+- [ ] B1  Establish reusable view blocks and migrate Composer.
+- [ ] B2  Apply the blocks to Reader and compact Sources.
+- [ ] B3  Reorganize Sidebar and wire global period presets.
+- [ ] B4  Carry proven Task and Note fields through saved Markdown; open Note sources safely.
+- [ ] B5  Polish Projects Expanded and add independent text size.
+- [ ] B6  Default fresh startup to Journal; preserve explicit and saved choices.
+- [ ] B7  Complete integrated checks and hand off for owner acceptance.
+
+## Operating agreement
+
+Work on development in the existing checkout. Execute one block, run its local gate, record the result, then continue without routine approval requests. A required gate must be passed before dependent work begins. If the browser is unavailable, attempt the established alternate environment if already usable. Do not install a replacement harness or mark browser gates passed by inspection. Stop for unresolved regression, unavailable required gate, conflicting existing changes, or a product decision that would change data, ownership, or compatibility.
+
+Use this plain-text Markdown checklist as the scope and acceptance reference. Maintain a plain-text companion execution journal named EXPANDED_VIEWS_HANDOFF.md in the repo root, unless an existing package-specific execution log already owns this work. Keep this runbook unchanged; record execution progress in the companion journal. Copy the block and checklist IDs to the journal. Keep exact commands, evidence, decisions and the next step there; chat only for blockers, scope decisions, or final handoff.
+
+## Evidence and boundaries
+
+Source baseline: repomix-output-depaulo-MarkmapEditor (30).xml and supplied Composer, Reader, Sidebar and Workspace Index screenshots. Locations use repository line numbers from that snapshot. Symbol names outrank approximate line numbers. Reconcile against the live checkout before editing. The runbook's snippets are implementation examples, not claims that new APIs already exist.
+
+No code has been applied by this runbook. All checkboxes start open. Owner acceptance and release are separate: no push, merge, cache/version bump, release notes, or automatic commit. Prepare a scoped checkpoint recommendation for owner review.
+
+## B0 / Baseline and safeguards
+
+*START HERE / DO NOT REBUILD THE ENVIRONMENT*
+
+- [ ] B0.1  Record branch, HEAD, status, changed paths and baseline behavior. Preserve the previously reported f9fac23 checkpoint if present; never move HEAD to it. Do not reset, stash, clean, switch away from a dirty tree, overwrite existing work, or stage mixed changes.
+- [ ] B0.2  Read repo entrypoint, architecture notes and the working diff. Separate existing Report work from your changes in the journal. If overlapping edits cannot be safely reconciled, stop and identify exact file, symbol, and conflict.
+- [ ] B0.3  Confirm the actual browser fixture and test commands. Start with the existing F1 fixture and already available Playwright MCP/Codespaces or Termux Chromium/CDP setup. Treat localhost port 9222 as a prior setup detail, not a discovery guarantee. No validator sweep.
+
+```
+git status --short --branch
+git rev-parse --short HEAD
+git log -5 --oneline
+git diff --stat; git diff --cached --stat
+git diff -- css/workspace.css js/report js/workspace index.html
+git diff --check
+```
+
+### Baseline browser probe
+
+- [ ] B0.4  Open Index, Composer, Reader, Sidebar and Projects Expanded in the disposable fixture. Record browser/viewport/theme plus pre-existing issues. Capture one acceptance case with a non-default section order, manual item exclusion, per-section period override, included Tasks/Notes, and a generated report saved for legacy reopen tests. Do not save into production files.
+- [ ] B0.5  Verify Sidebar reorder reaches Configure in the real UI. Preserve existing behavior; if broken in the baseline, document it as pre-existing and determine whether the narrow B3 wiring can fix it without replacing the order owner. Do not claim a regression passed if the starting state was broken.
+
+### Source and test anchors
+
+Read .cline/rules/00-markmapeditor-entrypoint.md; docs/architecture/MarkmapEditor_Report_Composer_WORKFLOW.md; docs/architecture/MarkmapEditor_ACT3_Projects_Review_Usability_PLAN.md. Check package.json and the source of scripts/report-composer-{acceptance,smoke,static-test,validators}.cjs and scripts/mode-session-validators.cjs before choosing a targeted command; do not assume naming indicates browser coverage.
+
+Preserve report config, selections, section order, narrative, Markdown edits and save/open semantics. Keep project/task mutations with their current owners. No parser/schema changes, generic framework dependencies, global theme overhaul, service worker work, unrelated Sidebar redesign, or app mode removal.
+
+> B0 exit: baseline journal entry, protected diff, known fixture and runnable browser route, plus the first unchecked acceptance item.
+
+## B1 / Reusable blocks and Composer
+
+*INDEX IS THE REFERENCE / COMPOSER IS THE FIRST CONSUMER*
+
+Source: js/workspace/workspace-index-document.js buildBody() / buildNavigator() (~709/719); css/workspace.css Index layout (~4208), theme surfaces (~109), Composer (~3119); js/report/report-composer.js reviewRecordRow() (~899), renderComposerView() (~920), and existing selection/order setters (~1612–1835).
+
+- [ ] B1.1  Add small, scoped presentation primitives. Start with one shared class contract in the existing workspace stylesheet: shell, header/toolbar, optional nav, main pane, section, section heading, compact rows, optional footer. Adopt them first in Composer, then Reader; use only the table/toolbar pieces in Projects. Leave Index's renderer and WorkspaceHost lifecycle unchanged. Extract a tiny DOM helper only after two consumers actually need identical behavior. No dependencies, dynamic global view registry, or business state in shared blocks.
+
+```
+.mme-expanded__layout {
+  display: grid;
+  grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr);
+  gap: var(--mme-expanded-gap, 1rem);
+}
+.mme-expanded__main { min-inline-size: 0; }
+.mme-expanded__section {
+  background: var(--surface-panel);
+  border-block-start: 1px solid var(--border-subtle);
+}
+@media (max-width: 720px) {
+  .mme-expanded__layout { grid-template-columns: minmax(0, 1fr); }
+}
+```
+
+- [ ] B1.2  Composer layout: one content scroll owner; compact left nav for jumps, ordered from the current section descriptors; right-side Period and Sections and order side by side where they fit, stacked on narrow layouts. Use stable IDs, keyboard-accessible anchors, visible focus, and heading scroll offsets if the toolbar is sticky. Do not conflate focus/navigation with section inclusion. Keep Summary and Closing inputs and totals/Generate footer. No giant centering gutters, no zero-padding edge collisions.
+- [ ] B1.3  Sections checklist: native checkbox, section label and up/down controls in one row. Keep existing handlers, data hooks, first/last disabled logic, selection keys, and focus/scroll across rerenders. Use short English buttons in a section-labeled group. The shared primitive never toggles section state itself.
+- [ ] B1.4  Candidate records: checkbox | title/text | match | secondary status/date/source. Preserve Task title priority and Notes Undated / Manual grouping; long titles may wrap within the row. Use DOM textContent for user data; do not double-escape before assigning it. Prefer one native labeled checkbox per record; don't add row-click toggles that double-fire. Keep record-level bulk buttons and counts scoped to their section.
+> B1 gate: light and dark plus narrow width; keyboard-nav jump, toggle, reorder, override period, manual exclusion survives rerender, counts and Generate still agree. No whole-page horizontal scroll.
+
+## B2 / Reader layout and Sources
+
+*SECOND CONSUMER / NO MARKDOWN FORMAT CHANGE IN THIS BLOCK*
+
+Source: report-composer.js wrapReaderSections() (~770), Reader size helpers (~844–897), simplifyTaskReasons() (~603), renderReaderView() (~2324); workspace.css .reportReaderBody/.reportReaderContent (~6666+) and Sources/table rules (~7445+).
+
+- [ ] B2.1  Apply the shared shell around the sanitized Reader output. Keep Back to Composer, saved/draft status, Save and font controls in the existing toolbar. Rename Padrão to Reset. Reader size stays local to the Reader content; preserve its current preference/reset behavior. Replace wide empty gutters with a bounded data pane and small responsive insets. Keep narrative prose at a readable measure without constraining tables to that same width.
+- [ ] B2.2  Drive left navigation from the actual rendered report sections, in saved order. Include Sources only if present. Wrap only recognized top-level report section boundaries, not every user Markdown heading. Preserve unknown or edited content; do not drop duplicate/custom headings. Give recognized sections deterministic unique IDs from trusted keys, not raw heading strings. Strip the left column on small screens in favor of a compact, keyboard-usable section jump list; keep one content scroll owner.
+- [ ] B2.3  Use one heading/section treatment for Summary, Projects, Tasks, Notes and Closing; keep Summary and Closing prose. Use semantic tables where content already is tabular, with light row separators and no heavy vertical grid. Maintain Project totals and Task status grouping; preserve reason reference links and focus. Keep wide-table scrolling local and clearly usable; no page-level horizontal scroll. For action columns avoid inaccessible icon-only affordances.
+- [ ] B2.4  Compact Sources into a visible reference block, with secondary but readable type, tight row gaps and modest separation from Closing. Style the explicit Sources wrapper, not generic h2:last-of-type / ul:last-of-type selectors that could hit another section on old reports. Do not remove, reorder, or deduplicate sources in saved content. Keep keyboard navigation and any existing references intact.
+
+### Light and dark: acceptance applies to every visual block
+
+Use the existing html.dark/theme mechanism and workspace surface, border and accent variables. Find the existing foreground/muted tokens before adding any aliases. Check both themes for heading contrast, muted data legibility, dividers, focus, selected/hover/disabled states, native dates/checkboxes, status badges and source actions. Never depend on color alone. Verify live theme toggle without remounting or losing selection/scroll. Check narrow (~390 CSS px) and wide (~1440 CSS px) layouts; verify 200% zoom or equivalent narrow CSS viewport for clipping and operability.
+
+> B2 gate: the same new draft and older saved report open in both themes; nav reflects present sections, counts/status/reasons are unchanged, Save and Back still work, Sources remains reachable, font reset affects Reader only. No generator/format diff for B2.
+
+## B3 / Report Sidebar and date presets
+
+*ONE CONFIGURATION OWNER / ONE SIDEBAR SCROLLER*
+
+Source: js/report/report-panel.js render() (~190), syncSidebarChecks (~364), wire() (~418), renderSectionRows()/moveSection() (~668/708); js/report/report-composer.js setPeriod() (~1612); css/workspace.css .workspaceReportBody (~4718), plus narrow overrides (~5107).
+
+- [ ] B3.1  New Report: Start date and End date, presets, Select all / Deselect all, section checklist and inline arrows, then Configure Report. Separate Open Saved Report below with a light divider and existing Open action. Keep IDs/selectors required by current wiring. Check whether delegation depends on the old parent before moving buttons. Remove the inner max-height/overflow rules, including responsive duplicates where applicable; keep the outer Sidebar scrolling and access to Archive and other sections. No global Sidebar refactor.
+- [ ] B3.2  All four shortcuts set the two global dates atomically. Use completed local-calendar periods, not UTC ISO slicing, rolling intervals, or 24-hour millisecond subtraction. Preserve the current default if no preset is clicked. All ranges inclusive. Both inputs remain editable; route one update through the existing Composer period owner, then synchronize Sidebar controls from accepted state using existing hooks. Do not dispatch two cascaded synthetic change events. Preserve overrides, valid explicit selections and manual exclusions; allow only normal eligibility changes from the current period code. Never Generate, Save, or change section order from a preset.
+
+```
+// Pure local-calendar example. Reuse existing local formatter.
+function presetDates(key, now = new Date()) {
+  const y = now.getFullYear(), m = now.getMonth();
+  const d = now.getDate();
+  const mon = d - ((now.getDay() + 6) % 7);
+  switch (key) {
+    case 'week': return [new Date(y,m,mon-7), new Date(y,m,mon-1)];
+    case 'month': return [new Date(y,m-1,1), new Date(y,m,0)];
+    case 'quarter-span': return [new Date(y,m-3,1), new Date(y,m,0)];
+    case 'year': return [new Date(y-1,0,1), new Date(y,0,0)];
+    default: return null;
+  }
+}
+```
+
+### Focused date expectations
+
+On 2026-12-04 local: Last week = Nov 23–29; Last month = Nov 1–30; Last 3 months = Sep 1–Nov 30; Last year = Jan 1–Dec 31, 2025. Also test Jan 1 (year rollover) and March after leap-year February. Last 3 months is not the previous calendar quarter.
+
+> B3 gate: real clicks on preset, manual date edit, Configure and reorder arrows; Composer and Sidebar agree both ways; disabled edges and all/none work; Open Saved Report is independent; narrow, light and dark show no nested Sidebar scrolling.
+
+## B4 / Saved Task and Note fields
+
+*PROVE THE DATA FIRST / MARKDOWN REMAINS THE SOURCE OF TRUTH*
+
+Source: js/report/report-composer.js classifyTaskForPeriod() (~227), classifyNoteForPeriod() (~274), buildEligibilityProjection() (~304), buildSelection() (~1835), generateReport() (~1922), Tasks (~2127), Notes (~2195), escapeMdCell() (~2298), buildReportFrontmatter() (~2545), saveReport() (~2601), openReportFromFile() (~2710) and restoreReportConfig() (~2798). Inspect workspace-parser.js, workspace-scanner.js, task-lifecycle.js, and the actual normalized task/note producers found in the live checkout. file-knowledge-projection.js is a lead, not evidence of a binary flag.
+
+- [ ] B4.1  Record a field matrix in the journal: label | producer file/symbol | actual field | meaning | example fixture value | Markdown destination | missing-case behavior. Trace one selected Task and one selected Note from source to saved file. Do not equate document date with Created, start/due/completion with Created/Updated, file mtime with task edit time, or report/index timestamp with record update time. Only label a date Updated when its semantics are explicit; label verified file modification separately if that is all the source has.
+- [ ] B4.2  Task tables: keep existing status groups, fallback group, Due / Completed, and Included because. Add verified Created/Updated date columns after Due / Completed and before the reason column. Verify simplifyTaskReasons() recognizes the reason column by its heading and preserves subsequent/older table structures; check both the normal and fallback group builders. Project totals remain tied to included rows and keep their current meaning.
+- [ ] B4.3  Notes table: Document, Filename, Created, Status, Knowledge, Updated, plus Open; retain a distinct Document date when useful. Preserve any existing saved note content. Keep title fallback to actual basename and avoid noisy duplicate title values. A reliable status is not a match reason. Knowledge has Yes, No or Unknown only if the underlying model supports that distinction. Leave unavailable cells blank or use a consistent short marker with explanation; omit wholly unsupported optional columns and log why. Do not turn absence into No or add a new metadata schema.
+- [ ] B4.4  Carry only selected fields through the existing report snapshot and Markdown. Use existing Markdown escaping and verify pipes, newlines, backticks, ampersands and HTML-looking titles. Keep direct edits readable. Old reports without fields must still open and display existing Notes lists. Save/reopen must preserve original selections, dates, order, and report text; never refresh metadata on reopen. Only explicit Update may read current Workspace data and its output must save as a new report. A format migration or second source of truth is a stop condition.
+> B4 data gate: save and reopen the same report after safely changing a disposable source. Verify text/metadata unchanged, no excluded record leaks into tables/Sources, old Markdown still reads, and malformed or missing optional values cannot corrupt row structure.
+
+## B4 / Open the original Note
+
+*CONTINUATION / LIVE ACTION, SAVED REPORT*
+
+Source: js/workspace/workspace-index-document.js open-workspace-file action markup (~242); js/workspace/workspace-index-workspace.js handleOpenWorkspaceFile() (~242); js/workspace/workspace-open.js and workspace-host.js switchTo() (~206). Compare the actual Index path lookup, host activation result, open/dirty-document guards, and file action delegation. Report session entry points are composerActivate() / composerDeactivate() and composerGetState() / composerRestoreState() (~2996–3054).
+
+- [ ] B4.5  Save a portable, exact Workspace-relative Note reference through the established Markdown representation. Prefer an existing supported source/reference encoding that round-trips unambiguously, even for equal basenames. Avoid a new frontmatter schema, absolute paths, browser file handles in persisted data, or matching by title. If no compatible representation can carry the identity, stop this subtask and request a decision. A column's display text is not an authoritative file locator.
+- [ ] B4.6  Render an accessible Open button per resolvable reference after Markdown sanitization, using trusted DOM code and a viewer-local handler. Do not inject inline JavaScript, expose file:// links, weaken the sanitizer, or blindly honor arbitrary URLs found in report content. Reject non-relative, external, traversal or ambiguous references; use exact Workspace lookup and the current sanctioned open flow. Do not import a private Index handler or duplicate a long host-switch routine. Reuse an existing canonical helper, or extract only the narrow shared action if necessary and verify Index still opens files.
+
+```
+// Control flow only; bind to confirmed repository helpers.
+ref = validateSavedWorkspaceReference(rowReference);
+record = resolveExactWorkspaceRecord(ref);
+if (!record) return showUnavailableWithoutLeavingReader();
+preserveReaderReturnContext();
+return openThroughExistingWorkspaceFlow(record);
+```
+
+- [ ] B4.7  Keep an in-memory return context for the same draft/report, Reader tab/state and useful scroll target. Reuse an existing session/Back mechanism if it preserves those things. Test that opening a source does not generate, save, change selection, or silently replace a dirty editor. If a necessary transition is cancelled or fails, respect the existing guard and leave or recover the Reader in a consistent state. Do not build general navigation history just for this action.
+- [ ] B4.8  Missing, moved, inaccessible and disconnected: report a clear unavailable result, never fall back to a different file. Existing reports without a reliable reference remain readable without an Open action for that row. Do not look up live fields just to render old reports.
+> B4 final gate: two Notes with the same basename in different folders; Open goes to the exact file; returning preserves an unsaved draft and a reopened report; cancelled transition and missing/disconnected cases are safe. Check keyboard focus/action styling in both themes and verify Index's open action if shared code changed.
+
+## B5 / Projects Expanded polish
+
+*REUSE THE TABLE / KEEP PROJECT EDITING OWNERSHIP*
+
+Source: js/workspace/projects-view.js .projectsTable markup (~880), renderInto() (~977), openWorkspaceFileSafe()/openProjectSource() (~993/1003), css/workspace.css Projects rules (~5438+) and .projectsTable (~5570). Text size reference: report-composer.js Reader helpers (~844–897). Keep project-metadata-mutation.js and project persistence untouched by the visual changes.
+
+- [ ] B5.1  Use the shared toolbar/section/table presentation contract only where it suits the existing Projects view. Align header and body, use restrained row separators, and organize expanded row details into compact labeled groups. Do not rebuild the accessible table, add another navigation rail, merge edit modes, or change columns/presets simply to match Reports. Leave Board and Tasks alone.
+- [ ] B5.2  Add A− / A+ / Reset and a percent indicator to the Projects toolbar. Follow the Reader's bounded step/reset model, with a separate Projects preference key and a CSS variable on the Projects content root. Handle storage unavailable, invalid stored values, and boundary disabled states. No global root font override, layout zoom transform, or Reader setting reuse. Check that the selected size survives rerender without resetting column preset, active edit, focus or dirty values.
+
+```
+// Integration sketch: keep text size presentation-only.
+projectsContent.style.setProperty('--projects-content-size', size);
+// Existing reader size must be unchanged. Persist only this preference.
+```
+
+- [ ] B5.3  Verify filters, presets, expanded rows, source opening and edit/save/cancel/dirty-state behavior on a disposable project. Check narrow tables and larger text in light and dark. If scoped CSS cannot adapt an existing grid without breaking edit fields, preserve the existing layout for that group and record the precise limitation.
+> B5 gate: visible Projects-only text scaling and reset, compact rows in both themes, and no mutation/selection/column regression.
+
+### Recipe for the next Expanded View
+
+Use the existing host registration and lifecycle. Start with one view root and the optional blocks documented in B1. Establish the header/return action, scroll owner, section IDs, keyboard focus path, and theme tokens before adding data. Use a semantic table for records and normal headings/prose for narratives. Assign data, persistence and mutation to the existing owner. Add a narrow/desktop and light/dark check to the new view's gate. Reuse only proven common pieces; do not make current views conform by rewriting them. Record the final class names and one small example in the relevant architecture note or execution journal, not a second framework spec.
+
+## B6 / Journal startup default
+
+*SEPARATE BEHAVIOR BLOCK / KEEP EXPLICIT MODE LINKS*
+
+Source: index.html option markup (~44–50) and URL/context bootstrap (~890–934); js/core/context.js getAppContext(), getStoredAppContextId() and storeAppContextId() (~233–255); js/main.js wireAppContextSelector() (~15644); js/core/mode-session.js and js/workspace/mode-runtime-sessions.js for restoration; js/workspace/journal-workspace.js for Journal activation.
+
+- [ ] B6.1  Precedence: valid explicit URL mode > valid remembered mode > Journal. No prior mode, unavailable storage, or invalid stored mode defaults to Journal. Keep explicit Editor and Slides and the user mode picker. Keep saved-mode choice; do not force Journal over a user who intentionally last selected Editor. Do not treat the first HTML <option> as the source of truth.
+
+```
+// Use the real context keys and storage key from context.js.
+const STARTUP_CONTEXT = 'journal';
+const isContextId = id => Object.hasOwn(APP_CONTEXTS, id);
+// In stored-context lookup: validate stored id or return startup default.
+// In bootstrap: valid URL mode || validated stored context.
+// Sync the picker to the same resolved context, including no-URL boot.
+```
+
+- [ ] B6.2  Audit callers before changing getAppContext()'s fallback. Prefer a startup-specific fallback if changing a generic fallback would alter non-startup flows. Initialize the selector, document dataset, active mode and initial content from the same authoritative resolution. Preserve URL/session handling, explicit mode switches and valid restored Workspace. Do not write a storage migration, request folder permission on boot, or trigger Today/create a journal merely because Journal is now the landing mode.
+- [ ] B6.3  Browser-test a fresh context with no storage or attached folder; remembered Editor reload; explicit Editor/Slides/Journal links; invalid URL and stored value; Journal workspace restore if available; switch between modes and reload. Test unavailable storage with the smallest appropriate contract test if browser simulation is impractical. Confirm Journal renders its intended empty/ready state, not the Editor starter content under Journal controls. Verify no file side effect or changed permissions.
+> B6 gate: startup precedence observed, selectors and active surfaces agree, explicit sessions preserved, no automatic daily-file creation. No release/cache bump to force the test; use the existing development reload procedure.
+
+### Checkpoint discipline
+
+Keep startup changes separable from Reports and Projects. Suggested review slices: shared layout and Reports UI; saved metadata/source action; Projects visual polish; Journal default. Record exact paths or hunks per slice, especially if css/workspace.css or report-composer.js has pre-existing work. Avoid committing a mixed working tree just to create a checkpoint.
+
+## B7 / Integrated acceptance and handoff
+
+*ONE FOCUSED REGRESSION PASS / OWNER ACCEPTANCE IS SEPARATE*
+
+- [ ] B7.1  Check modified JS with appropriate repo syntax/static checks; run git diff --check. Run only the focused report/mode validators relevant to changed contracts after inspecting their scope. No broad suite or weakening existing tests just to pass. When a structural validator conflicts with a deliberate change, keep its functional assertion and update only the obsolete selector/assumption with justification.
+- [ ] B7.2  Browser scenario: Journal → Sidebar presets/manual date → reorder → Configure → per-section override → exclude a record → Generate → Reader nav and size → Save → reopen → open Note → return → explicit Update as a new report. Confirm the original saved report stays unchanged. Check same-order round-trip and open the old report from B0. Verify totals and status groups match included records. Run Projects and startup gates separately.
+- [ ] B7.3  Record browser evidence: app build/worktree, fixture, viewport, light/dark, actions tested and result. Capture representative wide and narrow views and relevant overflow/focus states. Use available screenshot paths or reproducible steps, not large screenshots embedded in the journal. Keep theme and browser evidence distinct from static checks. No claiming user acceptance on behalf of the owner.
+
+### Execution journal format (repeat per block)
+
+```
+Block: B__ | State: NOT STARTED / IN PROGRESS / PASSED / BLOCKED
+Checklist: [x] ID + evidence; [ ] ID + remaining work
+Branch / HEAD / base dirty paths:
+Files and symbols changed (distinguish pre-existing work):
+Decisions and reason / rejected alternatives if material:
+Static command + result:
+Browser fixture, theme, viewport, actions + result:
+Evidence path or reproduction steps:
+Next exact action / blocker and the specific help required:
+Owner acceptance: PENDING | Release/cache: NOT CHANGED
+```
+
+- [ ] B7.4  On interruption, save the journal immediately, including last fully passed block, first unchecked item, safe next command, and what not to overwrite. Verify the journal agrees with Git and recheck only the interrupted gate when a new coder resumes. Don't leave unresolved tool invocations. If a tool fails, try only a safe, materially different recovery; report a persistent blocker instead of repeating it.
+- [ ] B7.5  Final report: summarize changes by completed block, exact files, skipped fields with provenance reason, static/browser results, known limits, owner review actions and proposed checkpoint slices. If blocked, state what passed, what remains, how to reproduce, and the one decision/access/evidence needed. Do not send routine progress summaries between passing blocks.
+> Done means implemented and validated against these gates, with handoff recorded. Owner review, checkpoint authorization, release notes and version/cache work remain separate.

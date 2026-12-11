@@ -15503,7 +15503,7 @@ function getSelectedAppContextId() {
     storedValue = localStorage.getItem('markmap:appContext') || '';
   } catch {}
 
-  return selectValue || globalValue || datasetValue || storedValue || 'editor';
+  return selectValue || globalValue || datasetValue || storedValue || 'journal';
 }
 
 function getCurrentContextStarter() {

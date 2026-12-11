@@ -57,27 +57,38 @@
     );
   }
 
-  function toLocalDateString(date) {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, '0');
-    const d = String(date.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
+  function getPeriodModule() {
+    return (
+      (typeof globalThis !== 'undefined' && globalThis.MME_REPORT_PERIOD) ||
+      (typeof window !== 'undefined' && window.MME_REPORT_PERIOD) ||
+      null
+    );
   }
 
-  function getDefaultLocalWeek() {
-    const now = new Date();
-    const day = now.getDay(); // 0=Sun ... 6=Sat
-    const diffToMonday = (day === 0 ? -6 : 1 - day);
-    const monday = new Date(now);
-    monday.setDate(now.getDate() + diffToMonday);
-    monday.setHours(12, 0, 0, 0);
-    const sunday = new Date(monday);
-    sunday.setDate(monday.getDate() + 6);
-    sunday.setHours(12, 0, 0, 0);
-    return {
-      startDate: toLocalDateString(monday),
-      endDate: toLocalDateString(sunday),
-    };
+  // ---- Period presets (shared via MME_REPORT_PERIOD) ----
+  // Per runbook B3.2: Last week (Mon-Sun), Last month, Last 3 months, Last year.
+  function applyPeriodPreset(presetId) {
+    var periodModule = getPeriodModule();
+    if (!periodModule) return;
+    var result = periodModule.applyPreset(presetId);
+    if (!result) return;
+    temporaryConfig.startDate = result.startDate;
+    temporaryConfig.endDate = result.endDate;
+    temporaryConfig.presetId = result.presetId;
+    var panel = document.getElementById('workspaceReportPanel');
+    if (!panel) return;
+    var startInput = panel.querySelector('#reportStartDate');
+    var endInput = panel.querySelector('#reportEndDate');
+    var select = panel.querySelector('#reportPeriodPreset');
+    if (startInput) startInput.value = result.startDate;
+    if (endInput) endInput.value = result.endDate;
+    if (select) select.value = result.presetId;
+  }
+
+  function buildPeriodPresetSelect() {
+    var periodModule = getPeriodModule();
+    if (!periodModule) return '<select class="reportPeriodPreset" aria-label="Period preset"></select>';
+    return periodModule.buildPeriodPresetSelect();
   }
 
   function getDefaultSectionConfig() {
@@ -203,9 +214,22 @@
       temporaryConfig.sections = sections;
     }
     if (!temporaryConfig.startDate || !temporaryConfig.endDate) {
-      const defaults = getDefaultLocalWeek();
-      temporaryConfig.startDate = defaults.startDate;
-      temporaryConfig.endDate = defaults.endDate;
+      var periodModule = getPeriodModule();
+      if (periodModule) {
+        var defaults = periodModule.applyPreset('week');
+        if (defaults) {
+          temporaryConfig.startDate = defaults.startDate;
+          temporaryConfig.endDate = defaults.endDate;
+          temporaryConfig.presetId = defaults.presetId;
+        }
+      }
+    }
+    // Ensure presetId matches current dates (for restore/display)
+    if (temporaryConfig.startDate && temporaryConfig.endDate && !temporaryConfig.presetId) {
+      var periodModule = getPeriodModule();
+      if (periodModule) {
+        temporaryConfig.presetId = periodModule.findPresetForRange(temporaryConfig.startDate, temporaryConfig.endDate);
+      }
     }
 
     panel.innerHTML = `
@@ -231,6 +255,10 @@
           <fieldset class="reportFieldset" id="reportNewReportFieldset">
             <legend class="reportFieldsetLegend">NEW REPORT</legend>
             <div class="reportPeriodRow">
+              <label class="reportFieldLabel" for="reportPeriodPreset">Period</label>
+              ${buildPeriodPresetSelect()}
+            </div>
+            <div class="reportPeriodRow">
               <label class="reportFieldLabel" for="reportStartDate">Start date</label>
               <input class="reportInput reportDateInput" type="date" id="reportStartDate" />
             </div>
@@ -241,20 +269,13 @@
 
             <div class="reportCompactBatchActions">
               <button type="button" class="reportCompactBatchButton" data-report-batch="all">
-                Marcar todas as seções
+                Select all sections
               </button>
               <button type="button" class="reportCompactBatchButton" data-report-batch="none">
-                Desmarcar todas as seções
+                Deselect all sections
               </button>
             </div>
 
-            <button
-              type="button"
-              id="reportOpenComposerButton"
-              class="reportOpenComposerButton reportOpenComposerPrimary"
-              data-action="open-report-composer"
-              title="Configure Report"
-            >Configure Report</button>
             <div class="reportCompactList">
               <div class="reportCompactListRow" id="reportCompactListRow-summary">
                 <label class="reportCompactCheckLabel">
@@ -309,10 +330,17 @@
             </div>
             <button
               type="button"
+              id="reportOpenComposerButton"
+              class="reportOpenComposerButton reportOpenComposerPrimary"
+              data-action="open-report-composer"
+              title="Configure Report"
+            >Configure Report</button>
+            <button
+              type="button"
               id="reportOpenReportButton"
               class="reportOpenReportButton"
-              title="Open Report…"
-            >Open Report…</button>
+              title="Open Saved Report…"
+            >Open Saved Report…</button>
             <input type="file" id="reportOpenFileInput" accept=".md,.markdown,.txt" style="display: none" />
           </fieldset>
 
@@ -421,26 +449,33 @@
     const panel = document.getElementById('workspaceReportPanel');
     if (!panel) return;
 
-    const startDate = document.getElementById('reportStartDate');
-    const endDate = document.getElementById('reportEndDate');
-    const generate = document.getElementById('reportGenerateButton');
-    const notes = document.getElementById('workspaceReportNotes');
+    const startDate = panel.querySelector('#reportStartDate');
+    const endDate = panel.querySelector('#reportEndDate');
+    const generate = panel.querySelector('#reportGenerateButton');
+    const notes = panel.querySelector('#workspaceReportNotes');
 
     if (startDate) {
       startDate.value = temporaryConfig.startDate;
       startDate.addEventListener('change', () => {
         const val = startDate.value || '';
         temporaryConfig.startDate = val;
+        temporaryConfig.presetId = 'custom';
         refreshGenerateAvailability();
         safeStatus('');
         // Share the global period with the Composer session.
+        // Read end date from the actual input element to avoid stale closure.
+        const currentEndDate = panel.querySelector('#reportEndDate');
+        const endVal = currentEndDate ? currentEndDate.value || null : null;
         try {
           const composer = (typeof globalThis !== 'undefined' && globalThis.MME_REPORT_COMPOSER) ||
             (typeof window !== 'undefined' && window.MME_REPORT_COMPOSER);
           if (composer && typeof composer.setPeriod === 'function') {
-            composer.setPeriod(val, endDate ? endDate.value || null : null);
+            composer.setPeriod(val, endVal, temporaryConfig.presetId);
           }
         } catch (e) {}
+        // Update preset select to show Custom
+        const periodPreset = panel.querySelector('#reportPeriodPreset');
+        if (periodPreset) periodPreset.value = 'custom';
       });
     }
 
@@ -449,6 +484,32 @@
       endDate.addEventListener('change', () => {
         const val = endDate.value || '';
         temporaryConfig.endDate = val;
+        temporaryConfig.presetId = 'custom';
+        refreshGenerateAvailability();
+        safeStatus('');
+        // Share the global period with the Composer session.
+        // Read start date from the actual input element to avoid stale closure.
+        const currentStartDate = panel.querySelector('#reportStartDate');
+        const startVal = currentStartDate ? currentStartDate.value || null : null;
+        try {
+          const composer = (typeof globalThis !== 'undefined' && globalThis.MME_REPORT_COMPOSER) ||
+            (typeof window !== 'undefined' && window.MME_REPORT_COMPOSER);
+          if (composer && typeof composer.setPeriod === 'function') {
+            composer.setPeriod(startVal, val, temporaryConfig.presetId);
+          }
+        } catch (e) {}
+        // Update preset select to show Custom
+        const periodPreset = panel.querySelector('#reportPeriodPreset');
+        if (periodPreset) periodPreset.value = 'custom';
+      });
+    }
+
+    // Period preset select
+    const periodPreset = panel.querySelector('#reportPeriodPreset');
+    if (periodPreset) {
+      periodPreset.addEventListener('change', () => {
+        const val = periodPreset.value || '';
+        applyPeriodPreset(val);
         refreshGenerateAvailability();
         safeStatus('');
         // Share the global period with the Composer session.
@@ -456,7 +517,7 @@
           const composer = (typeof globalThis !== 'undefined' && globalThis.MME_REPORT_COMPOSER) ||
             (typeof window !== 'undefined' && window.MME_REPORT_COMPOSER);
           if (composer && typeof composer.setPeriod === 'function') {
-            composer.setPeriod(startDate ? startDate.value || null : null, val);
+            composer.setPeriod(temporaryConfig.startDate || null, temporaryConfig.endDate || null, temporaryConfig.presetId);
           }
         } catch (e) {}
       });
@@ -589,7 +650,15 @@
             });
           }
         } catch (e) {}
-        refreshGenerateAvailability();
+        try {
+          refreshGenerateAvailability();
+        } catch (e) {}
+        // Sync sidebar checkboxes after batch action.
+        try {
+          if (typeof globalThis !== 'undefined' && typeof globalThis.__mme_report_sync_sidebar === 'function') {
+            globalThis.__mme_report_sync_sidebar();
+          }
+        } catch (e) {}
         return;
       }
 
@@ -735,13 +804,17 @@
       radio.checked = radio.value === temporaryConfig.projectMode;
     });
 
-    const startDateInput = document.getElementById('reportStartDate');
-    const endDateInput = document.getElementById('reportEndDate');
+    const startDateInput = panel.querySelector('#reportStartDate');
+    const endDateInput = panel.querySelector('#reportEndDate');
+    const periodPreset = panel.querySelector('#reportPeriodPreset');
     if (startDateInput && startDateInput.value !== temporaryConfig.startDate) {
       startDateInput.value = temporaryConfig.startDate;
     }
     if (endDateInput && endDateInput.value !== temporaryConfig.endDate) {
       endDateInput.value = temporaryConfig.endDate;
+    }
+    if (periodPreset && periodPreset.value !== temporaryConfig.presetId) {
+      periodPreset.value = temporaryConfig.presetId || 'custom';
     }
 
     refreshGenerateAvailability(workspaceState);

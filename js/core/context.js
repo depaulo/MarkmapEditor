@@ -236,9 +236,9 @@ export function getAppContext(contextId) {
 
 export function getStoredAppContextId() {
   try {
-    return localStorage.getItem(APP_CONTEXT_STORAGE_KEY) || 'editor';
+    return localStorage.getItem(APP_CONTEXT_STORAGE_KEY) || 'journal';
   } catch {
-    return 'editor';
+    return 'journal';
   }
 }
 

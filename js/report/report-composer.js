@@ -6,8 +6,159 @@
   'use strict';
 
   // =========================================================================
+  // Expanded View Blocks integration
+  // =========================================================================
+
+  function getExpandedViewBlocks() {
+    return (typeof globalThis !== 'undefined' && globalThis.MME_EXPANDED_VIEW_BLOCKS) ||
+           (typeof window !== 'undefined' && window.MME_EXPANDED_VIEW_BLOCKS) ||
+           null;
+  }
+
+  function buildExpandedViewNavigator(links) {
+    var blocks = getExpandedViewBlocks();
+    if (blocks && typeof blocks.buildNavigator === 'function') {
+      return blocks.buildNavigator(links);
+    }
+    var anchors = (links || []).map(function (l) {
+      return '<a href="#' + escapeAttr(l.id) + '" class="wsIndexNavLink">' + escapeHtml(l.label) + '</a>';
+    }).join('');
+    return '<nav class="wsIndexNavigator" aria-label="Sections">' + anchors + '</nav>';
+  }
+
+  function buildExpandedViewSectionContainer(options) {
+    var blocks = getExpandedViewBlocks();
+    if (blocks && typeof blocks.buildSectionContainer === 'function') {
+      return blocks.buildSectionContainer(options);
+    }
+    var id = options.id ? ' id="' + escapeAttr(options.id) + '"' : '';
+    var ariaLabel = options.ariaLabel ? ' aria-label="' + escapeAttr(options.ariaLabel) + '"' : '';
+    var className = options.className ? ' ' + escapeAttr(options.className) : '';
+    var titleHtml = options.title ? '<h2 class="wsIndexSectionTitle">' + escapeHtml(options.title) + '</h2>' : '';
+    var summaryHtml = options.summary ? '<div class="wsIndexSectionSummary">' + escapeHtml(options.summary) + '</div>' : '';
+    var contentHtml = options.content || '';
+    return '<section class="wsIndexSection' + className + '"' + id + ariaLabel + '>' + titleHtml + summaryHtml + contentHtml + '</section>';
+  }
+
+  function buildExpandedViewDisclosureButton(options) {
+    var blocks = getExpandedViewBlocks();
+    if (blocks && typeof blocks.buildDisclosureButton === 'function') {
+      return blocks.buildDisclosureButton(options);
+    }
+    var id = options.id ? ' id="' + escapeAttr(options.id) + '"' : '';
+    var controlsId = options.controlsId ? ' aria-controls="' + escapeAttr(options.controlsId) + '"' : '';
+    var expanded = options.expanded ? 'true' : 'false';
+    var ariaLabel = options.ariaLabel ? ' aria-label="' + escapeAttr(options.ariaLabel) + '"' : '';
+    var className = options.className ? ' ' + escapeAttr(options.className) : '';
+    var label = escapeHtml(options.label || 'Show more');
+    return '<button type="button" class="wsIndexDisclosure' + className + '"' + id + controlsId + ' aria-expanded="' + expanded + '"' + ariaLabel + '>' + label + '</button>';
+  }
+
+  function buildExpandedViewEmptyState(options) {
+    var blocks = getExpandedViewBlocks();
+    if (blocks && typeof blocks.buildEmptyState === 'function') {
+      return blocks.buildEmptyState(options);
+    }
+    var className = options.className ? ' ' + escapeAttr(options.className) : '';
+    var titleHtml = options.title ? '<div class="wsIndexEmptyTitle">' + escapeHtml(options.title) + '</div>' : '';
+    var textHtml = options.text ? '<div class="wsIndexEmptyText">' + escapeHtml(options.text) + '</div>' : '';
+    var actionHtml = options.actionHtml || '';
+    return '<div class="wsIndexEmptyWorkspace' + className + '">' + titleHtml + textHtml + actionHtml + '</div>';
+  }
+
+  function buildExpandedViewNotReadyState(options) {
+    var blocks = getExpandedViewBlocks();
+    if (blocks && typeof blocks.buildNotReadyState === 'function') {
+      return blocks.buildNotReadyState(options);
+    }
+    var className = options.className ? ' ' + escapeAttr(options.className) : '';
+    var messageHtml = '<div class="wsIndexNotReadyMessage">' + escapeHtml(options.message || 'Loading…') + '</div>';
+    var actionHtml = options.actionHtml || '';
+    return '<div class="wsIndexNotReady' + className + '">' + messageHtml + actionHtml + '</div>';
+  }
+
+  // =========================================================================
   // Period semantics helpers (Phase 3)
   // =========================================================================
+
+    function buildExpandedViewScrollView(contentHtml, options) {
+    var blocks = getExpandedViewBlocks();
+    if (blocks && typeof blocks.buildScrollView === 'function') {
+      return blocks.buildScrollView(contentHtml, options);
+    }
+    var className = options.className ? ' ' + escapeAttr(options.className) : '';
+    var id = options.id ? ' id="' + escapeAttr(options.id) + '"' : '';
+    var stickyHeaderHtml = options.stickyHeaderHtml || '';
+    return '<div class="reportComposerView' + className + '"' + id + '>' + stickyHeaderHtml + '<div class="reportComposerBody">' + contentHtml + '</div></div>';
+  }
+
+  function buildExpandedViewLabelValueRow(label, value, options) {
+    var blocks = getExpandedViewBlocks();
+    if (blocks && typeof blocks.buildLabelValueRow === 'function') {
+      return blocks.buildLabelValueRow(label, value, options);
+    }
+    var wrapperClass = options?.wrapperClass ? ' ' + escapeAttr(options.wrapperClass) : '';
+    var labelClass = options?.labelClass ? ' ' + escapeAttr(options.labelClass) : '';
+    var valueClass = options?.valueClass ? ' ' + escapeAttr(options.valueClass) : '';
+    return '<div class="reportComposerDomainRow' + wrapperClass + '"><span class="reportComposerDomainLabel' + labelClass + '">' + escapeHtml(label) + '</span><span class="reportComposerDomainValue' + valueClass + '">' + escapeHtml(value) + '</span></div>';
+  }
+
+  function buildExpandedViewDomainHeader(options) {
+    var blocks = getExpandedViewBlocks();
+    if (blocks && typeof blocks.buildDomainHeader === 'function') {
+      try {
+        return blocks.buildDomainHeader(options);
+      } catch (e) {
+        // Fallback to local implementation if shared blocks' escapeAttr is not ready
+      }
+    }
+    var domainLabel = escapeHtml((options.domain || '').charAt(0).toUpperCase() + (options.domain || '').slice(1));
+    var count = Number.isFinite(options.count) ? String(options.count) : '0';
+    var enabled = options.enabled !== false;
+    var periodOverride = options.periodOverride || null;
+    var periodBadge = periodOverride ? '<span class="reportComposerPeriodBadge" title="Per-section period override">' + escapeHtml(periodOverride.startDate || '—') + ' → ' + escapeHtml(periodOverride.endDate || '—') + '</span>' : '';
+    var checkboxId = 'reportComposerDomain' + (options.domain || '').charAt(0).toUpperCase() + (options.domain || '').slice(1);
+    var checkboxHtml = '<label class="reportComposerOrderCheckLabel"><input type="checkbox" id="' + escapeAttr(checkboxId) + '" data-report-domain="' + escapeAttr(options.domain || '') + '"' + (enabled ? ' checked' : '') + '><span>' + domainLabel + '</span></label>';
+    var countHtml = '<span class="reportComposerDomainValue">' + count + '</span>';
+    return '<div class="reportComposerSectionHeader">' + checkboxHtml + countHtml + periodBadge + '</div>';
+  }
+
+  function buildExpandedViewTableChrome(tableHtml, options) {
+    var blocks = getExpandedViewBlocks();
+    if (blocks && typeof blocks.buildTableChrome === 'function') {
+      try {
+        return blocks.buildTableChrome(tableHtml, options);
+      } catch (e) {
+        // Fallback to local implementation if shared blocks' escapeAttr is not ready
+      }
+    }
+    var className = options?.className ? ' ' + escapeHtml(options.className) : '';
+    var style = options?.maxHeight ? ' style="max-height:' + escapeHtml(options.maxHeight) + ';overflow:auto;"' : '';
+    return '<div class="reportComposerTableChrome' + className + '"' + style + '>' + tableHtml + '</div>';
+  }
+
+  function buildExpandedViewReviewDomainCard(options) {
+    var blocks = getExpandedViewBlocks();
+    if (blocks && typeof blocks.buildReviewDomainCard === 'function') {
+      try {
+        return blocks.buildReviewDomainCard(options);
+      } catch (e) {
+        // Fallback to local implementation if shared blocks' escapeAttr is not ready
+      }
+    }
+    var domainLabel = escapeHtml((options.domain || '').charAt(0).toUpperCase() + (options.domain || '').slice(1));
+    var count = Number.isFinite(options.count) ? String(options.count) : '0';
+    var periodOverride = options.periodOverride || null;
+    var periodBadge = periodOverride ? '<span class="reportComposerPeriodBadge">' + escapeHtml(periodOverride.startDate || '—') + ' → ' + escapeHtml(periodOverride.endDate || '—') + '</span>' : '';
+    var disclosureId = options.disclosureId || ('disclosure-' + (options.domain || ''));
+    var contentId = disclosureId + '-content';
+    var expanded = options.initiallyExpanded ? 'true' : 'false';
+    var disclosureLabel = expanded ? 'Show less' : 'Show more (' + count + ')';
+    var disclosureBtn = '<button type="button" class="wsIndexDisclosure" id="' + escapeHtml(disclosureId) + '" aria-controls="' + escapeHtml(contentId) + '" aria-expanded="' + expanded + '">' + escapeHtml(disclosureLabel) + '</button>';
+    var tableWrapper = '<div id="' + escapeHtml(contentId) + '" class="reportComposerDomainContent" ' + (options.initiallyExpanded ? '' : 'hidden') + '>' + (options.tableHtml || '') + '</div>';
+    var header = '<div class="reportComposerSectionHeader"><span class="reportComposerSectionTitle">' + domainLabel + '</span>' + periodBadge + disclosureBtn + '</div>';
+    return '<div class="reportComposerSectionBlock">' + header + tableWrapper + '</div>';
+  }
 
   // Inclusive boundaries: startDate <= recordDate <= endDate
   // Both dates required before Build Selection; invalid period blocks it.
@@ -72,6 +223,35 @@
     return dt >= start && dt <= end;
   }
 
+  // ---- Period presets (shared via MME_REPORT_PERIOD) ---
+  // Per runbook B3.2: Last week (Mon-Sun), Last month, Last 3 months, Last year.
+  function getPeriodModule() {
+    return (
+      (typeof globalThis !== 'undefined' && globalThis.MME_REPORT_PERIOD) ||
+      (typeof window !== 'undefined' && window.MME_REPORT_PERIOD) ||
+      null
+    );
+  }
+
+  function getComposerPeriodPresets() {
+    var periodModule = getPeriodModule();
+    if (periodModule) return periodModule.getPresetDefinitions();
+    // Fallback (should not happen in normal operation)
+    return [
+      { id: 'week', label: 'Last 7 days' },
+      { id: 'month', label: 'Last 1 month' },
+      { id: 'quarter', label: 'Last 3 months' },
+      { id: 'year', label: 'Last 12 months' },
+      { id: 'custom', label: 'Custom' },
+    ];
+  }
+
+  function getComposerPeriodPresetRange(presetId) {
+    var periodModule = getPeriodModule();
+    if (periodModule) return periodModule.computePresetRange(presetId, periodModule.getNow());
+    return null;
+  }
+
   // Convert a normalized quarter (YYYY-Qn) to a date range [startDate, endDate].
   function quarterToRange(quarterStr) {
     if (!quarterStr) return null;
@@ -118,6 +298,7 @@ const initialState = {
       startDate: '',
       endDate: '',
       inclusive: true,
+      presetId: '',
     },
     includedDomains: {
       projects: true,
@@ -155,7 +336,7 @@ let state = Object.freeze({ ...initialState });
 
 // Posição de rolagem do Configure, mantida na sessão (memória apenas).
 // Nunca gravada no frontmatter nem no Markdown.
-var configureScrollTop = 0;
+
 
 // Normaliza uma lista de IDs de seção: Summary sempre primeiro,
 // Closing sempre último; apenas 'projects', 'tasks' e 'notes' são móveis
@@ -374,7 +555,8 @@ function buildEligibilityProjection(indexSnapshot, composerState, periodOverride
             title: note.title || '',
             documentDate: note.date || '',
             dateKind: classification.dateKind,
-            matchReasons: classification.matchReasons
+            matchReasons: classification.matchReasons,
+            sourcePath: note.path || ''
           });
         }
       }
@@ -490,6 +672,10 @@ function escapeHtml(text) {
   var div = document.createElement('div');
   div.textContent = String(text);
   return div.innerHTML;
+}
+
+function escapeAttr(str) {
+  return escapeHtml(str);
 }
 
 // Sanitizador HTML local (sem CDN, sem dependências externas).
@@ -895,6 +1081,14 @@ function applyReaderFontSizeToContent() {
   }
 }
 
+// Apply Reader font size to layout root (scale owner for Reader view)
+function applyReaderFontSizeToLayout() {
+  var layoutEl = document.querySelector('.reportReaderLayout');
+  if (layoutEl) {
+    layoutEl.style.fontSize = (getReaderFontSize() * 100) + '%';
+  }
+}
+
 // Read-only review row: name, match reasons, source path. No generation, no Save.
 function reviewRecordRow(rec) {
   var row = document.createElement('div');
@@ -918,8 +1112,6 @@ function reviewRecordRow(rec) {
 
 
 function renderComposerView(host) {
-  // If a report has been generated, show the Reader view instead of the
-  // Composer configuration surface.
   if (state.workflow && state.workflow.step === 'generated') {
     renderReaderView(host);
     return;
@@ -928,11 +1120,16 @@ function renderComposerView(host) {
   const container = getComposerContainer();
   if (!container) return;
 
-  // Preserve a posição de rolagem do Configure entre re-renders
-  // estruturais (alternar seção, reordenar) e entre navegar para o
-  // Reader e voltar ao mesmo Configure na sessão.
-  var existingBody = container.querySelector('.reportComposerBody');
-  if (existingBody) configureScrollTop = existingBody.scrollTop;
+  // Preserve scroll positions: content column + individual section lists
+  var existingContentCol = container.querySelector('.reportComposerContentCol');
+  var contentColScrollTop = existingContentCol ? existingContentCol.scrollTop : 0;
+  var listScrollTops = {};
+  if (existingContentCol) {
+    var lists = existingContentCol.querySelectorAll('.reportComposerSectionList');
+    lists.forEach(function (list) {
+      if (list.id) listScrollTops[list.id] = list.scrollTop;
+    });
+  }
 
   container.innerHTML = '';
   var periodNorm = normalizePeriod(state.config.period.startDate, state.config.period.endDate);
@@ -943,74 +1140,98 @@ function renderComposerView(host) {
   if (projection.periodValid && !defaultSelectionApplied) {
     applyDefaultSelection(projection, state);
   }
-  var view = document.createElement('div');
-  view.className = 'reportComposerView';
-  view.hidden = false;
-  var header = document.createElement('div');
-  header.className = 'reportComposerHeader';
-  var backBtn = document.createElement('button');
-  backBtn.type = 'button';
-  backBtn.className = 'reportComposerBackButton';
-  backBtn.setAttribute('data-report-action', 'composer-back-to-workspace');
-  backBtn.textContent = 'Back to Workspace';
-  backBtn.addEventListener('click', function () { returnToWorkspace(); });
-  var title = document.createElement('span');
-  title.className = 'reportComposerTitle';
-  title.textContent = 'Report Composer';
-  header.appendChild(backBtn);
-  header.appendChild(title);
-  view.appendChild(header);
 
-  var body = document.createElement('div');
-  body.className = 'reportComposerBody';
-  view.appendChild(body);
+  var orderedSectionIds = normalizeReportOrder(state.config.sectionOrder || REPORT_SECTION_ORDER);
+  var sectionConfigs = state.config.sections || {};
+  var narrativeConfig = state.config.narrative || {};
 
+  var navigatorLinks = [
+    { id: 'reportComposerSection-global-period', label: 'Global Period' },
+    { id: 'reportComposerSection-sections-order', label: 'Sections and Order' }
+  ];
+  orderedSectionIds.forEach(function (id) {
+    var label = id.charAt(0).toUpperCase() + id.slice(1);
+    if (id === 'summary') label = 'Summary & Highlights';
+    else if (id === 'closing') label = 'Closing & Next Steps';
+    else label = label + (sectionConfigs[id] && sectionConfigs[id].enabled ? '' : ' (disabled)');
+    navigatorLinks.push({ id: 'reportComposerSection-' + id, label: label });
+  });
+  var navigatorHtml = buildExpandedViewNavigator(navigatorLinks);
 
-  var globalConfigDiv = document.createElement('div');
-  globalConfigDiv.className = 'reportComposerGlobalConfig';
+  // --- Build Global Period card ---
+  var periodCard = document.createElement('div');
+  periodCard.className = 'reportComposerSettingsCard';
+  periodCard.id = 'reportComposerSection-global-period';
 
-  // --- Period group (editable, global) ---
-  var periodGroup = document.createElement('div');
-  periodGroup.className = 'reportComposerPeriodGroup';
-  var periodHeading = document.createElement('div');
-  periodHeading.className = 'reportComposerConfigureHeading';
-  periodHeading.textContent = 'Period';
-  periodGroup.appendChild(periodHeading);
+  var periodCardTitle = document.createElement('div');
+  periodCardTitle.className = 'reportComposerSettingsCardTitle';
+  periodCardTitle.textContent = 'Global Period';
+  periodCard.appendChild(periodCardTitle);
+
+  var presetLabel = document.createElement('label');
+  presetLabel.className = 'reportComposerFieldLabel';
+  presetLabel.setAttribute('for', 'reportComposerPeriodPreset');
+  presetLabel.textContent = 'Period preset';
+  var presetSelect = document.createElement('select');
+  presetSelect.id = 'reportComposerPeriodPreset';
+  presetSelect.className = 'reportComposerPeriodPreset';
+  var presets = getComposerPeriodPresets();
+  presets.forEach(function (p) {
+    var opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = p.label;
+    presetSelect.appendChild(opt);
+  });
+  // Set the preset select to match the current presetId (or 'custom' if none)
+  presetSelect.value = state.config.period.presetId || 'custom';
+  presetSelect.addEventListener('change', function () {
+    var val = presetSelect.value;
+    var periodModule = getPeriodModule();
+    var result = periodModule ? periodModule.applyPreset(val) : null;
+    if (result) {
+      startInput.value = result.startDate;
+      endInput.value = result.endDate;
+      setPeriod(result.startDate || null, result.endDate || null, result.presetId);
+      renderComposerView(host);
+    }
+  });
+  periodCard.appendChild(presetLabel);
+  periodCard.appendChild(presetSelect);
 
   var periodInputs = document.createElement('div');
   periodInputs.className = 'reportComposerPeriodInputs';
 
   var startLabel = document.createElement('label');
   startLabel.className = 'reportComposerFieldLabel';
-  startLabel.setAttribute('for', 'reportComposerPeriodStart');
+  startLabel.setAttribute('for', 'reportComposerStartDate');
   startLabel.textContent = 'Start date';
   var startInput = document.createElement('input');
   startInput.type = 'date';
-  startInput.id = 'reportComposerPeriodStart';
+  startInput.id = 'reportComposerStartDate';
   startInput.className = 'reportComposerPeriodInput';
   startInput.value = state.config.period.startDate || '';
   startInput.addEventListener('change', function () {
-    setPeriod(startInput.value || null, endInput.value || null);
+    setPeriod(startInput.value || null, endInput.value || null, 'custom');
     renderComposerView(host);
   });
   var endLabel = document.createElement('label');
   endLabel.className = 'reportComposerFieldLabel';
-  endLabel.setAttribute('for', 'reportComposerPeriodEnd');
+  endLabel.setAttribute('for', 'reportComposerEndDate');
   endLabel.textContent = 'End date';
   var endInput = document.createElement('input');
   endInput.type = 'date';
-  endInput.id = 'reportComposerPeriodEnd';
+  endInput.id = 'reportComposerEndDate';
   endInput.className = 'reportComposerPeriodInput';
   endInput.value = state.config.period.endDate || '';
   endInput.addEventListener('change', function () {
-    setPeriod(startInput.value || null, endInput.value || null);
+    setPeriod(startInput.value || null, endInput.value || null, 'custom');
     renderComposerView(host);
   });
   periodInputs.appendChild(startLabel);
   periodInputs.appendChild(startInput);
   periodInputs.appendChild(endLabel);
   periodInputs.appendChild(endInput);
-  periodGroup.appendChild(periodInputs);
+  periodCard.appendChild(periodInputs);
 
   var periodValueDiv = document.createElement('div');
   periodValueDiv.className = 'reportComposerPeriodValue';
@@ -1023,43 +1244,32 @@ function renderComposerView(host) {
   } else {
     periodValueDiv.textContent = 'Period: —';
   }
-  periodGroup.appendChild(periodValueDiv);
-  globalConfigDiv.appendChild(periodGroup);
+  periodCard.appendChild(periodValueDiv);
 
-  body.appendChild(globalConfigDiv);
+  // --- Build Sections and Order card ---
+  var sectionsCard = document.createElement('div');
+  sectionsCard.className = 'reportComposerSettingsCard';
+  sectionsCard.id = 'reportComposerSection-sections-order';
 
-  // --- Sections and order group ---
-  var sectionsGroup = document.createElement('div');
-  sectionsGroup.className = 'reportComposerSectionsGroup';
-  var sectionsHeading = document.createElement('div');
-  sectionsHeading.className = 'reportComposerConfigureHeading';
-  sectionsHeading.textContent = 'Sections and order';
-  sectionsGroup.appendChild(sectionsHeading);
+  var sectionsCardTitle = document.createElement('div');
+  sectionsCardTitle.className = 'reportComposerSettingsCardTitle';
+  sectionsCardTitle.textContent = 'Sections and Order';
+  sectionsCard.appendChild(sectionsCardTitle);
 
   var sectionsList = document.createElement('div');
   sectionsList.className = 'reportComposerSectionsList';
 
-  var orderedSectionIds = normalizeReportOrder(state.config.sectionOrder || REPORT_SECTION_ORDER);
-  var sectionConfigs = state.config.sections || {};
-  var narrativeConfig = state.config.narrative || {};
-
   orderedSectionIds.forEach(function (id, index) {
     var isMovable = REPORT_MOVABLE_SECTIONS.indexOf(id) >= 0;
-    // Summary e Closing não vivem em sections.config: o flagEnabled delas está
-    // em state.config.narrative[id].enabled. Sections.Projects/Tasks/Notes
-    // continuam lendo de sections[id].enabled (mesmo dono do estado do
-    // Sidebar). Sem isso, o checkbox de Summary/Closing do Configure sempre
-    // lia undefined e aparecia desmarcado.
     var sectionEnabled = (id === 'summary' || id === 'closing')
       ? Boolean(narrativeConfig[id] && narrativeConfig[id].enabled)
       : Boolean(sectionConfigs[id] && sectionConfigs[id].enabled);
-    var isFirstMovable = index === 1; // summary is at index 0
-    var isLastMovable = index === orderedSectionIds.length - 2; // closing is at last index
+    var isFirstMovable = index === 1;
+    var isLastMovable = index === orderedSectionIds.length - 2;
 
     var row = document.createElement('div');
     row.className = 'reportComposerOrderRow';
 
-    // Checkbox (enable/disable section)
     var label = document.createElement('label');
     label.className = 'reportComposerOrderCheckLabel';
     var input = document.createElement('input');
@@ -1081,7 +1291,6 @@ function renderComposerView(host) {
     label.appendChild(span);
     row.appendChild(label);
 
-    // Order controls (only for movable sections, disabled at boundaries)
     var controls = document.createElement('span');
     controls.className = 'reportComposerOrderControls';
 
@@ -1090,11 +1299,12 @@ function renderComposerView(host) {
     upBtn.className = 'reportComposerOrderButton';
     upBtn.setAttribute('data-report-section-up', id);
     upBtn.setAttribute('aria-label', 'Move ' + id.charAt(0).toUpperCase() + id.slice(1) + ' up');
-    upBtn.disabled = !isMovable || index <= 1; // can't move summary or first movable above summary
-    upBtn.textContent = '↑';
+    upBtn.disabled = !isMovable || index <= 1;
+    upBtn.textContent = '\u2191';
     upBtn.addEventListener('click', function () {
       var newOrder = moveReportSection(orderedSectionIds, id, -1);
       setSectionOrder(newOrder);
+      renderComposerView(host);
     });
 
     var downBtn = document.createElement('button');
@@ -1102,11 +1312,12 @@ function renderComposerView(host) {
     downBtn.className = 'reportComposerOrderButton';
     downBtn.setAttribute('data-report-section-down', id);
     downBtn.setAttribute('aria-label', 'Move ' + id.charAt(0).toUpperCase() + id.slice(1) + ' down');
-    downBtn.disabled = !isMovable || index >= orderedSectionIds.length - 2; // can't move closing or last movable below closing
-    downBtn.textContent = '↓';
+    downBtn.disabled = !isMovable || index >= orderedSectionIds.length - 2;
+    downBtn.textContent = '\u2193';
     downBtn.addEventListener('click', function () {
       var newOrder = moveReportSection(orderedSectionIds, id, 1);
       setSectionOrder(newOrder);
+      renderComposerView(host);
     });
 
     controls.appendChild(upBtn);
@@ -1115,17 +1326,16 @@ function renderComposerView(host) {
 
     sectionsList.appendChild(row);
   });
-  sectionsGroup.appendChild(sectionsList);
+  sectionsCard.appendChild(sectionsList);
 
-  // Ações em lote: marcar / desmarcar todas as seções.
   var batchDiv = document.createElement('div');
   batchDiv.className = 'reportComposerBatchActions';
-  ['Marcar todas as seções', 'Desmarcar todas as seções'].forEach(function (label) {
+  ['Select all sections', 'Deselect all sections'].forEach(function (labelText) {
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'reportComposerBatchButton';
-    btn.textContent = label;
-    var checkAll = label.indexOf('Marcar') === 0;
+    btn.textContent = labelText;
+    var checkAll = labelText.indexOf('Select') === 0;
     btn.addEventListener('click', function () {
       setSectionsEnabled({
         summary: checkAll,
@@ -1134,308 +1344,392 @@ function renderComposerView(host) {
         notes: checkAll,
         closing: checkAll
       });
+      renderComposerView(host);
     });
     batchDiv.appendChild(btn);
   });
-  sectionsGroup.appendChild(batchDiv);
-  globalConfigDiv.appendChild(sectionsGroup);
+  sectionsCard.appendChild(batchDiv);
 
-  // Domain summary is rendered per-section; no global summary block.
-
-
-  var sectionsDiv = document.createElement('div');
-  sectionsDiv.className = 'reportComposerSections';
-
-  var totalEligible = 0;
-  // Blocos de conteúdo seguem a ordem configurada (orderedSectionIds).
-  // Summary e Closing são narrative blocks renderizados acima/abaixo;
-  // apenas Projects/Tasks/Notes são móveis entre si. Sources fica no rodapé
-  // da saída, fora da ordem configurável (generateReport).
+  // --- Build section cards for each section in order ---
+  var sectionCards = [];
   orderedSectionIds.forEach(function (id) {
-    if (!REPORT_MOVABLE_SECTIONS.includes(id)) return;
-    var domain = id;
-    var sectionConfig = state.config.sections && state.config.sections[domain] || {};
-    var sectionEnabled = Boolean(sectionConfig.enabled);
+    var isMovable = REPORT_MOVABLE_SECTIONS.includes(id);
+    var sectionEnabled = (id === 'summary' || id === 'closing')
+      ? Boolean(narrativeConfig[id] && narrativeConfig[id].enabled)
+      : Boolean(sectionConfigs[id] && sectionConfigs[id].enabled);
     if (!sectionEnabled) return;
-    var sectionDiv = document.createElement('div');
-    sectionDiv.className = 'reportComposerSectionBlock';
 
-    var sectionHeader = document.createElement('div');
-    sectionHeader.className = 'reportComposerSectionHeader';
-    var sectionTitle = document.createElement('span');
-    sectionTitle.className = 'reportComposerSectionTitle';
-    sectionTitle.textContent = domain.charAt(0).toUpperCase() + domain.slice(1);
-    sectionHeader.appendChild(sectionTitle);
+    if (id === 'summary') {
+      // Summary narrative card
+      var summaryCard = document.createElement('div');
+      summaryCard.className = 'reportComposerSectionCard';
+      summaryCard.id = 'reportComposerSection-summary';
 
-    var periodOverride = sectionConfig.periodOverride || null;
-    var effectivePeriod = periodOverride || state.config.period;
-    var effectiveNorm = normalizePeriod(effectivePeriod.startDate, effectivePeriod.endDate);
+      var cardTitle = document.createElement('div');
+      cardTitle.className = 'reportComposerSectionCardTitle';
 
-    var effPeriodDiv = document.createElement('div');
-    effPeriodDiv.className = 'reportComposerEffectivePeriod';
-    if (effectiveNorm.status === 'complete') {
-      effPeriodDiv.textContent = 'Period: ' + effectiveNorm.startDate + ' to ' + effectiveNorm.endDate + ' (inclusive)';
-    } else if (effectiveNorm.status === 'invalid') {
-      effPeriodDiv.textContent = 'Period: ' + (effectiveNorm.startDate || '—') + ' to ' + (effectiveNorm.endDate || '—') + ' — ' + (effectiveNorm.error || 'Invalid period');
-      effPeriodDiv.className += ' reportComposerPeriodInvalid';
+      var titleLabel = document.createElement('label');
+      titleLabel.className = 'reportComposerOrderCheckLabel';
+      var titleInput = document.createElement('input');
+      titleInput.type = 'checkbox';
+      titleInput.id = 'reportComposerCardSummary';
+      titleInput.checked = true;
+      titleInput.dataset.reportDomain = 'summary';
+      titleInput.addEventListener('change', function () {
+        setSectionNarrative('summary', titleInput.checked, null);
+        renderComposerView(host);
+      });
+      var titleSpan = document.createElement('span');
+      titleSpan.textContent = 'Summary & Highlights';
+      titleLabel.appendChild(titleInput);
+      titleLabel.appendChild(titleSpan);
+      cardTitle.appendChild(titleLabel);
+
+      summaryCard.appendChild(cardTitle);
+
+      // Summary textarea
+      var summaryLabel = document.createElement('label');
+      summaryLabel.className = 'reportComposerFieldLabel';
+      summaryLabel.setAttribute('for', 'reportComposerNarrativeSummary');
+      summaryLabel.textContent = 'Summary text';
+      var summaryTextarea = document.createElement('textarea');
+      summaryTextarea.id = 'reportComposerNarrativeSummary';
+      summaryTextarea.className = 'reportComposerNarrativeText';
+      summaryTextarea.value = narrativeConfig.summary.text || '';
+      summaryTextarea.addEventListener('input', function () {
+        setSectionNarrative('summary', true, summaryTextarea.value, false);
+      });
+      summaryCard.appendChild(summaryLabel);
+      summaryCard.appendChild(summaryTextarea);
+
+      sectionCards.push(summaryCard);
+    } else if (id === 'closing') {
+      // Closing narrative card
+      var closingCard = document.createElement('div');
+      closingCard.className = 'reportComposerSectionCard';
+      closingCard.id = 'reportComposerSection-closing';
+
+      var cardTitle = document.createElement('div');
+      cardTitle.className = 'reportComposerSectionCardTitle';
+
+      var titleLabel = document.createElement('label');
+      titleLabel.className = 'reportComposerOrderCheckLabel';
+      var titleInput = document.createElement('input');
+      titleInput.type = 'checkbox';
+      titleInput.id = 'reportComposerCardClosing';
+      titleInput.checked = true;
+      titleInput.dataset.reportDomain = 'closing';
+      titleInput.addEventListener('change', function () {
+        setSectionNarrative('closing', titleInput.checked, null);
+        renderComposerView(host);
+      });
+      var titleSpan = document.createElement('span');
+      titleSpan.textContent = 'Closing & Next Steps';
+      titleLabel.appendChild(titleInput);
+      titleLabel.appendChild(titleSpan);
+      cardTitle.appendChild(titleLabel);
+
+      closingCard.appendChild(cardTitle);
+
+      // Closing textarea
+      var closingLabel = document.createElement('label');
+      closingLabel.className = 'reportComposerFieldLabel';
+      closingLabel.setAttribute('for', 'reportComposerNarrativeClosing');
+      closingLabel.textContent = 'Closing text';
+      var closingTextarea = document.createElement('textarea');
+      closingTextarea.id = 'reportComposerNarrativeClosing';
+      closingTextarea.className = 'reportComposerNarrativeText';
+      closingTextarea.value = narrativeConfig.closing.text || '';
+      closingTextarea.addEventListener('input', function () {
+        setSectionNarrative('closing', true, closingTextarea.value, false);
+      });
+      closingCard.appendChild(closingLabel);
+      closingCard.appendChild(closingTextarea);
+
+      sectionCards.push(closingCard);
     } else {
-      effPeriodDiv.textContent = 'Period: —';
-    }
-    sectionHeader.appendChild(effPeriodDiv);
-    sectionDiv.appendChild(sectionHeader);
+      // Domain sections: Projects, Tasks, Notes
+      var domain = id;
+      var sectionConfig = state.config.sections && state.config.sections[domain] || {};
+      var periodOverride = sectionConfig.periodOverride || null;
+      var effectivePeriod = periodOverride || state.config.period;
+      var effectiveNorm = normalizePeriod(effectivePeriod.startDate, effectivePeriod.endDate);
 
-    var useGlobalLabel = document.createElement('label');
-    useGlobalLabel.className = 'reportComposerUseGlobal';
-    var useGlobalInput = document.createElement('input');
-    useGlobalInput.type = 'checkbox';
-    useGlobalInput.checked = sectionConfig.periodOverride === null;
-    useGlobalInput.addEventListener('change', function () {
-      if (useGlobalInput.checked) {
-        // Explicitly restore inheritance of the global period.
-        setSectionPeriod(domain, null, null);
-      } else {
-        // Activate custom period mode for this section, seeded from the
-        // current effective period so the editable fields are pre-filled. The
-        // override is independent of the global period; a partial range stays
-        // custom and incomplete.
-        var cur = effectivePeriod;
-        setSectionPeriod(domain, cur.startDate || '', cur.endDate || '');
-      }
-      renderComposerView(host);
-    });
-    var useGlobalText = document.createTextNode(' Use global period');
-    useGlobalLabel.appendChild(useGlobalInput);
-    useGlobalLabel.appendChild(useGlobalText);
-    sectionHeader.appendChild(useGlobalLabel);
-
-    if (sectionConfig.periodOverride !== null) {
-      var customPeriodInputs = document.createElement('div');
-      customPeriodInputs.className = 'reportComposerCustomPeriod';
-
-      var cStartLabel = document.createElement('label');
-      cStartLabel.className = 'reportComposerFieldLabel';
-      cStartLabel.setAttribute('for', 'reportComposerSectionPeriodStart' + domain.charAt(0).toUpperCase() + domain.slice(1));
-      cStartLabel.textContent = 'Start date';
-      var cStartInput = document.createElement('input');
-      cStartInput.type = 'date';
-      cStartInput.id = 'reportComposerSectionPeriodStart' + domain.charAt(0).toUpperCase() + domain.slice(1);
-      cStartInput.className = 'reportComposerPeriodInput';
-      cStartInput.value = effectivePeriod.startDate || '';
-      cStartInput.addEventListener('change', function () {
-        setSectionPeriod(domain, cStartInput.value || null, cEndInput.value || null);
-        renderComposerView(host);
-      });
-      var cEndLabel = document.createElement('label');
-      cEndLabel.className = 'reportComposerFieldLabel';
-      cEndLabel.setAttribute('for', 'reportComposerSectionPeriodEnd' + domain.charAt(0).toUpperCase() + domain.slice(1));
-      cEndLabel.textContent = 'End date';
-      var cEndInput = document.createElement('input');
-      cEndInput.type = 'date';
-      cEndInput.id = 'reportComposerSectionPeriodEnd' + domain.charAt(0).toUpperCase() + domain.slice(1);
-      cEndInput.className = 'reportComposerPeriodInput';
-      cEndInput.value = effectivePeriod.endDate || '';
-      cEndInput.addEventListener('change', function () {
-        setSectionPeriod(domain, cStartInput.value || null, cEndInput.value || null);
-        renderComposerView(host);
-      });
-      customPeriodInputs.appendChild(cStartLabel);
-      customPeriodInputs.appendChild(cStartInput);
-      customPeriodInputs.appendChild(cEndLabel);
-      customPeriodInputs.appendChild(cEndInput);
-      sectionDiv.appendChild(customPeriodInputs);
-    }
-
-    var sectionProjection = buildEligibilityProjection(
-      typeof globalThis !== 'undefined' && globalThis.WORKSPACE_INDEX_STATE ? globalThis.WORKSPACE_INDEX_STATE : null,
-      state,
-      effectivePeriod
-    );
-    var records = domain === 'projects' ? sectionProjection.projects :
-                 domain === 'tasks' ? sectionProjection.tasks :
-                 sectionProjection.notes;
-    totalEligible += records.length;
-
-    var selCount = (domain === 'projects' ? state.selection.projectIds :
-                   domain === 'tasks' ? state.selection.taskIds :
-                   state.selection.notePaths).length;
-    var headingCount = document.createElement('div');
-    headingCount.className = 'reportComposerSectionCounts';
-    headingCount.textContent = ' (' + selCount + ' of ' + records.length + ')';
-    sectionHeader.appendChild(headingCount);
-
-    // "Filtrado por:" — short rule visible on each section, based on what the
-    // code actually applies. Not a selector; purely informational.
-    var filterLabel = document.createElement('div');
-    filterLabel.className = 'reportComposerFilterLabel';
-    if (domain === 'projects') {
-      filterLabel.textContent = 'Match rule: Expected Order / Delivery / Billing quarter overlaps the report period';
-    } else if (domain === 'tasks') {
-      filterLabel.textContent = 'Match rule: Open at period end · Due within period · Completed within period · Overdue at period end';
-    } else if (domain === 'notes') {
-      filterLabel.textContent = 'Match rule: Document date within period · Undated → manual';
-    }
-    sectionHeader.appendChild(filterLabel);
-
-    var tools = document.createElement('div');
-    tools.className = 'reportComposerSectionTools';
-    var selectBtn = document.createElement('button');
-    selectBtn.type = 'button';
-    selectBtn.className = 'reportComposerSectionTool';
-    selectBtn.textContent = 'Select all';
-    selectBtn.dataset.reportDomain = domain;
-    selectBtn.addEventListener('click', function () { selectEligible(domain); renderComposerView(host); });
-    var clearBtn = document.createElement('button');
-    clearBtn.type = 'button';
-    clearBtn.className = 'reportComposerSectionTool';
-    clearBtn.textContent = 'Deselect all';
-    clearBtn.dataset.reportDomain = domain;
-    clearBtn.disabled = selCount === 0;
-    clearBtn.addEventListener('click', function () { clearSelection(domain); renderComposerView(host); });
-    // Select all has nothing to do when no eligible records exist or all are
-    // already selected; Deselect all has nothing to do when nothing selected.
-    var eligibleCount = records.length;
-    selectBtn.disabled = eligibleCount === 0 || selCount === eligibleCount;
-    tools.appendChild(selectBtn);
-    tools.appendChild(clearBtn);
-    sectionDiv.appendChild(tools);
-
-    var list = document.createElement('div');
-    list.className = 'reportComposerSectionList';
-    list.setAttribute('id', 'reportComposer' + domain.charAt(0).toUpperCase() + domain.slice(1) + 'List');
-    var undatedShown = false;
-    records.forEach(function (record) {
-      if (domain === 'notes' && record.dateKind === 'undated' && !undatedShown) {
-        var undatedHead = document.createElement('div');
-        undatedHead.className = 'reportComposerSectionSubhead';
-        undatedHead.textContent = 'Undated / Manual';
-        list.appendChild(undatedHead);
-        undatedShown = true;
-      }
-      var row = document.createElement('label');
-      row.className = 'reportComposerRecordRow';
-      row.setAttribute('data-report-action', 'composer-record-select');
-      row.setAttribute('data-report-domain', domain);
-      row.setAttribute('data-report-id', record.id || record.path || '');
-      var checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
-      checkbox.className = 'reportComposerRecordCheckbox';
-      var isSelected = (domain === 'projects' ? state.selection.projectIds :
+      var sectionProjection = buildEligibilityProjection(
+        typeof globalThis !== 'undefined' && globalThis.WORKSPACE_INDEX_STATE ? globalThis.WORKSPACE_INDEX_STATE : null,
+        state,
+        effectivePeriod
+      );
+      var records = domain === 'projects' ? sectionProjection.projects :
+                   domain === 'tasks' ? sectionProjection.tasks :
+                   sectionProjection.notes;
+      var selectedIds = domain === 'projects' ? state.selection.projectIds :
                        domain === 'tasks' ? state.selection.taskIds :
-                       state.selection.notePaths).indexOf(record.id || record.path || '') >= 0;
-      checkbox.checked = isSelected;
-      checkbox.addEventListener('change', function () {
-        setRecordSelected(record.id || record.path || '', domain, checkbox.checked);
+                       state.selection.notePaths;
+      var selCount = selectedIds.length;
+
+      var sectionCard = document.createElement('div');
+      sectionCard.className = 'reportComposerSectionCard';
+      sectionCard.id = 'reportComposerSection-' + domain;
+
+      var cardTitle = document.createElement('div');
+      cardTitle.className = 'reportComposerSectionCardTitle';
+
+      var titleLabel = document.createElement('label');
+      titleLabel.className = 'reportComposerOrderCheckLabel';
+      var titleInput = document.createElement('input');
+      titleInput.type = 'checkbox';
+      titleInput.id = 'reportComposerCard' + domain.charAt(0).toUpperCase() + domain.slice(1);
+      titleInput.checked = true;
+      titleInput.dataset.reportDomain = domain;
+      titleInput.addEventListener('change', function () {
+        setDomain(domain, titleInput.checked);
         renderComposerView(host);
       });
-      var details = document.createElement('div');
-      details.className = 'reportComposerRecordDetails';
-      var nameDiv = document.createElement('div');
-      nameDiv.className = 'reportComposerRecordName';
-      nameDiv.textContent = domain === 'projects' ? record.name :
-                           domain === 'tasks' ? record.text :
-                           record.title;
-      details.appendChild(nameDiv);
-      var metaDiv = document.createElement('div');
-      metaDiv.className = 'reportComposerRecordMeta';
-      var metaParts = [];
-      if (domain === 'projects') {
-        if (record.stage) metaParts.push('Stage: ' + escapeHtml(record.stage));
-        if (record.state) metaParts.push('State: ' + escapeHtml(record.state));
-        if (record.matchReasons && record.matchReasons.length) {
-          var reasons = record.matchReasons.map(function (r) { return readableMatchReason(r, 'projects'); });
-          metaParts.push('Match: ' + escapeHtml(reasons.join(', ')));
-        }
-        if (record.sourcePath) metaParts.push('Source: ' + escapeHtml(record.sourcePath));
-      } else if (domain === 'tasks') {
-        if (record.status) metaParts.push('Status: ' + escapeHtml(record.status));
-        if (record.relevantDates && record.relevantDates.dueDate) metaParts.push('Due: ' + escapeHtml(record.relevantDates.dueDate));
-        if (record.matchReasons && record.matchReasons.length) {
-          var reasons = record.matchReasons.map(function (r) { return readableMatchReason(r, 'tasks'); });
-          metaParts.push('Match: ' + escapeHtml(reasons.join(', ')));
-        }
-        if (record.sourcePath) metaParts.push('Source: ' + escapeHtml(record.sourcePath));
-      } else if (domain === 'notes') {
-        if (record.dateKind) metaParts.push(record.dateKind.charAt(0).toUpperCase() + record.dateKind.slice(1));
-        if (record.documentDate) metaParts.push('Date: ' + escapeHtml(record.documentDate));
-        if (record.matchReasons && record.matchReasons.length) {
-          var reasons = record.matchReasons.map(function (r) { return readableMatchReason(r, 'notes'); });
-          metaParts.push('Match: ' + escapeHtml(reasons.join(', ')));
-        }
-        if (record.sourcePath) metaParts.push('Source: ' + escapeHtml(record.sourcePath));
+      var titleSpan = document.createElement('span');
+      titleSpan.textContent = domain.charAt(0).toUpperCase() + domain.slice(1) + ' (' + records.length + (selCount ? ', ' + selCount + ' selected' : '') + ')';
+      titleLabel.appendChild(titleInput);
+      titleLabel.appendChild(titleSpan);
+      cardTitle.appendChild(titleLabel);
+
+      if (periodOverride) {
+        var badge = document.createElement('span');
+        badge.className = 'reportComposerPeriodBadge';
+        badge.textContent = (periodOverride.startDate || '—') + ' → ' + (periodOverride.endDate || '—');
+        badge.style.marginLeft = '8px';
+        badge.style.fontSize = '11px';
+        badge.style.color = 'var(--muted, #888)';
+        cardTitle.appendChild(badge);
       }
-      metaDiv.textContent = metaParts.join('  •  ');
-      details.appendChild(metaDiv);
-      row.appendChild(checkbox);
-      row.appendChild(details);
-      list.appendChild(row);
-    });
-    if (records.length === 0) {
-      var empty = document.createElement('div');
-      empty.className = 'reportComposerSectionEmpty';
-      empty.textContent = 'No ' + domain.charAt(0).toUpperCase() + domain.slice(1).toLowerCase() + ' match this period.';
-      list.appendChild(empty);
+
+      sectionCard.appendChild(cardTitle);
+
+      // Per-section bulk selection
+      var bulkActions = document.createElement('div');
+      bulkActions.className = 'reportComposerSectionBulkActions';
+      ['Select all', 'Deselect all'].forEach(function (labelText) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'reportComposerSectionBulkButton';
+        btn.textContent = labelText;
+        var selectAll = labelText.indexOf('Select') === 0;
+        btn.addEventListener('click', function () {
+          var allRecordIds = records.map(function (r) {
+            return domain === 'projects' ? r.id : domain === 'tasks' ? r.id : r.path;
+          });
+          if (selectAll) {
+            allRecordIds.forEach(function (id) {
+              if (!selectedIds.includes(id)) selectedIds.push(id);
+            });
+          } else {
+            allRecordIds.forEach(function (id) {
+              var idx = selectedIds.indexOf(id);
+              if (idx >= 0) selectedIds.splice(idx, 1);
+            });
+          }
+          renderComposerView(host);
+        });
+        bulkActions.appendChild(btn);
+      });
+      sectionCard.appendChild(bulkActions);
+
+      // Build table using helper function
+      var tableWrapper = buildSectionRecordTable(domain, records, selectedIds, host);
+      sectionCard.appendChild(tableWrapper);
+
+      // useGlobal checkbox and custom period inputs
+      var useGlobalLabel = document.createElement('label');
+      useGlobalLabel.className = 'reportComposerUseGlobal';
+      var useGlobalInput = document.createElement('input');
+      useGlobalInput.type = 'checkbox';
+      useGlobalInput.checked = sectionConfig.periodOverride === null;
+      useGlobalInput.addEventListener('change', function () {
+        if (useGlobalInput.checked) {
+          setSectionPeriod(domain, null, null);
+        } else {
+          var cur = effectivePeriod;
+          setSectionPeriod(domain, cur.startDate || '', cur.endDate || '');
+        }
+        renderComposerView(host);
+      });
+      var useGlobalText = document.createTextNode(' Use global period');
+      useGlobalLabel.appendChild(useGlobalInput);
+      useGlobalLabel.appendChild(useGlobalText);
+      cardTitle.appendChild(useGlobalLabel);
+
+      if (sectionConfig.periodOverride !== null) {
+        var customPeriodInputs = document.createElement('div');
+        customPeriodInputs.className = 'reportComposerCustomPeriod';
+
+        var cStartLabel = document.createElement('label');
+        cStartLabel.className = 'reportComposerFieldLabel';
+        cStartLabel.setAttribute('for', 'reportComposerSectionPeriodStart' + domain.charAt(0).toUpperCase() + domain.slice(1));
+        cStartLabel.textContent = 'Start date';
+        var cStartInput = document.createElement('input');
+        cStartInput.type = 'date';
+        cStartInput.id = 'reportComposerSectionPeriodStart' + domain.charAt(0).toUpperCase() + domain.slice(1);
+        cStartInput.className = 'reportComposerPeriodInput';
+        cStartInput.value = effectivePeriod.startDate || '';
+        cStartInput.addEventListener('change', function () {
+          setSectionPeriod(domain, cStartInput.value || null, cEndInput.value || null);
+          renderComposerView(host);
+        });
+        var cEndLabel = document.createElement('label');
+        cEndLabel.className = 'reportComposerFieldLabel';
+        cEndLabel.setAttribute('for', 'reportComposerSectionPeriodEnd' + domain.charAt(0).toUpperCase() + domain.slice(1));
+        cEndLabel.textContent = 'End date';
+        var cEndInput = document.createElement('input');
+        cEndInput.type = 'date';
+        cEndInput.id = 'reportComposerSectionPeriodEnd' + domain.charAt(0).toUpperCase() + domain.slice(1);
+        cEndInput.className = 'reportComposerPeriodInput';
+        cEndInput.value = effectivePeriod.endDate || '';
+        cEndInput.addEventListener('change', function () {
+          setSectionPeriod(domain, cStartInput.value || null, cEndInput.value || null);
+          renderComposerView(host);
+        });
+        customPeriodInputs.appendChild(cStartLabel);
+        customPeriodInputs.appendChild(cStartInput);
+        customPeriodInputs.appendChild(cEndLabel);
+        customPeriodInputs.appendChild(cEndInput);
+        sectionCard.appendChild(customPeriodInputs);
+      }
+
+      sectionCards.push(sectionCard);
     }
-    sectionDiv.appendChild(list);
-    sectionsDiv.appendChild(sectionDiv);
   });
-  // Summary acima dos blocos de conteúdo (fixo, sempre primeiro).
-  if (narrativeConfig.summary.enabled) {
-    var summaryGroup = document.createElement('div');
-    summaryGroup.className = 'reportComposerNarrativeGroup';
-    var summaryHeading = document.createElement('div');
-    summaryHeading.className = 'reportComposerConfigureHeading';
-    summaryHeading.textContent = 'Summary';
-    summaryGroup.appendChild(summaryHeading);
-    var summaryLabel = document.createElement('label');
-    summaryLabel.className = 'reportComposerFieldLabel';
-    summaryLabel.setAttribute('for', 'reportComposerNarrativeSummary');
-    summaryLabel.textContent = 'Summary text';
-    var summaryTextarea = document.createElement('textarea');
-    summaryTextarea.id = 'reportComposerNarrativeSummary';
-    summaryTextarea.className = 'reportComposerNarrativeText';
-    summaryTextarea.value = narrativeConfig.summary.text || '';
-    summaryTextarea.addEventListener('input', function () {
-      setSectionNarrative('summary', true, summaryTextarea.value, false);
-    });
-    summaryGroup.appendChild(summaryLabel);
-    summaryGroup.appendChild(summaryTextarea);
-    body.appendChild(summaryGroup);
+
+  // --- Build the layout ---
+  // Configure text size state (session-local, independent from Reader)
+  function getConfigureFontSizeIdx() {
+    try {
+      var raw = localStorage.getItem('mme-report-configure-font-size');
+      if (raw !== null) {
+        var v = Number(raw);
+        if (!isNaN(v)) {
+          var i = CONFIGURE_FONT_SIZES.indexOf(v);
+          if (i >= 0) return i;
+        }
+      }
+    } catch (e) {}
+    return CONFIGURE_FONT_SIZE_DEFAULT_IDX;
+  }
+  function getConfigureFontSize() {
+    return CONFIGURE_FONT_SIZES[getConfigureFontSizeIdx()];
+  }
+  function getConfigureFontSizePercent() {
+    return Math.round(getConfigureFontSize() * 100);
+  }
+  function setConfigureFontSize(idx) {
+    if (idx < 0) idx = 0;
+    if (idx >= CONFIGURE_FONT_SIZES.length) idx = CONFIGURE_FONT_SIZES.length - 1;
+    try {
+      localStorage.setItem('mme-report-configure-font-size', String(CONFIGURE_FONT_SIZES[idx]));
+    } catch (e) {}
+    return idx;
+  }
+  function adjustConfigureFontSize(delta) {
+    var idx = getConfigureFontSizeIdx() + delta;
+    return setConfigureFontSize(idx);
+  }
+  function refreshConfigureFontSizeUI() {
+    var val = document.querySelector('.reportComposerFontSizeVal');
+    if (val) val.textContent = getConfigureFontSizePercent() + '%';
+  }
+  function applyConfigureFontSize(layoutEl) {
+    if (!layoutEl) return;
+    layoutEl.style.fontSize = (getConfigureFontSize() * 100) + '%';
   }
 
-  body.appendChild(sectionsDiv);
-
-  // Closing abaixo dos blocos de conteúdo (fixo, sempre último).
-  if (narrativeConfig.closing.enabled) {
-    var closingGroup = document.createElement('div');
-    closingGroup.className = 'reportComposerNarrativeGroup';
-    var closingHeading = document.createElement('div');
-    closingHeading.className = 'reportComposerConfigureHeading';
-    closingHeading.textContent = 'Closing';
-    closingGroup.appendChild(closingHeading);
-    var closingLabel = document.createElement('label');
-    closingLabel.className = 'reportComposerFieldLabel';
-    closingLabel.setAttribute('for', 'reportComposerNarrativeClosing');
-    closingLabel.textContent = 'Closing text';
-    var closingTextarea = document.createElement('textarea');
-    closingTextarea.id = 'reportComposerNarrativeClosing';
-    closingTextarea.className = 'reportComposerNarrativeText';
-    closingTextarea.value = narrativeConfig.closing.text || '';
-    closingTextarea.addEventListener('input', function () {
-      setSectionNarrative('closing', true, closingTextarea.value, false);
-    });
-    closingGroup.appendChild(closingLabel);
-    closingGroup.appendChild(closingTextarea);
-    body.appendChild(closingGroup);
+  // Apply Configure font size to layout root (scale owner for Configure view)
+  function applyConfigureFontSizeToLayout() {
+    var layoutEl = document.querySelector('.reportComposerLayout');
+    if (layoutEl) {
+      applyConfigureFontSize(layoutEl);
+    }
   }
 
+  var CONFIGURE_FONT_SIZES = [0.75, 0.875, 1, 1.125, 1.25, 1.375, 1.5];
+  var CONFIGURE_FONT_SIZE_DEFAULT_IDX = 2; // 1.0
+
+  // --- Build the layout ---
+  var stickyHeaderHtml = '<div class="reportComposerHeader">' +
+    '<div class="reportComposerHeaderLeft">' +
+    '<button type="button" class="reportComposerBackButton" data-report-action="composer-back-to-workspace">Back to Workspace</button>' +
+    '<span class="reportComposerTitle">Report Composer</span>' +
+    '</div>' +
+    '<div class="reportComposerFontSize" aria-label="Tamanho do Configure">' +
+    '  <button type="button" class="reportComposerFontSizeBtn" data-action="configure-font-decrease" aria-label="Diminuir tamanho do Configure">A−</button>' +
+    '  <span class="reportComposerFontSizeVal" aria-live="polite">' + getConfigureFontSizePercent() + '%</span>' +
+    '  <button type="button" class="reportComposerFontSizeBtn" data-action="configure-font-increase" aria-label="Aumentar tamanho do Configure">A+</button>' +
+    '  <button type="button" class="reportComposerFontSizeBtn reportComposerFontSizeReset" data-action="configure-font-reset" aria-label="Reset Configure text size">Reset</button>' +
+    '</div>' +
+    '</div>';
+
+  var gridHtml = '<div class="reportComposerGrid">' +
+    '<nav class="reportComposerNavigator"></nav>' +
+    '<div class="reportComposerContentCol"></div>' +
+    '</div>';
+
+  var layoutHtml = '<div class="reportComposerLayout">' +
+    stickyHeaderHtml +
+    gridHtml +
+    '</div>';
+
+  container.innerHTML = layoutHtml;
+
+  var view = container.querySelector('.reportComposerLayout');
+  var header = view.querySelector('.reportComposerHeader');
+  var backBtn = header.querySelector('.reportComposerBackButton');
+  if (backBtn) {
+    backBtn.addEventListener('click', function () { returnToWorkspace(); });
+  }
+  // Configure font size controls
+  var fontDecBtn = header.querySelector('[data-action="configure-font-decrease"]');
+  if (fontDecBtn) fontDecBtn.addEventListener('click', function () {
+    adjustConfigureFontSize(-1);
+    refreshConfigureFontSizeUI();
+    applyConfigureFontSizeToLayout();
+  });
+  var fontIncBtn = header.querySelector('[data-action="configure-font-increase"]');
+  if (fontIncBtn) fontIncBtn.addEventListener('click', function () {
+    adjustConfigureFontSize(1);
+    refreshConfigureFontSizeUI();
+    applyConfigureFontSizeToLayout();
+  });
+  var fontResetBtn = header.querySelector('[data-action="configure-font-reset"]');
+  if (fontResetBtn) fontResetBtn.addEventListener('click', function () {
+    setConfigureFontSize(CONFIGURE_FONT_SIZE_DEFAULT_IDX);
+    refreshConfigureFontSizeUI();
+    applyConfigureFontSizeToLayout();
+  });
+
+  var navigatorEl = view.querySelector('.reportComposerNavigator');
+  // navigatorHtml already includes <nav class="wsIndexNavigator">, replace the entire navigator element
+  navigatorEl.outerHTML = navigatorHtml;
+  navigatorEl = view.querySelector('.wsIndexNavigator');
+
+  var contentColEl = view.querySelector('.reportComposerContentCol');
+  var gridEl = view.querySelector('.reportComposerGrid');
+  var layoutEl = view.querySelector('.reportComposerLayout');
+  // Apply saved Configure font size to the layout root (scale owner)
+  applyConfigureFontSize(layoutEl);
+
+  // Wrap Global Period and Sections and Order cards in settings wrapper for side-by-side layout
+  var settingsWrapper = document.createElement('div');
+  settingsWrapper.className = 'reportComposerSettingsWrapper';
+  settingsWrapper.appendChild(periodCard);
+  settingsWrapper.appendChild(sectionsCard);
+  contentColEl.appendChild(settingsWrapper);
+
+  sectionCards.forEach(function (card) {
+    contentColEl.appendChild(card);
+  });
+
+  // Action area (outside scrolling content) - Generate Report button and count bar
   var actions = document.createElement('div');
   actions.className = 'reportComposerActions';
   view.appendChild(actions);
 
-  // Barra de contagem: Projects N · Tasks N · Notes N.
-  // Conta o conjunto elegível intersectado com as seleções, usando a mesma
-  // política de Generate (período efetivo por seção, domínios habilitados).
-  // Atualiza ao mudar seleção, domínio ou período.
   var countBar = document.createElement('div');
   countBar.className = 'reportComposerCountBar';
   countBar.setAttribute('role', 'status');
@@ -1446,10 +1740,6 @@ function renderComposerView(host) {
     ' · Notes ' + state.selection.notePaths.length;
   actions.appendChild(countBar);
 
-  // Generate Report: único botão, sempre disponível quando há seleção e
-  // o gate de validação está satisfeito. Chama generateReport() diretamente,
-  // que internamente valida via buildSelection(). Não chama buildSelection()
-  // duas vezes.
   var totalSelected = state.selection.projectIds.length +
                       state.selection.taskIds.length +
                       state.selection.notePaths.length;
@@ -1485,6 +1775,7 @@ function renderComposerView(host) {
   });
   genDiv.appendChild(genBtn);
   actions.appendChild(genDiv);
+
   var ariaDiv = document.createElement('div');
   ariaDiv.setAttribute('aria-live', 'polite');
   ariaDiv.className = 'reportComposerAria';
@@ -1498,13 +1789,30 @@ function renderComposerView(host) {
   }
   view.appendChild(ariaDiv);
 
-  container.appendChild(view);
+  navigatorEl.addEventListener('click', function (e) {
+    var link = e.target.closest('.wsIndexNavLink');
+    if (link) {
+      e.preventDefault();
+      var targetId = link.getAttribute('href');
+      if (targetId && targetId.startsWith('#')) {
+        var target = contentColEl.querySelector(targetId);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    }
+  });
 
-  // Restaura a rolagem capturada no novo corpo do Configure.
-  var newBody = container.querySelector('.reportComposerBody');
-  if (newBody) newBody.scrollTop = configureScrollTop;
+  if (contentColScrollTop !== undefined) {
+    var newBody = view.querySelector('.reportComposerContentCol');
+    if (newBody) newBody.scrollTop = contentColScrollTop;
+  }
+  // Restore individual section list scroll positions
+  Object.keys(listScrollTops).forEach(function (listId) {
+    var list = view.querySelector('#' + listId);
+    if (list) list.scrollTop = listScrollTops[listId];
+  });
 }
-
 
 function open() {
   const host = getComposerHost();
@@ -1516,9 +1824,28 @@ function open() {
 }
 
 function returnToWorkspace() {
+  // Always ensure the Report Composer UI is hidden, even if the workspace
+  // switch returns NOOP (e.g. Journal already active). The host switch may
+  // noop if Journal is already active, but the Report Composer UI must be
+  // explicitly hidden because its visibility is controlled by the
+  // report-composer-active class, not by the workspace state alone.
+  composerDeactivate();
+
   const host = getComposerHost();
   if (host && typeof host.switchTo === 'function') {
-    host.switchTo('journal', { reason: 'composer return to workspace' });
+    try {
+      const result = host.switchTo('journal', { reason: 'composer return to workspace' });
+      if (result && typeof result.then === 'function') {
+        result.then(function (r) {
+          logComposer('Expanded Report closed, switch result: ' + (r && r.status ? r.status : 'unknown'));
+        }).catch(function (e) {
+          logComposer('Expanded Report close failed: ' + (e && e.message ? e.message : e));
+        });
+        return;
+      }
+    } catch (e) {
+      logComposer('Expanded Report close threw: ' + (e && e.message ? e.message : e));
+    }
   }
   logComposer('Expanded Report closed');
   return getState();
@@ -1609,21 +1936,23 @@ function getState() {
   return Object.freeze(snapshot);
 }
 
-function setPeriod(startDate, endDate) {
+function setPeriod(startDate, endDate, presetId) {
   var norm = normalizePeriod(startDate, endDate);
+  var newPresetId = presetId || (norm.startDate && norm.endDate ? 'custom' : '');
   state = Object.freeze(Object.assign({}, state, {
     config: Object.assign({}, state.config, {
       period: {
         startDate: norm.startDate,
         endDate: norm.endDate,
-        inclusive: true
+        inclusive: true,
+        presetId: newPresetId
       }
     })
   }));
   // Defaults apply once (first valid period); changing the period recomputes
   // eligibility but keeps still-valid user choices and does not auto-recheck
   // manually excluded records.
-  logComposer('global period start=' + norm.startDate + ' end=' + norm.endDate + ' status=' + norm.status);
+  logComposer('global period start=' + norm.startDate + ' end=' + norm.endDate + ' status=' + norm.status + ' preset=' + newPresetId);
   renderComposerView();
   return getState();
 }
@@ -2332,90 +2661,92 @@ function renderReaderView(host) {
     ? periodNorm.startDate + ' to ' + periodNorm.endDate + ' (inclusive)'
     : '—';
 
-  var view = document.createElement('div');
-  view.className = 'reportReaderView';
-  view.hidden = false;
+  // Build navigator links from actual rendered sections (in report order)
+  var orderedSectionIds = normalizeReportOrder(state.config.sectionOrder || REPORT_SECTION_ORDER);
+  var navigatorLinks = [];
 
-  // Header (toolbar compacto — sem período completo).
-  var header = document.createElement('div');
-  header.className = 'reportReaderHeader';
+  // Check which sections will be rendered and have content
+  orderedSectionIds.forEach(function (id) {
+    var isEnabled = false;
+    if (id === 'summary' || id === 'closing') {
+      isEnabled = Boolean(state.config.narrative && state.config.narrative[id] && state.config.narrative[id].enabled);
+    } else {
+      isEnabled = Boolean(state.config.sections && state.config.sections[id] && state.config.sections[id].enabled);
+    }
+    if (!isEnabled) return;
 
-  var backBtn = document.createElement('button');
-  backBtn.type = 'button';
-  backBtn.className = 'reportReaderBackButton';
-  backBtn.setAttribute('data-report-action', 'reader-back-to-composer');
-  backBtn.textContent = 'Back to Composer';
-  backBtn.addEventListener('click', function () { returnToComposer(); });
-  header.appendChild(backBtn);
+    var label = id.charAt(0).toUpperCase() + id.slice(1);
+    if (id === 'summary') label = 'Summary & Highlights';
+    else if (id === 'closing') label = 'Closing & Next Steps';
+    navigatorLinks.push({ id: 'reportReaderSection-' + id, label: label });
+  });
+  // Sources is always rendered if there are any sources
+  // We'll add it after rendering if sources exist
+  // navigatorLinks.push({ id: 'reportReaderSection-sources', label: 'Sources' });
 
-  var statusDiv = document.createElement('div');
-  statusDiv.className = 'reportReaderStatus';
-  statusDiv.textContent = (state.workflow && state.workflow.source === 'open')
-    ? 'Saved report'
-    : 'Unsaved draft';
-  header.appendChild(statusDiv);
+  var navigatorHtml = buildExpandedViewNavigator(navigatorLinks);
 
-  // Save button
-  var saveBtn = document.createElement('button');
-  saveBtn.type = 'button';
-  saveBtn.className = 'reportReaderSaveButton';
-  saveBtn.setAttribute('data-report-action', 'reader-save-report');
-  saveBtn.textContent = 'Save';
-  saveBtn.addEventListener('click', function () { saveReport(); });
-  header.appendChild(saveBtn);
+  // --- Build the layout ---
+  var stickyHeaderHtml = '<div class="reportReaderHeader">' +
+    '<button type="button" class="reportReaderBackButton" data-report-action="reader-back-to-composer">Back to Composer</button>' +
+    '<div class="reportReaderStatus">' + ((state.workflow && state.workflow.source === 'open') ? 'Saved report' : 'Unsaved draft') + '</div>' +
+    '<button type="button" class="reportReaderSaveButton" data-report-action="reader-save-report">Save</button>' +
+    '<div class="reportReaderFontSize" aria-label="Tamanho da leitura">' +
+    '  <button type="button" class="reportReaderFontSizeBtn" data-action="reader-font-decrease" aria-label="Diminuir tamanho da leitura">A−</button>' +
+    '  <span class="reportReaderFontSizeVal" aria-live="polite">' + getReaderFontSizePercent() + '%</span>' +
+    '  <button type="button" class="reportReaderFontSizeBtn" data-action="reader-font-increase" aria-label="Aumentar tamanho da leitura">A+</button>' +
+    '  <button type="button" class="reportReaderFontSizeBtn reportReaderFontSizeReset" data-action="reader-font-reset" aria-label="Reset Reader text size">Reset</button>' +
+    '</div>' +
+    '</div>';
 
-  // Font size controls (A- / current / A+ / reset), Reader only.
-  var fontSizeDiv = document.createElement('div');
-  fontSizeDiv.className = 'reportReaderFontSize';
-  fontSizeDiv.setAttribute('aria-label', 'Tamanho da leitura');
+  var gridHtml = '<div class="reportReaderGrid">' +
+    '<nav class="reportReaderNavigator"></nav>' +
+    '<div class="reportReaderContentCol"></div>' +
+    '</div>';
 
-  var fontDecBtn = document.createElement('button');
-  fontDecBtn.type = 'button';
-  fontDecBtn.className = 'reportReaderFontSizeBtn';
-  fontDecBtn.setAttribute('aria-label', 'Diminuir tamanho da leitura');
-  fontDecBtn.textContent = 'A−';
-  fontDecBtn.addEventListener('click', function () {
+  var layoutHtml = '<div class="reportReaderLayout">' +
+    stickyHeaderHtml +
+    gridHtml +
+    '</div>';
+
+  container.innerHTML = layoutHtml;
+
+  // Re-attach event listeners
+  var view = container.querySelector('.reportReaderLayout');
+  var header = view.querySelector('.reportReaderHeader');
+
+  var backBtn = header.querySelector('.reportReaderBackButton');
+  if (backBtn) backBtn.addEventListener('click', function () { returnToComposer(); });
+  var saveBtn = header.querySelector('.reportReaderSaveButton');
+  if (saveBtn) saveBtn.addEventListener('click', function () { saveReport(); });
+  var fontDecBtn = header.querySelector('[data-action="reader-font-decrease"]');
+  if (fontDecBtn) fontDecBtn.addEventListener('click', function () {
     adjustReaderFontSize(-1);
     refreshReaderFontSizeUI();
-    applyReaderFontSizeToContent();
+    applyReaderFontSizeToLayout();
   });
-  fontSizeDiv.appendChild(fontDecBtn);
-
-  var fontValSpan = document.createElement('span');
-  fontValSpan.className = 'reportReaderFontSizeVal';
-  fontValSpan.setAttribute('aria-live', 'polite');
-  fontValSpan.textContent = getReaderFontSizePercent() + '%';
-  fontSizeDiv.appendChild(fontValSpan);
-
-  var fontIncBtn = document.createElement('button');
-  fontIncBtn.type = 'button';
-  fontIncBtn.className = 'reportReaderFontSizeBtn';
-  fontIncBtn.setAttribute('aria-label', 'Aumentar tamanho da leitura');
-  fontIncBtn.textContent = 'A+';
-  fontIncBtn.addEventListener('click', function () {
+  var fontIncBtn = header.querySelector('[data-action="reader-font-increase"]');
+  if (fontIncBtn) fontIncBtn.addEventListener('click', function () {
     adjustReaderFontSize(1);
     refreshReaderFontSizeUI();
-    applyReaderFontSizeToContent();
+    applyReaderFontSizeToLayout();
   });
-  fontSizeDiv.appendChild(fontIncBtn);
-
-  var fontResetBtn = document.createElement('button');
-  fontResetBtn.type = 'button';
-  fontResetBtn.className = 'reportReaderFontSizeBtn reportReaderFontSizeReset';
-  fontResetBtn.setAttribute('aria-label', 'Restaurar tamanho padrão da leitura');
-  fontResetBtn.textContent = 'Padrão';
-  fontResetBtn.addEventListener('click', function () {
+  var fontResetBtn = header.querySelector('[data-action="reader-font-reset"]');
+  if (fontResetBtn) fontResetBtn.addEventListener('click', function () {
     setReaderFontSize(READER_FONT_SIZE_DEFAULT_IDX);
     refreshReaderFontSizeUI();
-    applyReaderFontSizeToContent();
+    applyReaderFontSizeToLayout();
   });
-  fontSizeDiv.appendChild(fontResetBtn);
 
-  header.appendChild(fontSizeDiv);
+  // Populate navigator
+  var navigatorEl = view.querySelector('.reportReaderNavigator');
+  navigatorEl.outerHTML = navigatorHtml;
+  navigatorEl = view.querySelector('.wsIndexNavigator');
 
-  view.appendChild(header);
+  // Get content column
+  var contentColEl = view.querySelector('.reportReaderContentCol');
 
-  // Document header (título + período, uma única vez, no corpo).
+  // Document header (title + period) at the top of the content column
   var docHeader = document.createElement('div');
   docHeader.className = 'reportReaderDocHeader';
 
@@ -2429,52 +2760,88 @@ function renderReaderView(host) {
   docPeriod.textContent = 'Period: ' + periodText;
   docHeader.appendChild(docPeriod);
 
-  view.appendChild(docHeader);
+  contentColEl.appendChild(docHeader);
 
-  // Body - scrollable content area
-  var body = document.createElement('div');
-  body.className = 'reportReaderBody';
-
+  // Render markdown content
   var markdown = state.generatedMarkdown || '';
   var contentDiv = document.createElement('div');
   contentDiv.className = 'reportReaderContent';
   contentDiv.style.wordWrap = 'break-word';
-  // Renderiza o corpo do Markdown como HTML, sem o frontmatter, sanitizado.
-  // marked.parse() converte o Markdown; sanitizeHtml remove tags/atributos
-  // não permitidos antes da inserção no DOM.
+
   var bodyMd = stripFrontmatter(markdown);
   var html = '';
   if (typeof marked !== 'undefined' && typeof marked.parse === 'function') {
     html = marked.parse(bodyMd);
   }
   contentDiv.innerHTML = sanitizeHtml(html);
-  // Envolve tabelas largas em container com scroll horizontal em telas estreitas.
+
+  // Wrap wide tables
   contentDiv.querySelectorAll('table').forEach(function (table) {
     var wrapper = document.createElement('div');
     wrapper.className = 'reportReaderTableWrap';
     table.parentNode.insertBefore(wrapper, table);
     wrapper.appendChild(table);
   });
-  // ACT 1: simplificar razões de inclusão de tarefas (apenas tabelas geradas).
+
+  // ACT 1: simplify task reasons
   simplifyTaskReasons(contentDiv);
-  // ACT 1: envolver seções em wrappers semânticos (Summary, Projects, Tasks,
-  // Notes, Closing). Header e Sources permanecem fixos fora dos wrappers.
+  // ACT 1: wrap sections
   wrapReaderSections(contentDiv);
-  // Marca o primeiro h2 como superfície do Summary quando existe.
+
+  // Enhance Notes section: replace list with structured table (Note | Filename | Date)
+  var notesSection = contentDiv.querySelector('.reportReaderSection-notes');
+  if (notesSection) {
+    var notesList = notesSection.querySelector('ul');
+    if (notesList && state.generatedDictionary && state.generatedDictionary.notes) {
+      var noteData = state.generatedDictionary.notes;
+      // Build table from structured data
+      var table = document.createElement('table');
+      table.className = 'reportReaderNotesTable';
+      var thead = document.createElement('thead');
+      var headerRow = document.createElement('tr');
+      ['Note', 'Filename', 'Date'].forEach(function (col) {
+        var th = document.createElement('th');
+        th.textContent = col;
+        headerRow.appendChild(th);
+      });
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+      var tbody = document.createElement('tbody');
+      noteData.forEach(function (n) {
+        var row = document.createElement('tr');
+        var noteTitle = n.title || '';
+        var notePath = n.path || '';
+        var lastSlash = notePath.lastIndexOf('/');
+        var noteFilename = lastSlash >= 0 ? notePath.slice(lastSlash + 1) : notePath;
+        var displayTitle = noteTitle || noteFilename;
+        var date = n.documentDate || '';
+        [displayTitle, noteFilename, date].forEach(function (val) {
+          var td = document.createElement('td');
+          td.textContent = val || '—';
+          row.appendChild(td);
+        });
+        tbody.appendChild(row);
+      });
+      table.appendChild(tbody);
+      // Wrap table for horizontal scrolling on narrow screens
+      var tableWrapper = document.createElement('div');
+      tableWrapper.className = 'reportReaderNotesTableWrap';
+      tableWrapper.appendChild(table);
+      // Replace the list with the wrapped table
+      notesList.parentNode.replaceChild(tableWrapper, notesList);
+    }
+  }
+
+  // Mark first h2 as Summary surface
   var firstH2 = contentDiv.querySelector('h2');
   if (firstH2 && firstH2.textContent.trim() === 'Summary') {
     firstH2.classList.add('reportReaderSummary');
   }
 
-  // ACT 1: remover cópia duplicada de título/período no preâmbulo do corpo.
-  // O docHeader já exibe Report + período uma única vez. Se o corpo renderizado
-  // começa com o h1 "Report" (título padrão do app), remover a cópia.
-  // Também remove o <p> com "Period:" quando presente.
-  // Estrutura ambígua: preservar o texto original.
+  // Remove duplicate title/period from body
   var firstChild = contentDiv.firstElementChild;
   if (firstChild && firstChild.tagName === 'H1' && firstChild.textContent.trim() === 'Report') {
     firstChild.remove();
-    // Percorrer elementos irmãos após o h1 procurando um <p> com "Period:".
     var node = contentDiv.firstElementChild;
     var periodP = null;
     while (node) {
@@ -2492,9 +2859,7 @@ function renderReaderView(host) {
     }
   }
 
-  // ACT 2: Sources em contêiner próprio no final, fora da ordem configurável.
-  // Busca o h2 "Sources" que é filho direto do contentDiv (não dentro de
-  // wrappers de seção). Estrutura ambígua: preservar o texto original.
+  // ACT 2: Sources in own container
   var sourcesHeading = null;
   var contentChildren = contentDiv.children;
   for (var i = 0; i < contentChildren.length; i++) {
@@ -2507,7 +2872,6 @@ function renderReaderView(host) {
   if (sourcesHeading) {
     var sourcesWrapper = document.createElement('div');
     sourcesWrapper.className = 'reportReaderSources';
-    // Capturar o próximo irmão ANTES de mover o heading para o wrapper.
     var sibling = sourcesHeading.nextSibling;
     sourcesWrapper.appendChild(sourcesHeading);
     while (sibling) {
@@ -2518,17 +2882,113 @@ function renderReaderView(host) {
     contentDiv.appendChild(sourcesWrapper);
   }
 
-  // Aplica o tamanho de leitura salvo (ou padrão) ao conteúdo do Reader.
-  applyReaderFontSize(contentDiv);
-  // Fallback seguro: se não houver HTML sanitizado, mostra texto puro.
+  // Enhance Sources section: replace list with structured table (Type | Title | File or path)
+  var sourcesSection = contentDiv.querySelector('.reportReaderSources');
+  var hasSources = false;
+  if (sourcesSection) {
+    var sourcesList = sourcesSection.querySelector('ul');
+    if (sourcesList && state.generatedDictionary) {
+      var dict = state.generatedDictionary;
+      var sources = [];
+      // Collect sources from structured data
+      if (dict.projects && dict.projects.items) {
+        dict.projects.items.forEach(function (p) {
+          if (p.sourcePath) sources.push({ kind: 'Project', name: p.name, path: p.sourcePath });
+        });
+      }
+      if (dict.tasks && dict.tasks.open) {
+        dict.tasks.open.forEach(function (t) {
+          if (t.sourcePath) sources.push({ kind: 'Task', name: t.text, path: t.sourcePath });
+        });
+      }
+      if (dict.notes) {
+        dict.notes.forEach(function (n) {
+          if (n.path) sources.push({ kind: 'Note', name: n.title || n.path, path: n.path });
+        });
+      }
+      if (sources.length > 0) {
+        hasSources = true;
+        // Build table from structured data
+        var table = document.createElement('table');
+        table.className = 'reportReaderSourcesTable';
+        var thead = document.createElement('thead');
+        var headerRow = document.createElement('tr');
+        ['Type', 'Title', 'File or path'].forEach(function (col) {
+          var th = document.createElement('th');
+          th.textContent = col;
+          headerRow.appendChild(th);
+        });
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+        var tbody = document.createElement('tbody');
+        sources.forEach(function (s) {
+          var row = document.createElement('tr');
+          [s.kind, s.name, s.path].forEach(function (val) {
+            var td = document.createElement('td');
+            td.textContent = val || '—';
+            row.appendChild(td);
+          });
+          tbody.appendChild(row);
+        });
+        table.appendChild(tbody);
+        // Wrap table for horizontal scrolling on narrow screens
+        var tableWrapper = document.createElement('div');
+        tableWrapper.className = 'reportReaderSourcesTableWrap';
+        tableWrapper.appendChild(table);
+        // Replace the list with the wrapped table
+        sourcesList.parentNode.replaceChild(tableWrapper, sourcesList);
+      }
+    }
+  }
+
+  // Add Sources to navigator if sources exist
+  if (hasSources) {
+    var sourcesLink = { id: 'reportReaderSection-sources', label: 'Sources' };
+    var navigatorEl = view.querySelector('.wsIndexNavigator');
+    if (navigatorEl) {
+      var linkHtml = '<a href="#' + sourcesLink.id + '" class="wsIndexNavLink">' + sourcesLink.label + '</a>';
+      navigatorEl.insertAdjacentHTML('beforeend', linkHtml);
+    }
+  }
+
+  // Add IDs to section headings for navigation
+  contentDiv.querySelectorAll('h2').forEach(function (h2, idx) {
+    var text = h2.textContent.trim();
+    var id = null;
+    if (text === 'Summary & Highlights' || text === 'Summary') id = 'reportReaderSection-summary';
+    else if (text === 'Projects') id = 'reportReaderSection-projects';
+    else if (text === 'Tasks') id = 'reportReaderSection-tasks';
+    else if (text === 'Notes') id = 'reportReaderSection-notes';
+    else if (text === 'Closing & Next Steps' || text === 'Closing') id = 'reportReaderSection-closing';
+    else if (text === 'Sources') id = 'reportReaderSection-sources';
+    if (id) h2.id = id;
+  });
+
+  // Apply reader font size to layout root (scale owner)
+  applyReaderFontSizeToLayout();
   if (!contentDiv.innerHTML.trim()) {
     contentDiv.textContent = bodyMd;
   }
-  body.appendChild(contentDiv);
+  // Wrap content in section card for visual parity with Index
+  var reportCard = document.createElement('div');
+  reportCard.className = 'reportReaderSectionCard';
+  reportCard.appendChild(contentDiv);
+  contentColEl.appendChild(reportCard);
 
-  view.appendChild(body);
-
-  container.appendChild(view);
+  // Wire navigator clicks to scroll within content column
+  navigatorEl.addEventListener('click', function (e) {
+    var link = e.target.closest('.wsIndexNavLink');
+    if (link) {
+      e.preventDefault();
+      var targetId = link.getAttribute('href');
+      if (targetId && targetId.startsWith('#')) {
+        var target = contentColEl.querySelector(targetId);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    }
+  });
 }
 
 function returnToComposer() {
@@ -2800,12 +3260,15 @@ function restoreReportConfig(meta) {
 
   // Restore global period
   if (meta.period_start && meta.period_end) {
+    // Use saved presetId if present; otherwise show Custom (no inference).
+    var presetId = meta.period_presetId || '';
     state = Object.freeze(Object.assign({}, state, {
       config: Object.assign({}, state.config, {
         period: {
           startDate: meta.period_start,
           endDate: meta.period_end,
-          inclusive: true
+          inclusive: true,
+          presetId: presetId || 'custom'
         }
       })
     }));
@@ -3001,7 +3464,17 @@ function composerActivate(context = {}) {
   container.hidden = false;
   document.documentElement.classList.add('report-composer-active');
 
-  if (!openingSavedReport) renderComposerView(container);
+  if (!openingSavedReport) {
+    try {
+      renderComposerView(container);
+    } catch (e) {
+      logComposer('Composer render failed: ' + (e?.message || e));
+      container.innerHTML =
+        '<div style="padding:16px;color:var(--danger,#c62828);font-size:12px;">' +
+        'Composer render error: ' + escapeHtml(e?.message || String(e)) +
+        '</div>';
+    }
+  }
   return Object.freeze({ activated: true });
 }
 
@@ -3039,6 +3512,17 @@ function composerRestoreState(savedState) {
   if (savedState.config && (!state.config.period.startDate && !state.config.period.endDate)) {
     state = Object.freeze(Object.assign({}, state, {
       config: Object.assign({}, state.config, savedState.config)
+    }));
+  } else if (savedState.config && savedState.config.period) {
+    // Period already set in session; preserve exact dates and presetId from session.
+    // Do not overwrite with savedState.config.period (which may be stale).
+    // Only sync other config fields if missing.
+    var sessionPeriod = state.config.period;
+    var mergedConfig = Object.assign({}, state.config, savedState.config, {
+      period: sessionPeriod
+    });
+    state = Object.freeze(Object.assign({}, state, {
+      config: mergedConfig
     }));
   }
   if (savedState.selection) {
@@ -3109,7 +3593,8 @@ const composerAPI = Object.freeze({
   buildSelection,
   generateReport,
   openReportFromFile,
-  recomputeProjection
+  recomputeProjection,
+  open: composerActivate,
 });
 
 if (typeof globalThis !== 'undefined') {
@@ -3119,4 +3604,212 @@ if (typeof window !== 'undefined') {
   window.MME_REPORT_COMPOSER = composerAPI;
 }
 
-})();
+
+
+// =========================================================================
+// Configure record table builder
+// =========================================================================
+
+function buildSectionRecordTable(domain, records, selectedIds, host) {
+  var tableWrapper = document.createElement('div');
+  tableWrapper.className = 'reportComposerTableWrapper';
+  var table = document.createElement('table');
+  table.className = 'reportComposerRecordTable';
+  table.id = 'reportComposer' + domain.charAt(0).toUpperCase() + domain.slice(1) + 'List';
+
+  // Table header
+  var thead = document.createElement('thead');
+  var headerRow = document.createElement('tr');
+  // Include column
+  var thInclude = document.createElement('th');
+  thInclude.className = 'reportComposerTableThInclude';
+  thInclude.style.width = '48px';
+  thInclude.textContent = 'Include';
+  headerRow.appendChild(thInclude);
+  // Title column
+  var thTitle = document.createElement('th');
+  thTitle.className = 'reportComposerTableThTitle';
+  thTitle.textContent = domain.charAt(0).toUpperCase() + domain.slice(1);
+  headerRow.appendChild(thTitle);
+  // Domain-specific columns
+  if (domain === 'projects') {
+    var thStage = document.createElement('th');
+    thStage.className = 'reportComposerTableThStage';
+    thStage.style.width = '120px';
+    thStage.textContent = 'Stage/Status';
+    headerRow.appendChild(thStage);
+    var thMatch = document.createElement('th');
+    thMatch.className = 'reportComposerTableThMatch';
+    thMatch.textContent = 'Match';
+    headerRow.appendChild(thMatch);
+    var thSource = document.createElement('th');
+    thSource.className = 'reportComposerTableThSource';
+    thSource.style.width = '180px';
+    thSource.textContent = 'Source';
+    headerRow.appendChild(thSource);
+  } else if (domain === 'tasks') {
+    var thStatus = document.createElement('th');
+    thStatus.className = 'reportComposerTableThStatus';
+    thStatus.style.width = '100px';
+    thStatus.textContent = 'Status';
+    headerRow.appendChild(thStatus);
+    var thDate = document.createElement('th');
+    thDate.className = 'reportComposerTableThDate';
+    thDate.style.width = '120px';
+    thDate.textContent = 'Date / Match';
+    headerRow.appendChild(thDate);
+    var thSource = document.createElement('th');
+    thSource.className = 'reportComposerTableThSource';
+    thSource.style.width = '180px';
+    thSource.textContent = 'Source';
+    headerRow.appendChild(thSource);
+  } else if (domain === 'notes') {
+    var thDate = document.createElement('th');
+    thDate.className = 'reportComposerTableThDate';
+    thDate.style.width = '120px';
+    thDate.textContent = 'Date / Match';
+    headerRow.appendChild(thDate);
+    var thSource = document.createElement('th');
+    thSource.className = 'reportComposerTableThSource';
+    thSource.style.width = '180px';
+    thSource.textContent = 'Source';
+    headerRow.appendChild(thSource);
+  }
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+
+  // Table body
+  var tbody = document.createElement('tbody');
+  if (records.length === 0) {
+    var emptyRow = document.createElement('tr');
+    var emptyCell = document.createElement('td');
+    emptyCell.className = 'reportComposerTableEmpty';
+    var colCount = domain === 'projects' ? 5 : domain === 'tasks' ? 5 : 4;
+    emptyCell.colSpan = colCount;
+    emptyCell.textContent = 'No ' + domain.charAt(0).toUpperCase() + domain.slice(1).toLowerCase() + ' match this period.';
+    emptyRow.appendChild(emptyCell);
+    tbody.appendChild(emptyRow);
+  } else {
+    records.forEach(function (record) {
+      var row = document.createElement('tr');
+      row.className = 'reportComposerRecordRow';
+      var recordId = domain === 'projects' ? record.id :
+                     domain === 'tasks' ? record.id :
+                     record.path;
+      var isChecked = selectedIds.includes(recordId);
+
+      // Include checkbox cell
+      var tdInclude = document.createElement('td');
+      tdInclude.className = 'reportComposerTableTdInclude';
+      var checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'reportComposerRecordCheckbox';
+      checkbox.id = 'reportComposerRecordCb-' + recordId;
+      checkbox.value = recordId;
+      checkbox.checked = isChecked;
+      checkbox.addEventListener('change', function () {
+        if (checkbox.checked) {
+          if (!selectedIds.includes(recordId)) selectedIds.push(recordId);
+        } else {
+          var idx = selectedIds.indexOf(recordId);
+          if (idx >= 0) selectedIds.splice(idx, 1);
+        }
+        renderComposerView(host);
+      });
+      tdInclude.appendChild(checkbox);
+      row.appendChild(tdInclude);
+
+      // Title cell
+      var tdTitle = document.createElement('td');
+      tdTitle.className = 'reportComposerTableTdTitle';
+      var titleLabel = document.createElement('label');
+      titleLabel.className = 'reportComposerRecordTitleLabel';
+      titleLabel.htmlFor = checkbox.id;
+      var titleText = domain === 'projects' ? record.name :
+                      domain === 'tasks' ? record.text :
+                      (record.title || (record.sourcePath ? record.sourcePath.split('/').pop() : ''));
+      titleLabel.textContent = titleText || '—';
+      tdTitle.appendChild(titleLabel);
+      row.appendChild(tdTitle);
+
+      // Domain-specific cells
+      if (domain === 'projects') {
+        var tdStage = document.createElement('td');
+        tdStage.className = 'reportComposerTableTdStage';
+        var stageParts = [];
+        if (record.stage) stageParts.push(record.stage);
+        if (record.state) stageParts.push(record.state);
+        tdStage.textContent = stageParts.join(' / ') || '—';
+        row.appendChild(tdStage);
+
+        var tdMatch = document.createElement('td');
+        tdMatch.className = 'reportComposerTableTdMatch';
+        if (record.matchReasons && record.matchReasons.length) {
+          var reasons = record.matchReasons.map(function (r) { return readableMatchReason(r, 'projects'); });
+          tdMatch.textContent = reasons.join(', ');
+        } else {
+          tdMatch.textContent = '—';
+        }
+        row.appendChild(tdMatch);
+
+        var tdSource = document.createElement('td');
+        tdSource.className = 'reportComposerTableTdSource';
+        tdSource.textContent = record.sourcePath || '—';
+        row.appendChild(tdSource);
+      } else if (domain === 'tasks') {
+        var tdStatus = document.createElement('td');
+        tdStatus.className = 'reportComposerTableTdStatus';
+        tdStatus.textContent = record.status || '—';
+        row.appendChild(tdStatus);
+
+        var tdDate = document.createElement('td');
+        tdDate.className = 'reportComposerTableTdDate';
+        var dateParts = [];
+        if (record.relevantDates && record.relevantDates.dueDate) dateParts.push('Due: ' + record.relevantDates.dueDate);
+        if (record.matchReasons && record.matchReasons.length) {
+          var reasons = record.matchReasons.map(function (r) { return readableMatchReason(r, 'tasks'); });
+          dateParts.push(reasons.join(', '));
+        }
+        tdDate.textContent = dateParts.join(' | ') || '—';
+        row.appendChild(tdDate);
+
+        var tdSource = document.createElement('td');
+        tdSource.className = 'reportComposerTableTdSource';
+        tdSource.textContent = record.sourcePath || '—';
+        row.appendChild(tdSource);
+      } else if (domain === 'notes') {
+        var tdDate = document.createElement('td');
+        tdDate.className = 'reportComposerTableTdDate';
+        var dateParts = [];
+        if (record.dateKind) dateParts.push(record.dateKind.charAt(0).toUpperCase() + record.dateKind.slice(1));
+        if (record.documentDate) dateParts.push('Date: ' + record.documentDate);
+        if (record.matchReasons && record.matchReasons.length) {
+          var reasons = record.matchReasons.map(function (r) { return readableMatchReason(r, 'notes'); });
+          dateParts.push(reasons.join(', '));
+        }
+        tdDate.textContent = dateParts.join(' | ') || '—';
+        row.appendChild(tdDate);
+
+        var tdSource = document.createElement('td');
+        tdSource.className = 'reportComposerTableTdSource';
+        // Show filename; retain relative path as title for duplicate disambiguation
+        var sourcePath = record.sourcePath || '';
+        var filename = sourcePath ? sourcePath.split('/').pop() : '';
+        tdSource.textContent = filename || '—';
+        if (sourcePath) {
+          tdSource.title = sourcePath;
+        }
+        row.appendChild(tdSource);
+      }
+
+      tbody.appendChild(row);
+    });
+  }
+  table.appendChild(tbody);
+
+  var tableWrapper = document.createElement('div');
+  tableWrapper.className = 'reportComposerTableWrapper';
+  tableWrapper.appendChild(table);
+  return tableWrapper;
+}
+})()

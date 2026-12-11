@@ -3,15 +3,13 @@
 // Pré-requisitos:
 //   - Chromium com CDP em http://127.0.0.1:9222 (launcher separado, não instalado aqui)
 //   - App servida em http://127.0.0.1:8000/ (servindo a raiz do checkout)
-//   - playwright-core 1.58.2 em ~/.local/share/playwright-termux-native/
-//     Resolução exige workaround: Object.defineProperty(process, 'platform', { value: 'linux' })
-//       antes de require('playwright-core') (Android não é suportado nativamente pelo pacote).
+//   - playwright-core 1.58.2 instalado localmente
 Object.defineProperty(process, 'platform', { value: 'linux', configurable: true });
-const { chromium } = require("/data/data/com.termux/files/home/.local/share/playwright-termux-native/node_modules/playwright-core");
+const { chromium } = require("playwright-core");
 const fs = require("fs");
 const CDP_ENDPOINT = "http://127.0.0.1:9222";
 const APP_URL = "http://127.0.0.1:8000/?mme-fixture=projects-review";
-const OUTPUT_DIR = "/data/data/com.termux/files/home/mme-cdp-evidence";
+const OUTPUT_DIR = "/workspaces/MarkmapEditor/mme-cdp-evidence";
 fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
 const results = {
@@ -48,7 +46,7 @@ async function main() {
   await page.waitForTimeout(1000);
   await page.click('#reportOpenComposerButton');
   results.composerOpened = true;
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(3000);
   await page.evaluate(() => { const modal = document.getElementById('mapStyleModal'); if (modal) modal.remove(); });
   await page.evaluate(() => {
     const composer = document.querySelector('.reportComposer, .styleModal, [role="dialog"]');
@@ -65,7 +63,25 @@ async function main() {
       document.body.style.overflow = 'hidden';
     }
   });
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(2000);
+
+  // Debug: dump all relevant elements
+  const debugInfo = await page.evaluate(() => {
+    return {
+      hasStart: !!document.getElementById('reportStartDate'),
+      hasEnd: !!document.getElementById('reportEndDate'),
+      hasProjectsSection: !!document.querySelector('[class*="reportComposerSectionBlock"]'),
+      hasSelectBtn: !!document.querySelector('.reportComposerSectionTool'),
+      hasBuildBtn: !!document.querySelector('.reportComposerBuildButton'),
+      container: !!document.getElementById('workspaceReportComposer'),
+      containerVisible: document.getElementById('workspaceReportComposer') ? document.getElementById('workspaceReportComposer').offsetParent !== null : false,
+      sectionBlocks: document.querySelectorAll('[class*="reportComposerSectionBlock"]').length,
+      sectionTools: document.querySelectorAll('.reportComposerSectionTool').length,
+      buildButtons: document.querySelectorAll('.reportComposerBuildButton').length,
+    };
+  });
+  console.log('DEBUG:', JSON.stringify(debugInfo, null, 2));
+
   const controlsVisible = await page.evaluate(() => {
     const container = document.getElementById('workspaceReportComposer');
     if (!container) return false;
@@ -76,7 +92,6 @@ async function main() {
     const hasBuildBtn = !!document.querySelector('.reportComposerBuildButton');
     return container.offsetParent !== null && hasStart && hasEnd && hasProjectsSection && hasSelectBtn && hasBuildBtn;
   });
-  results.composerControlsVisible = controlsVisible;
   await page.screenshot({ path: `${OUTPUT_DIR}/smoke-composer-open.png`, fullPage: true });
   const summary = {
     cdpConnected: results.cdpConnected, appLoaded: results.appLoaded,

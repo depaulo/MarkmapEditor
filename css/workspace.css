@@ -4771,6 +4771,31 @@ html.journal-sidebar-collapsed #workspaceConceptsPanel {
   color-scheme: light;
 }
 
+/* Period preset select — Composer and Sidebar. */
+.reportComposerPeriodPreset,
+.reportPeriodPreset {
+  font-size: 12px;
+  padding: 4px 6px;
+  border: 1px solid var(--border-subtle, #ccc);
+  border-radius: 4px;
+  background: var(--surface-raised, #fff);
+  color: var(--text, #1a1a1a);
+  cursor: pointer;
+  min-width: 0;
+}
+html.dark .reportComposerPeriodPreset,
+html.dark .reportPeriodPreset {
+  background: var(--surface-panel, #2d2d2d);
+  border-color: var(--border-strong, #555555);
+  color: var(--text, #d4d4d4);
+}
+html.dark .reportComposerPeriodPreset:focus,
+html.dark .reportPeriodPreset:focus {
+  border-color: var(--accent, #4ade80);
+  outline: 2px solid rgba(74, 222, 128, 0.35);
+  outline-offset: 1px;
+}
+
 html.dark .reportDateInput {
   color-scheme: dark;
   background: var(--surface-panel, #2d2d2d);
@@ -6858,7 +6883,1134 @@ html.dark .reportComposerBatchButton:hover:not(:disabled) {
   background: var(--surface-hover, #3a3a3a);
 }
 
-/* Sidebar compact: botões em lote alinhados à lista de seções. */
+/* ========================================================================
+   Report Composer — Section Navigator (Configure & Reader)
+   Reuses wsIndexNavigator patterns; scoped to Reports.
+   ======================================================================== */
+.reportComposerNavigator,
+.reportReaderNavigator {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+  background: var(--surface-panel);
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.reportComposerNavigator .wsIndexNavLink,
+.reportReaderNavigator .wsIndexNavLink {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--menu-border);
+  background: transparent;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.reportComposerNavigator .wsIndexNavLink:hover,
+.reportReaderNavigator .wsIndexNavLink:hover {
+  background: var(--menu-hover);
+}
+
+.reportComposerNavigator .wsIndexNavLink:focus-visible,
+.reportReaderNavigator .wsIndexNavLink:focus-visible {
+  outline: 2px solid rgba(34, 197, 94, 0.45);
+  outline-offset: 1px;
+}
+
+/* Reader-specific: sticky navigator on wide screens */
+@media (min-width: 1024px) {
+  .reportComposerNavigator,
+  .reportReaderNavigator {
+    position: sticky;
+    top: 8px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 170px;
+    flex: 0 0 170px;
+    max-height: max-content;
+    overflow: visible;
+    height: auto;
+    border-radius: 8px;
+    z-index: 1;
+  }
+
+  .reportComposerNavigator .wsIndexNavLink,
+  .reportReaderNavigator .wsIndexNavLink {
+    justify-content: flex-start;
+    border-radius: 6px;
+    border: 1px solid transparent;
+  }
+}
+
+@media (max-width: 1023px) {
+  .reportReaderNavigator {
+    position: static;
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+}
+
+/* Reader document header */
+.reportReaderDocHeader {
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.reportReaderDocTitle {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0 0 4px;
+  color: var(--text);
+}
+
+.reportReaderDocPeriod {
+  font-size: 14px;
+  color: var(--muted, #888);
+  margin: 0;
+}
+
+/* Action area (outside scrolling content) */
+.reportComposerLayout > .reportComposerActions {
+  flex: none;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-page);
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reportComposerCountBar {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted, #888);
+  flex: 1;
+  min-width: 0;
+}
+
+.reportComposerBuildRow {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.reportComposerGenerateButton {
+  padding: 6px 14px;
+  border: 1px solid var(--btn-border, var(--toolbar-border));
+  border-radius: 6px;
+  background: var(--accent, #1976d2);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .reportComposerLayout > .reportComposerActions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .reportComposerCountBar {
+    flex: none;
+    text-align: center;
+  }
+  .reportComposerBuildRow {
+    justify-content: center;
+  }
+}
+
+.reportComposerGenerateButton:hover:not(:disabled) {
+  background: var(--accent-hover, #2c7fd4);
+  border-color: var(--accent-hover, #2c7fd4);
+}
+
+.reportComposerGenerateButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.reportComposerGenerateButton:focus-visible {
+  outline: 2px solid var(--accent, #1976d2);
+  outline-offset: 2px;
+}
+
+html.dark .reportComposerGenerateButton {
+  background: var(--accent, #1976d2);
+  color: #fff;
+}
+
+.reportComposerAria {
+  font-size: 12px;
+  color: var(--danger, #c62828);
+}
+
+/* Back to Workspace button - match Index return action */
+.reportComposerBackButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid var(--btn-border, var(--toolbar-border));
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--text);
+  background: var(--btn-bg, var(--toolbar-bg));
+  flex-shrink: 0;
+}
+
+.reportComposerBackButton:hover:not(:disabled) {
+  background: var(--btn-hover, var(--menu-hover));
+}
+
+.reportComposerBackButton:focus-visible {
+  outline: 2px solid var(--accent, #1976d2);
+  outline-offset: 2px;
+}
+
+.reportComposerBackButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+html.dark .reportComposerBackButton {
+  background: var(--btn-bg, var(--toolbar-bg));
+  border-color: var(--btn-border, var(--toolbar-border));
+  color: var(--text);
+}
+
+/* Fix double border on Summary - ensure only one border on navigator and content cards */
+.reportComposerNavigator,
+.reportReaderNavigator {
+  border: 1px solid var(--border-subtle);
+}
+
+.reportComposerSectionCard,
+.reportReaderSectionCard {
+  border: 1px solid var(--border-subtle);
+}
+
+/* Ensure navigator doesn't have double border when sticky */
+@media (min-width: 1024px) {
+  .reportComposerNavigator,
+  .reportReaderNavigator {
+    border: 1px solid var(--border-subtle);
+  }
+}
+
+/* Reader font-size controls in header */
+.reportReaderFontSize {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--surface-panel);
+}
+
+.reportReaderFontSizeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.reportReaderFontSizeBtn:hover:not(:disabled) {
+  background: var(--menu-hover);
+}
+
+.reportReaderFontSizeBtn:focus-visible {
+  outline: 2px solid var(--accent, #1976d2);
+  outline-offset: 2px;
+}
+
+.reportReaderFontSizeBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.reportReaderFontSizeVal {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 3.5ch;
+  text-align: center;
+  color: var(--text);
+}
+
+html.dark .reportReaderFontSizeBtn {
+  color: var(--text, #d4d4d4);
+}
+
+html.dark .reportReaderFontSizeVal {
+  color: var(--text, #d4d4d4);
+}
+
+/* Configure font-size controls in header */
+.reportComposerFontSize {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--surface-panel);
+}
+
+.reportComposerFontSizeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.reportComposerFontSizeBtn:hover:not(:disabled) {
+  background: var(--menu-hover);
+}
+
+.reportComposerFontSizeBtn:focus-visible {
+  outline: 2px solid var(--accent, #1976d2);
+  outline-offset: 2px;
+}
+
+.reportComposerFontSizeBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.reportComposerFontSizeVal {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 3.5ch;
+  text-align: center;
+  color: var(--text);
+}
+
+html.dark .reportComposerFontSizeBtn {
+  color: var(--text, #d4d4d4);
+}
+
+html.dark .reportComposerFontSizeVal {
+  color: var(--text, #d4d4d4);
+}
+
+/* Configure font size scaling — all scalable elements inherit from layout root */
+.reportComposerLayout {
+  font-size: 100%; /* Base scale applied by JS; descendants inherit or use relative units */
+}
+
+.reportComposerLayout .reportComposerConfigureHeading,
+.reportComposerLayout .reportComposerFieldLabel,
+.reportComposerLayout .reportComposerPeriodInput,
+.reportComposerLayout .reportComposerPeriodValue,
+.reportComposerLayout .reportComposerPeriodInvalid,
+.reportComposerLayout .reportComposerDomainCheck,
+.reportComposerLayout .reportComposerDomainSummary,
+.reportComposerLayout .reportComposerSectionTool,
+.reportComposerLayout .reportComposerSectionSubhead,
+.reportComposerLayout .reportComposerSectionEmpty,
+.reportComposerLayout .reportComposerFilterLabel,
+.reportComposerLayout .reportComposerReviewHead,
+.reportComposerLayout .reportComposerReviewCounts,
+.reportComposerLayout .reportComposerReviewMeta,
+.reportComposerLayout .reportComposerReviewError,
+.reportComposerLayout .reportComposerReviewNone,
+.reportComposerLayout .reportComposerOrderCheckLabel,
+.reportComposerLayout .reportComposerOrderButton,
+.reportComposerLayout .reportComposerBatchButton,
+.reportComposerLayout .reportComposerUseGlobal,
+.reportComposerLayout .reportComposerCustomPeriod .reportComposerFieldLabel,
+.reportComposerLayout .reportComposerCustomPeriod .reportComposerPeriodInput,
+.reportComposerLayout .reportComposerViewSelector .reportComposerFieldLabel,
+.reportComposerLayout .reportComposerViewSelect,
+.reportComposerLayout .reportComposerSectionCardTitle,
+.reportComposerLayout .reportComposerOrderCheckLabel,
+.reportComposerLayout .reportComposerPeriodBadge,
+.reportComposerLayout .reportComposerSectionList,
+.reportComposerLayout .reportComposerRecordRow,
+.reportComposerLayout .reportComposerRecordName,
+.reportComposerLayout .reportComposerRecordMeta,
+.reportComposerLayout .reportComposerCountBar,
+.reportComposerLayout .reportComposerBuildButton,
+.reportComposerLayout .reportComposerGenerateButton,
+.reportComposerLayout .reportComposerGenerateError,
+.reportComposerLayout .reportComposerAria,
+.reportComposerLayout .reportComposerFontSizeVal,
+.reportComposerLayout .reportComposerFontSizeBtn,
+.reportComposerLayout .reportComposerSectionCardTitle,
+.reportComposerLayout .reportComposerSectionBulkButton,
+.reportComposerLayout .reportComposerTableWrapper,
+.reportComposerLayout .reportComposerRecordTable th,
+.reportComposerLayout .reportComposerRecordTable td,
+.reportComposerLayout .reportComposerTableEmpty {
+  font-size: inherit;
+}
+
+/* Table headers and cells use relative sizing */
+.reportComposerLayout .reportComposerRecordTable th,
+.reportComposerLayout .reportComposerRecordTable td {
+  font-size: 0.85rem;
+}
+
+.reportComposerLayout .reportComposerRecordTable th.reportComposerTableThInclude,
+.reportComposerLayout .reportComposerRecordTable td.reportComposerTableTdInclude {
+  font-size: inherit;
+}
+
+/* Inputs and selects should scale but stay readable */
+.reportComposerLayout .reportComposerPeriodInput,
+.reportComposerLayout .reportComposerViewSelect {
+  font-size: 1em;
+}
+
+/* Buttons scale with the layout */
+.reportComposerLayout .reportComposerOrderButton,
+.reportComposerLayout .reportComposerBatchButton,
+.reportComposerLayout .reportComposerSectionBulkButton,
+.reportComposerLayout .reportComposerGenerateButton,
+.reportComposerLayout .reportComposerBackButton {
+  font-size: 1em;
+}
+
+/* ========================================================================
+   Report Composer/Reader — Index-style layout (grid: navigator rail + content)
+   Scoped to Reports; does not affect Workspace Index.
+   ======================================================================== */
+
+/* Main grid container for Configure and Reader */
+.reportComposerLayout,
+.reportReaderLayout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.reportComposerLayout > .reportComposerHeader,
+.reportReaderLayout > .reportReaderHeader {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-page);
+}
+
+.reportComposerHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.reportComposerFontSize {
+  flex-shrink: 0;
+}
+
+/* Wrap at narrow widths */
+@media (max-width: 640px) {
+  .reportComposerLayout > .reportComposerHeader {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .reportComposerHeaderLeft {
+    order: 1;
+    width: 100%;
+  }
+  .reportComposerFontSize {
+    order: 2;
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+/* Grid area below header: navigator (left) + content (right) */
+.reportComposerGrid,
+.reportReaderGrid {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden; /* Prevent outer scroll; inner content column scrolls */
+}
+
+@media (min-width: 1024px) {
+  .reportComposerGrid,
+  .reportReaderGrid {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    /* align-items: start keeps navigator top-aligned and content-height;
+       content column uses height: 100% to fill its grid cell */
+    align-items: start;
+    gap: 16px;
+    min-height: 0;
+  }
+
+  /* Ensure content column fills its grid cell and scrolls internally */
+  .reportComposerContentCol,
+  .reportReaderContentCol {
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+}
+
+/* Navigator rail (left column) - single border matching Index */
+.reportComposerNavigator,
+.reportReaderNavigator {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+  background: var(--surface-panel);
+  border-radius: 8px;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Wide screens: sticky navigator rail with single border (matching Index) */
+@media (min-width: 1024px) {
+  .reportComposerNavigator,
+  .reportReaderNavigator {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 170px;
+    flex: 0 0 170px;
+    position: sticky;
+    top: 8px;
+    /* Match Index: frame ends below last link, no internal scroll */
+    max-height: none;
+    overflow: visible;
+    height: auto;
+    align-self: start;
+    border: 1px solid var(--border-subtle); /* Single border, same as Index */
+  }
+
+  .reportComposerNavigator .wsIndexNavLink,
+  .reportReaderNavigator .wsIndexNavLink {
+    justify-content: flex-start;
+    border-radius: 6px;
+    border: 1px solid transparent;
+  }
+}
+
+.reportComposerNavigator .wsIndexNavLink,
+.reportReaderNavigator .wsIndexNavLink {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--menu-border);
+  background: transparent;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.reportComposerNavigator .wsIndexNavLink:hover,
+.reportReaderNavigator .wsIndexNavLink:hover {
+  background: var(--menu-hover);
+}
+
+.reportComposerNavigator .wsIndexNavLink:focus-visible,
+.reportReaderNavigator .wsIndexNavLink:focus-visible {
+  outline: 2px solid rgba(34, 197, 94, 0.45);
+  outline-offset: 1px;
+}
+
+/* Narrow screens: horizontal scrolling navigator */
+@media (max-width: 1023px) {
+  .reportComposerNavigator,
+  .reportReaderNavigator {
+    position: static;
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin-bottom: 12px;
+  }
+}
+
+/* Content column (right side) - primary vertical scroller */
+.reportComposerContentCol,
+.reportReaderContentCol {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 16px; /* Space for action bar */
+}
+
+/* Settings wrapper for side-by-side cards on wide content columns */
+.reportComposerSettingsWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .reportComposerSettingsWrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .reportComposerSettingsWrapper > .reportComposerSettingsCard {
+    min-width: 0;
+  }
+}
+
+/* Section cards (matching Index wsIndexSection) */
+.reportComposerSectionCard,
+.reportReaderSectionCard {
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: var(--surface-raised);
+}
+
+.reportComposerSectionCardTitle,
+.reportReaderSectionCardTitle {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 10px 0;
+  color: var(--text);
+  border-bottom: 1px solid var(--menu-border);
+  padding-bottom: 6px;
+}
+
+/* Configure-specific: compact settings cards at top of content column */
+.reportComposerSettingsCard {
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: var(--surface-raised);
+}
+
+.reportComposerSettingsCardTitle {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted, #888);
+  margin: 0 0 8px 0;
+  padding: 0;
+}
+
+/* Reorder rows: checkbox/label left, controls right */
+.reportComposerOrderRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.reportComposerOrderCheckLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  flex: 1;
+  min-width: 0;
+}
+
+.reportComposerOrderControls {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.reportComposerOrderButton {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1;
+  border: 1px solid var(--border-subtle, #ccc);
+  border-radius: 4px;
+  background: var(--surface-raised, #fafafa);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.reportComposerOrderButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+html.dark .reportComposerOrderButton {
+  background: var(--surface-panel, #2d2d2d);
+  color: var(--text, #d4d4d4);
+  border-color: var(--border-subtle, #3e3e42);
+}
+
+/* Batch actions */
+.reportComposerBatchActions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.reportComposerBatchButton {
+  font-size: 12px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-subtle, #ccc);
+  border-radius: 4px;
+  background: var(--surface-raised, #fafafa);
+  color: var(--text, #1a1a1a);
+  cursor: pointer;
+  white-space: normal;
+  text-align: center;
+}
+
+.reportComposerBatchButton:hover:not(:disabled) {
+  background: var(--surface-hover, #f0f0f0);
+}
+
+.reportComposerBatchButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+html.dark .reportComposerBatchButton {
+  background: var(--surface-panel, #2d2d2d);
+  border-color: var(--border-subtle, #3e3e42);
+  color: var(--text, #d4d4d4);
+}
+
+html.dark .reportComposerBatchButton:hover:not(:disabled) {
+  background: var(--surface-hover, #3a3a3a);
+}
+
+/* Per-section bulk actions in domain cards */
+.reportComposerSectionBulkActions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 4px 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.reportComposerSectionBulkButton {
+  font-size: 11px;
+  padding: 3px 8px;
+  border: 1px solid var(--border-subtle, #ccc);
+  border-radius: 4px;
+  background: var(--surface-raised, #fafafa);
+  color: var(--text, #1a1a1a);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.reportComposerSectionBulkButton:hover:not(:disabled) {
+  background: var(--surface-hover, #f0f0f0);
+}
+
+.reportComposerSectionBulkButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+html.dark .reportComposerSectionBulkButton {
+  background: var(--surface-panel, #2d2d2d);
+  border-color: var(--border-subtle, #3e3e42);
+  color: var(--text, #d4d4d4);
+}
+
+html.dark .reportComposerSectionBulkButton:hover:not(:disabled) {
+  background: var(--surface-hover, #3a3a3a);
+}
+
+/* Configure record tables */
+.reportComposerTableWrapper {
+  overflow-x: auto;
+  margin: 8px -14px 0;
+  padding: 0 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.reportComposerRecordTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: inherit;
+}
+
+.reportComposerRecordTable th,
+.reportComposerRecordTable td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.reportComposerRecordTable th {
+  font-weight: 600;
+  color: var(--muted, #888);
+  background: var(--surface-panel);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.reportComposerRecordTable th.reportComposerTableThInclude {
+  text-align: center;
+}
+
+.reportComposerRecordTable td.reportComposerTableTdInclude {
+  text-align: center;
+}
+
+.reportComposerRecordTable td.reportComposerTableTdTitle {
+  font-weight: 500;
+  max-width: 30ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reportComposerRecordTable td.reportComposerTableTdStage,
+.reportComposerRecordTable td.reportComposerTableTdStatus,
+.reportComposerRecordTable td.reportComposerTableTdDate,
+.reportComposerRecordTable td.reportComposerTableTdMatch,
+.reportComposerRecordTable td.reportComposerTableTdSource {
+  color: var(--text);
+  font-size: 0.92em;
+  max-width: 20ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reportComposerRecordTable tbody tr:hover {
+  background: var(--menu-hover);
+}
+
+.reportComposerRecordRow td {
+  transition: background 0.1s;
+}
+
+.reportComposerTableEmpty {
+  text-align: center;
+  color: var(--muted, #888);
+  padding: 24px 16px !important;
+  font-style: italic;
+}
+
+.reportComposerRecordCheckbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent, #1976d2);
+  cursor: pointer;
+}
+
+.reportComposerRecordTitleLabel {
+  cursor: pointer;
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reportComposerRecordTitleLabel:focus-within {
+  outline: 2px solid var(--accent, #1976d2);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+html.dark .reportComposerRecordTable th {
+  background: var(--surface-panel, #2d2d2d);
+  color: var(--muted, #aaaaaa);
+}
+
+html.dark .reportComposerRecordTable td {
+  border-color: var(--border-subtle, #3e3e42);
+}
+
+html.dark .reportComposerRecordTable tbody tr:hover {
+  background: var(--menu-hover, #3a3a3a);
+}
+
+html.dark .reportComposerTableWrapper {
+  border-color: var(--border-subtle, #3e3e42);
+}
+
+/* Reader document header (inside content box) */
+.reportReaderDocHeader {
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.reportReaderDocTitle {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0 0 4px;
+  color: var(--text);
+}
+
+.reportReaderDocPeriod {
+  font-size: 14px;
+  color: var(--muted, #888);
+  margin: 0;
+}
+
+/* Reader font-size controls in header */
+.reportReaderFontSize {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--surface-panel);
+}
+
+.reportReaderFontSizeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.reportReaderFontSizeBtn:hover:not(:disabled) {
+  background: var(--menu-hover);
+}
+
+.reportReaderFontSizeBtn:focus-visible {
+  outline: 2px solid var(--accent, #1976d2);
+  outline-offset: 2px;
+}
+
+.reportReaderFontSizeBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.reportReaderFontSizeVal {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 3.5ch;
+  text-align: center;
+  color: var(--text);
+}
+
+html.dark .reportReaderFontSizeBtn {
+  color: var(--text, #d4d4d4).
+}
+
+html.dark .reportReaderFontSizeVal {
+  color: var(--text, #d4d4d4).
+}
+
+/* Reader content: prose readable, tables scroll locally */
+.reportReaderContent {
+  font-size: 14px;
+  line-height: 1.65;
+  color: inherit;
+}
+
+.reportReaderContent h2 {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 18px 0 8px;
+  color: var(--text);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.reportReaderContent h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 14px 0 6px;
+  color: var(--text);
+}
+
+.reportReaderContent p {
+  margin: 8px 0;
+  line-height: 1.65;
+}
+
+.reportReaderContent ul,
+.reportReaderContent ol {
+  margin: 8px 0;
+  padding-left: 24px;
+}
+
+.reportReaderContent li {
+  margin: 4px 0;
+  line-height: 1.6;
+}
+
+/* Notes section: compact rows with title primary, metadata secondary */
+.reportReaderSection-notes ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 6px 0;
+}
+
+.reportReaderSection-notes li {
+  margin: 4px 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  line-height: 1.5;
+}
+
+.reportReaderSection-notes li > br {
+  display: none; /* Hide the <br> from markdown line breaks */
+}
+
+.reportReaderSection-notes .note-title {
+  font-weight: 600;
+  color: var(--text);
+  display: block;
+  margin-bottom: 2px;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.reportReaderSection-notes .note-meta {
+  font-size: 0.85em;
+  color: var(--muted, #888);
+  display: block;
+  line-height: 1.3;
+}
+
+html.dark .reportReaderSection-notes .note-meta {
+  color: var(--muted, #aaaaaa);
+}
+
+/* Sources section: compact list with kind+title on line 1, path on line 2 */
+.reportReaderSection-sources ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 6px 0;
+}
+
+.reportReaderSection-sources li {
+  margin: 4px 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  align-items: start;
+}
+
+.reportReaderSection-sources .source-kind {
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.reportReaderSection-sources .source-name {
+  color: var(--text);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.reportReaderSection-sources .source-path {
+  grid-column: 2;
+  font-size: 0.85em;
+  color: var(--muted, #888);
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono, monospace);
+}
+
+html.dark .reportReaderSection-sources .source-path {
+  color: var(--muted, #aaaaaa);
+}
+
+.reportReaderTableWrap {
+  overflow-x: auto;
+  margin: 12px -14px;
+  padding: 0 14px;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
 .reportCompactBatchActions {
   display: flex;
   gap: 6px;
@@ -7477,15 +8629,99 @@ html.dark .reportReaderSources h2 {
 }
 
 .reportReaderSources ul {
-  margin: 0 0 0 20px;
+  list-style: none;
   padding-left: 0;
+  margin: 6px 0;
   color: inherit;
 }
 
 .reportReaderSources li {
-  margin: 0 0 6px;
-  line-height: 1.5;
-  font-size: 13px;
+  margin: 4px 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  align-items: start;
+}
+
+.reportReaderSources .source-kind {
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.reportReaderSources .source-name {
+  color: var(--text);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.reportReaderSources .source-path {
+  grid-column: 2;
+  font-size: 0.85em;
+  color: var(--muted, #888);
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono, monospace);
+}
+
+html.dark .reportReaderSources .source-path {
+  color: var(--muted, #aaaaaa);
+}
+
+/* Reader Notes table */
+.reportReaderNotesTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 14px;
+}
+
+.reportReaderNotesTable th,
+.reportReaderNotesTable td {
+  border: 1px solid var(--border-color, var(--mme-border, #cbd5e0));
+  padding: 6px 8px;
+  text-align: left;
+}
+
+html.dark .reportReaderNotesTable th,
+html.dark .reportReaderNotesTable td {
+  border-color: var(--mme-border, #4a5568);
+}
+
+/* Reader Sources table */
+.reportReaderSourcesTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 14px;
+}
+
+.reportReaderSourcesTable th,
+.reportReaderSourcesTable td {
+  border: 1px solid var(--border-color, var(--mme-border, #cbd5e0));
+  padding: 6px 8px;
+  text-align: left;
+}
+
+html.dark .reportReaderSourcesTable th,
+html.dark .reportReaderSourcesTable td {
+  border-color: var(--mme-border, #4a5568);
+}
+
+/* Wide tables scroll inside their own block on narrow screens */
+.reportReaderNotesTableWrap,
+.reportReaderSourcesTableWrap {
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 0 0 12px;
+}
+
+.reportReaderNotesTableWrap table,
+.reportReaderSourcesTableWrap table {
+  width: 100%;
+  max-width: none;
 }
 
 /* ---------------- Tables (shared) ---------------- */

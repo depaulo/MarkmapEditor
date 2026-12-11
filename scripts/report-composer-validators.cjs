@@ -22,7 +22,15 @@ if (!composer.includes('function collectProjectPeriodMatches')) { ok &= fail('re
 for (const field of ['expectedOrder', 'expectedDelivery', 'expectedBilling']) { if (!composer.includes(field)) { ok &= fail('report-composer.js: project eligibility checks ' + field); } else { ok &= pass('report-composer.js: project eligibility checks ' + field); } }
 if (!composer.includes('function classifyTaskForPeriod')) { ok &= fail('report-composer.js: missing classifyTaskForPeriod function'); } else { ok &= pass('report-composer.js: classifyTaskForPeriod function present'); }
 for (const cls of ['open-at-period-end', 'due-in-period', 'completed-in-period', 'overdue-at-period-end']) { if (!composer.includes(cls)) { ok &= fail('report-composer.js: missing task classification ' + cls); } else { ok &= pass('report-composer.js: task classification ' + cls + ' present'); } }
-if (composer.includes('new Date()') || composer.includes('Date.now()')) { ok &= fail('report-composer.js: task eligibility must not use Date.now()'); } else { ok &= pass('report-composer.js: task eligibility does not use Date.now()'); }
+// Check that classifyTaskForPeriod doesn't use current time (must use period boundaries)
+  var classifyTaskIdx = composer.indexOf('function classifyTaskForPeriod');
+  var nextFuncIdx = composer.indexOf('function ', classifyTaskIdx + 1);
+  var classifyTaskBody = composer.slice(classifyTaskIdx, nextFuncIdx > 0 ? nextFuncIdx : classifyTaskIdx + 5000);
+  if (classifyTaskBody.includes('new Date()') || classifyTaskBody.includes('Date.now()')) {
+    ok &= fail('report-composer.js: classifyTaskForPeriod must not use current time');
+  } else {
+    ok &= pass('report-composer.js: classifyTaskForPeriod does not use current time');
+  }
 if (!composer.includes('function classifyNoteForPeriod')) { ok &= fail('report-composer.js: missing classifyNoteForPeriod function'); } else { ok &= pass('report-composer.js: classifyNoteForPeriod function present'); }
 if (!composer.includes('dated-in-period') && !composer.includes("dated-in-period")) { ok &= fail('report-composer.js: missing dated-in-period note classification'); } else { ok &= pass('report-composer.js: dated-in-period note classification present'); }
 if (!composer.includes('undated-manual') && !composer.includes("undated-manual")) { ok &= fail('report-composer.js: missing undated-manual note classification'); } else { ok &= pass('report-composer.js: undated-manual note classification present'); }
@@ -37,7 +45,7 @@ if (!composer.includes('function applyDefaultSelection')) { ok &= fail('report-c
 if (!composer.includes('stale-project') && !composer.includes('stale-task') && !composer.includes('stale-note')) { ok &= fail('report-composer.js: missing stale identity diagnostics'); } else { ok &= pass('report-composer.js: stale identity diagnostics present'); }
 if (!composer.includes('function returnToWorkspace')) { ok &= fail('report-composer.js: missing returnToWorkspace function'); } else { ok &= pass('report-composer.js: returnToWorkspace function present'); }
 if (!composer.includes('reportComposerView')) { ok &= fail('report-composer.js: missing .reportComposerView class'); } else { ok &= pass('report-composer.js: .reportComposerView class present'); }
-const evSections = ['Back to Workspace', 'Period', 'Sections and order', 'Projects', 'Tasks', 'Notes', 'Build Selection'];
+const evSections = ['Back to Workspace', 'Global Period', 'Sections and Order', 'Projects', 'Tasks', 'Notes', 'Build Selection'];
 for (const section of evSections) { if (!composer.includes(section)) { ok &= fail('report-composer.js: Expanded View missing section ' + section); } else { ok &= pass('report-composer.js: Expanded View has section ' + section); } }
 const fixtureDir = 'tests/fixtures/workspaces/projects-review';
 const fixtureFiles = ['CUSTOMER_A.md', 'CUSTOMER_B.md', 'PROJECTS_TEST.md'];

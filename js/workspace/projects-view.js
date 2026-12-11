@@ -88,7 +88,13 @@
     lastError: '',
     lastBatchResult: null,
     columnPreset: 'summary',
+    // ---- ACT 5C: independent text size for Projects (like Reader) ----
+    fontSizeIndex: 2, // 0=smallest, 2=default (1.0), 4=largest
   };
+
+  // ---- Font size presets for Projects (independent from Reader) ----
+  const PROJECTS_FONT_SIZES = [0.75, 0.875, 1.0, 1.125, 1.25, 1.375, 1.5];
+  const PROJECTS_FONT_SIZE_DEFAULT_IDX = 2; // 1.0
 
   // ---- global draft owner: keyed by projectId, NEVER by title ----
   const draftsByProjectId = new Map();
@@ -159,6 +165,32 @@
     renderInto(ensureContainer());
   }
   function cssEscape(v) { return String(v).replace(/"/g, '\\"'); }
+
+  // ---- Font size helpers for Projects (independent from Reader) ----
+  function getProjectsFontSizePercent() {
+    return Math.round(PROJECTS_FONT_SIZES[viewState.fontSizeIndex] * 100);
+  }
+  function getProjectsFontSizeFactor() {
+    return PROJECTS_FONT_SIZES[viewState.fontSizeIndex];
+  }
+  function setProjectsFontSize(index) {
+    if (index < 0) index = 0;
+    if (index >= PROJECTS_FONT_SIZES.length) index = PROJECTS_FONT_SIZES.length - 1;
+    viewState.fontSizeIndex = index;
+    renderInto(ensureContainer());
+  }
+  function adjustProjectsFontSize(delta) {
+    setProjectsFontSize(viewState.fontSizeIndex + delta);
+  }
+  function resetProjectsFontSize() {
+    setProjectsFontSize(PROJECTS_FONT_SIZE_DEFAULT_IDX);
+  }
+  function applyProjectsFontSizeToBody() {
+    var body = document.querySelector('.projectsBody[data-projects-scroll-owner="1"]');
+    if (body) {
+      body.style.fontSize = getProjectsFontSizeFactor() + 'rem';
+    }
+  }
 
   // ---- read model (the Workspace Index read projection is the ONLY reader) ----
   function readProjects() {
@@ -887,6 +919,12 @@
       <div class="projectsViewHead">
         <h2 class="projectsViewTitle">Projects</h2>
         <div class="projectsViewCount">${all.length} Project${all.length === 1 ? '' : 's'}</div>
+        <div class="projectsViewFontSize" aria-label="Tamanho do texto">
+          <button type="button" class="projectsFontSizeBtn" data-action="projects-font-decrease" aria-label="Diminuir tamanho do texto">A−</button>
+          <span class="projectsFontSizeVal" aria-live="polite">${getProjectsFontSizePercent()}%</span>
+          <button type="button" class="projectsFontSizeBtn" data-action="projects-font-increase" aria-label="Aumentar tamanho do texto">A+</button>
+          <button type="button" class="projectsFontSizeBtn projectsFontSizeReset" data-action="projects-font-reset" aria-label="Restaurar tamanho padrão">Padrão</button>
+        </div>
       </div>
       ${filterHtml}
       ${totalHtml}
@@ -980,6 +1018,7 @@
     safeLog(`ProjectsView: workspaceAvailable=${p.state !== 'unavailable'} indexReady=${p.ready} projects=${p.total != null ? p.total : (p.state === 'unavailable' || p.state === 'loading' ? 0 : p.count)} state=${p.state}`);
     const restoreScroll = restoreScrollOwner(container);
     container.innerHTML = p.html;
+    applyProjectsFontSizeToBody();
     container.insertAdjacentHTML('afterbegin',
       `<div class="projectsReturnRow"><button type="button" data-action="return-to-workspace" class="projectsReturnAction" aria-label="Back to Workspace">← Back to Workspace</button></div>`);
     restoreScroll();
@@ -1395,6 +1434,18 @@
       viewState.lastError = '';
       viewState.lastBatchResult = null;
       renderInto(ensureContainer());
+      return;
+    }    // Font size controls
+    if (action === 'projects-font-decrease') {
+      adjustProjectsFontSize(-1);
+      return;
+    }
+    if (action === 'projects-font-increase') {
+      adjustProjectsFontSize(1);
+      return;
+    }
+    if (action === 'projects-font-reset') {
+      resetProjectsFontSize();
       return;
     }
     if (action === 'apply-drafts') {
