@@ -334,6 +334,12 @@ const initialState = {
 
 let state = Object.freeze({ ...initialState });
 
+// In-memory revision of the Composer config. The Workspace Host snapshot may
+// be stale (captured before recent edits); each config-mutating setter bumps
+// this revision so composerRestoreState can ignore outdated snapshots.
+// Never stored in getState(), Markdown, or frontmatter.
+let sharedConfigRevision = 0;
+
 // Posição de rolagem do Configure, mantida na sessão (memória apenas).
 // Nunca gravada no frontmatter nem no Markdown.
 
@@ -1657,11 +1663,11 @@ function renderComposerView(host) {
     '<button type="button" class="reportComposerBackButton" data-report-action="composer-back-to-workspace">Back to Workspace</button>' +
     '<span class="reportComposerTitle">Report Composer</span>' +
     '</div>' +
-    '<div class="reportComposerFontSize" aria-label="Tamanho do Configure">' +
-    '  <button type="button" class="reportComposerFontSizeBtn" data-action="configure-font-decrease" aria-label="Diminuir tamanho do Configure">A−</button>' +
-    '  <span class="reportComposerFontSizeVal" aria-live="polite">' + getConfigureFontSizePercent() + '%</span>' +
-    '  <button type="button" class="reportComposerFontSizeBtn" data-action="configure-font-increase" aria-label="Aumentar tamanho do Configure">A+</button>' +
-    '  <button type="button" class="reportComposerFontSizeBtn reportComposerFontSizeReset" data-action="configure-font-reset" aria-label="Reset Configure text size">Reset</button>' +
+    '<div class="reportComposerZoom" aria-label="Report Zoom">' +
+    '  <button type="button" class="reportComposerZoomBtn" data-action="configure-zoom-decrease" aria-label="Zoom out">−</button>' +
+    '  <span class="reportComposerZoomVal" aria-live="polite">' + getConfigureFontSizePercent() + '%</span>' +
+    '  <button type="button" class="reportComposerZoomBtn" data-action="configure-zoom-increase" aria-label="Zoom in">+</button>' +
+    '  <button type="button" class="reportComposerZoomBtn" data-action="configure-zoom-reset" aria-label="Reset zoom">Reset</button>' +
     '</div>' +
     '</div>';
 
@@ -1684,20 +1690,20 @@ function renderComposerView(host) {
     backBtn.addEventListener('click', function () { returnToWorkspace(); });
   }
   // Configure font size controls
-  var fontDecBtn = header.querySelector('[data-action="configure-font-decrease"]');
-  if (fontDecBtn) fontDecBtn.addEventListener('click', function () {
+  var zoomDecBtn = header.querySelector('[data-action="configure-zoom-decrease"]');
+  if (zoomDecBtn) zoomDecBtn.addEventListener('click', function () {
     adjustConfigureFontSize(-1);
     refreshConfigureFontSizeUI();
     applyConfigureFontSizeToLayout();
   });
-  var fontIncBtn = header.querySelector('[data-action="configure-font-increase"]');
-  if (fontIncBtn) fontIncBtn.addEventListener('click', function () {
+  var zoomIncBtn = header.querySelector('[data-action="configure-zoom-increase"]');
+  if (zoomIncBtn) zoomIncBtn.addEventListener('click', function () {
     adjustConfigureFontSize(1);
     refreshConfigureFontSizeUI();
     applyConfigureFontSizeToLayout();
   });
-  var fontResetBtn = header.querySelector('[data-action="configure-font-reset"]');
-  if (fontResetBtn) fontResetBtn.addEventListener('click', function () {
+  var zoomResetBtn = header.querySelector('[data-action="configure-zoom-reset"]');
+  if (zoomResetBtn) zoomResetBtn.addEventListener('click', function () {
     setConfigureFontSize(CONFIGURE_FONT_SIZE_DEFAULT_IDX);
     refreshConfigureFontSizeUI();
     applyConfigureFontSizeToLayout();
@@ -1879,6 +1885,7 @@ function getState() {
         startDate: state.config.period.startDate,
         endDate: state.config.period.endDate,
         inclusive: state.config.period.inclusive,
+        presetId: state.config.period.presetId,
       },
       includedDomains: {
         projects: state.config.includedDomains.projects,
@@ -1949,11 +1956,18 @@ function setPeriod(startDate, endDate, presetId) {
       }
     })
   }));
+  sharedConfigRevision += 1;
   // Defaults apply once (first valid period); changing the period recomputes
   // eligibility but keeps still-valid user choices and does not auto-recheck
   // manually excluded records.
   logComposer('global period start=' + norm.startDate + ' end=' + norm.endDate + ' status=' + norm.status + ' preset=' + newPresetId);
   renderComposerView();
+  // Sync Sidebar period controls to match Composer's current period
+  try {
+    if (typeof globalThis !== 'undefined' && typeof globalThis.__mme_report_sync_sidebar === 'function') {
+      globalThis.__mme_report_sync_sidebar();
+    }
+  } catch (e) {}
   return getState();
 }
 
@@ -1967,6 +1981,8 @@ function setDomain(domain, included) {
       })
     })
   }));
+  sharedConfigRevision += 1;
+  globalThis.__mme_report_sync_sidebar?.();
   renderComposerView();
   return getState();
 }
@@ -2033,6 +2049,7 @@ function setSectionOrder(order) {
       sectionOrder: normalizeReportOrder(order)
     })
   }));
+  sharedConfigRevision += 1;
   renderComposerView();
   return getState();
 }
@@ -2079,6 +2096,7 @@ function setSectionsEnabled(flags) {
       includedDomains: included
     })
   }));
+  sharedConfigRevision += 1;
   renderComposerView();
   // Sincroniza os checks do painel Sidebar, se montado (mesma fonte canônica).
   if (typeof globalThis !== 'undefined' &&
@@ -2103,9 +2121,11 @@ function setSectionNarrative(sectionId, enabled, text, shouldRender) {
   state = Object.freeze(Object.assign({}, state, {
     config: Object.assign({}, state.config, { narrative: narrative })
   }));
+  sharedConfigRevision += 1;
   // Mudanças só de texto (digitar nos campos) não recriam o DOM: preservam
   // o textarea ativo, o cursor, a seleção e o IME do teclado móvel.
   if (shouldRender !== false) {
+    globalThis.__mme_report_sync_sidebar?.();
     renderComposerView();
   }
   return getState();
@@ -2691,11 +2711,11 @@ function renderReaderView(host) {
     '<button type="button" class="reportReaderBackButton" data-report-action="reader-back-to-composer">Back to Composer</button>' +
     '<div class="reportReaderStatus">' + ((state.workflow && state.workflow.source === 'open') ? 'Saved report' : 'Unsaved draft') + '</div>' +
     '<button type="button" class="reportReaderSaveButton" data-report-action="reader-save-report">Save</button>' +
-    '<div class="reportReaderFontSize" aria-label="Tamanho da leitura">' +
-    '  <button type="button" class="reportReaderFontSizeBtn" data-action="reader-font-decrease" aria-label="Diminuir tamanho da leitura">A−</button>' +
-    '  <span class="reportReaderFontSizeVal" aria-live="polite">' + getReaderFontSizePercent() + '%</span>' +
-    '  <button type="button" class="reportReaderFontSizeBtn" data-action="reader-font-increase" aria-label="Aumentar tamanho da leitura">A+</button>' +
-    '  <button type="button" class="reportReaderFontSizeBtn reportReaderFontSizeReset" data-action="reader-font-reset" aria-label="Reset Reader text size">Reset</button>' +
+    '<div class="reportReaderZoom" aria-label="Report Zoom">' +
+    '  <button type="button" class="reportReaderZoomBtn" data-action="reader-zoom-decrease" aria-label="Zoom out">−</button>' +
+    '  <span class="reportReaderZoomVal" aria-live="polite">' + getReaderFontSizePercent() + '%</span>' +
+    '  <button type="button" class="reportReaderZoomBtn" data-action="reader-zoom-increase" aria-label="Zoom in">+</button>' +
+    '  <button type="button" class="reportReaderZoomBtn" data-action="reader-zoom-reset" aria-label="Reset zoom">Reset</button>' +
     '</div>' +
     '</div>';
 
@@ -2719,20 +2739,20 @@ function renderReaderView(host) {
   if (backBtn) backBtn.addEventListener('click', function () { returnToComposer(); });
   var saveBtn = header.querySelector('.reportReaderSaveButton');
   if (saveBtn) saveBtn.addEventListener('click', function () { saveReport(); });
-  var fontDecBtn = header.querySelector('[data-action="reader-font-decrease"]');
-  if (fontDecBtn) fontDecBtn.addEventListener('click', function () {
+  var zoomDecBtn = header.querySelector('[data-action="reader-zoom-decrease"]');
+  if (zoomDecBtn) zoomDecBtn.addEventListener('click', function () {
     adjustReaderFontSize(-1);
     refreshReaderFontSizeUI();
     applyReaderFontSizeToLayout();
   });
-  var fontIncBtn = header.querySelector('[data-action="reader-font-increase"]');
-  if (fontIncBtn) fontIncBtn.addEventListener('click', function () {
+  var zoomIncBtn = header.querySelector('[data-action="reader-zoom-increase"]');
+  if (zoomIncBtn) zoomIncBtn.addEventListener('click', function () {
     adjustReaderFontSize(1);
     refreshReaderFontSizeUI();
     applyReaderFontSizeToLayout();
   });
-  var fontResetBtn = header.querySelector('[data-action="reader-font-reset"]');
-  if (fontResetBtn) fontResetBtn.addEventListener('click', function () {
+  var zoomResetBtn = header.querySelector('[data-action="reader-zoom-reset"]');
+  if (zoomResetBtn) zoomResetBtn.addEventListener('click', function () {
     setReaderFontSize(READER_FONT_SIZE_DEFAULT_IDX);
     refreshReaderFontSizeUI();
     applyReaderFontSizeToLayout();
@@ -3500,11 +3520,15 @@ function composerDetach() {
 }
 
 function composerGetState() {
-  return getState();
+  return Object.freeze({ ...getState(), sharedConfigRevision });
 }
 
 function composerRestoreState(savedState) {
   if (!savedState) return;
+  if (Number.isInteger(savedState.sharedConfigRevision) &&
+      savedState.sharedConfigRevision !== sharedConfigRevision) {
+    return;
+  }
   // Session state is authoritative. Seed config from a Host restore snapshot
   // only on first entry (no period set yet); never overwrite a live Composer
   // configuration with a stale Host restore snapshot, Quick Report
@@ -3594,7 +3618,6 @@ const composerAPI = Object.freeze({
   generateReport,
   openReportFromFile,
   recomputeProjection,
-  open: composerActivate,
 });
 
 if (typeof globalThis !== 'undefined') {
