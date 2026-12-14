@@ -460,9 +460,6 @@
         const val = startDate.value || '';
         temporaryConfig.startDate = val;
         temporaryConfig.presetId = 'custom';
-        refreshGenerateAvailability();
-        safeStatus('');
-        // Share the global period with the Composer session.
         // Read end date from the actual input element to avoid stale closure.
         const currentEndDate = panel.querySelector('#reportEndDate');
         const endVal = currentEndDate ? currentEndDate.value || null : null;
@@ -476,6 +473,8 @@
         // Update preset select to show Custom
         const periodPreset = panel.querySelector('#reportPeriodPreset');
         if (periodPreset) periodPreset.value = 'custom';
+        refreshGenerateAvailability();
+        safeStatus('');
       });
     }
 
@@ -485,9 +484,6 @@
         const val = endDate.value || '';
         temporaryConfig.endDate = val;
         temporaryConfig.presetId = 'custom';
-        refreshGenerateAvailability();
-        safeStatus('');
-        // Share the global period with the Composer session.
         // Read start date from the actual input element to avoid stale closure.
         const currentStartDate = panel.querySelector('#reportStartDate');
         const startVal = currentStartDate ? currentStartDate.value || null : null;
@@ -501,6 +497,8 @@
         // Update preset select to show Custom
         const periodPreset = panel.querySelector('#reportPeriodPreset');
         if (periodPreset) periodPreset.value = 'custom';
+        refreshGenerateAvailability();
+        safeStatus('');
       });
     }
 
@@ -510,8 +508,6 @@
       periodPreset.addEventListener('change', () => {
         const val = periodPreset.value || '';
         applyPeriodPreset(val);
-        refreshGenerateAvailability();
-        safeStatus('');
         // Share the global period with the Composer session.
         try {
           const composer = (typeof globalThis !== 'undefined' && globalThis.MME_REPORT_COMPOSER) ||
@@ -520,6 +516,8 @@
             composer.setPeriod(temporaryConfig.startDate || null, temporaryConfig.endDate || null, temporaryConfig.presetId);
           }
         } catch (e) {}
+        refreshGenerateAvailability();
+        safeStatus('');
       });
     }
 

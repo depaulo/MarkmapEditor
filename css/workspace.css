@@ -7118,7 +7118,8 @@ html.dark .reportComposerBackButton {
 }
 
 /* Reader font-size controls in header */
-.reportReaderFontSize {
+/* Shared Report Zoom control — replaces individual font-size controls */
+.reportZoom {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -7128,7 +7129,7 @@ html.dark .reportComposerBackButton {
   background: var(--surface-panel);
 }
 
-.reportReaderFontSizeBtn {
+.reportZoomBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -7145,21 +7146,21 @@ html.dark .reportComposerBackButton {
   line-height: 1;
 }
 
-.reportReaderFontSizeBtn:hover:not(:disabled) {
+.reportZoomBtn:hover:not(:disabled) {
   background: var(--menu-hover);
 }
 
-.reportReaderFontSizeBtn:focus-visible {
+.reportZoomBtn:focus-visible {
   outline: 2px solid var(--accent, #1976d2);
   outline-offset: 2px;
 }
 
-.reportReaderFontSizeBtn:disabled {
+.reportZoomBtn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.reportReaderFontSizeVal {
+.reportZoomVal {
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -7168,16 +7169,26 @@ html.dark .reportComposerBackButton {
   color: var(--text);
 }
 
-html.dark .reportReaderFontSizeBtn {
+html.dark .reportZoomBtn {
   color: var(--text, #d4d4d4);
 }
 
-html.dark .reportReaderFontSizeVal {
+html.dark .reportZoomVal {
   color: var(--text, #d4d4d4);
 }
 
-/* Configure font-size controls in header */
-.reportComposerFontSize {
+/* Configure zoom scaling — all scalable elements inherit from layout root */
+.reportComposerLayout {
+  font-size: 100%; /* Base scale applied by JS; descendants inherit or use relative units */
+}
+
+/* Reader zoom scaling — all scalable elements inherit from layout root */
+.reportReaderLayout {
+  font-size: 100%; /* Base scale applied by JS; descendants inherit or use relative units */
+}
+
+/* Configure zoom control in header */
+.reportComposerZoom {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -7187,7 +7198,7 @@ html.dark .reportReaderFontSizeVal {
   background: var(--surface-panel);
 }
 
-.reportComposerFontSizeBtn {
+.reportComposerZoomBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -7204,21 +7215,21 @@ html.dark .reportReaderFontSizeVal {
   line-height: 1;
 }
 
-.reportComposerFontSizeBtn:hover:not(:disabled) {
+.reportComposerZoomBtn:hover:not(:disabled) {
   background: var(--menu-hover);
 }
 
-.reportComposerFontSizeBtn:focus-visible {
+.reportComposerZoomBtn:focus-visible {
   outline: 2px solid var(--accent, #1976d2);
   outline-offset: 2px;
 }
 
-.reportComposerFontSizeBtn:disabled {
+.reportComposerZoomBtn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.reportComposerFontSizeVal {
+.reportComposerZoomVal {
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -7227,15 +7238,15 @@ html.dark .reportReaderFontSizeVal {
   color: var(--text);
 }
 
-html.dark .reportComposerFontSizeBtn {
+html.dark .reportComposerZoomBtn {
   color: var(--text, #d4d4d4);
 }
 
-html.dark .reportComposerFontSizeVal {
+html.dark .reportComposerZoomVal {
   color: var(--text, #d4d4d4);
 }
 
-/* Configure font size scaling — all scalable elements inherit from layout root */
+/* Configure zoom scaling — all scalable elements inherit from layout root */
 .reportComposerLayout {
   font-size: 100%; /* Base scale applied by JS; descendants inherit or use relative units */
 }
@@ -7276,8 +7287,8 @@ html.dark .reportComposerFontSizeVal {
 .reportComposerLayout .reportComposerGenerateButton,
 .reportComposerLayout .reportComposerGenerateError,
 .reportComposerLayout .reportComposerAria,
-.reportComposerLayout .reportComposerFontSizeVal,
-.reportComposerLayout .reportComposerFontSizeBtn,
+.reportComposerLayout .reportComposerZoomVal,
+.reportComposerLayout .reportComposerZoomBtn,
 .reportComposerLayout .reportComposerSectionCardTitle,
 .reportComposerLayout .reportComposerSectionBulkButton,
 .reportComposerLayout .reportComposerTableWrapper,
@@ -7347,7 +7358,7 @@ html.dark .reportComposerFontSizeVal {
   min-width: 0;
 }
 
-.reportComposerFontSize {
+.reportComposerZoom {
   flex-shrink: 0;
 }
 
@@ -7361,7 +7372,7 @@ html.dark .reportComposerFontSizeVal {
     order: 1;
     width: 100%;
   }
-  .reportComposerFontSize {
+  .reportComposerZoom {
     order: 2;
     width: 100%;
     justify-content: flex-end;
@@ -7822,7 +7833,8 @@ html.dark .reportComposerTableWrapper {
 }
 
 /* Reader font-size controls in header */
-.reportReaderFontSize {
+/* Reader zoom control in header */
+.reportReaderZoom {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -7832,7 +7844,7 @@ html.dark .reportComposerTableWrapper {
   background: var(--surface-panel);
 }
 
-.reportReaderFontSizeBtn {
+.reportReaderZoomBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -7849,21 +7861,21 @@ html.dark .reportComposerTableWrapper {
   line-height: 1;
 }
 
-.reportReaderFontSizeBtn:hover:not(:disabled) {
+.reportReaderZoomBtn:hover:not(:disabled) {
   background: var(--menu-hover);
 }
 
-.reportReaderFontSizeBtn:focus-visible {
+.reportReaderZoomBtn:focus-visible {
   outline: 2px solid var(--accent, #1976d2);
   outline-offset: 2px;
 }
 
-.reportReaderFontSizeBtn:disabled {
+.reportReaderZoomBtn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.reportReaderFontSizeVal {
+.reportReaderZoomVal {
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -7872,12 +7884,12 @@ html.dark .reportComposerTableWrapper {
   color: var(--text);
 }
 
-html.dark .reportReaderFontSizeBtn {
-  color: var(--text, #d4d4d4).
+html.dark .reportReaderZoomBtn {
+  color: var(--text, #d4d4d4);
 }
 
-html.dark .reportReaderFontSizeVal {
-  color: var(--text, #d4d4d4).
+html.dark .reportReaderZoomVal {
+  color: var(--text, #d4d4d4);
 }
 
 /* Reader content: prose readable, tables scroll locally */
