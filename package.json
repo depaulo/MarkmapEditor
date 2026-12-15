@@ -9,9 +9,11 @@
     "validate:package5": "node scripts/validate-aggregate.cjs package5",
     "validate:closure": "node scripts/validate-aggregate.cjs closure",
     "validate:mutation:projects": "node scripts/validate-aggregate.cjs mutation:projects",
-    "validate:list": "node scripts/validate-aggregate.cjs --list"
+    "validate:list": "node scripts/validate-aggregate.cjs --list",
+    "e2e:report": "node scripts/e2e-report-sidebar.cjs"
   },
   "devDependencies": {
+    "playwright": "^1.66.0",
     "typescript": "^6.0.3"
   },
   "dependencies": {

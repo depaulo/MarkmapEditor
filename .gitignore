@@ -13,6 +13,9 @@ Thumbs.db
 *.7z
 *.rar
 
+# node_modules (installed by npm)
+node_modules/
+
 # Logs
 *.log
 

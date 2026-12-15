@@ -90,6 +90,17 @@
     if (select) select.value = result.presetId;
   }
 
+  // Phase 0 (0.9.3): Report header badge — doubles as the contextual-help
+  // anchor (Help "?" attaches before .workspacePanelBadge) and shows the
+  // active period preset label.
+  function updateReportBadge() {
+    const badge = document.getElementById('workspaceReportBadge');
+    if (!badge) return;
+    const mod = getPeriodModule();
+    const id = temporaryConfig.presetId || 'custom';
+    badge.textContent = (mod && mod.getPresetLabel(id)) || 'Custom';
+  }
+
   function buildPeriodPresetSelect() {
     var periodModule = getPeriodModule();
     if (!periodModule) return '<select class="reportPeriodPreset" id="reportPeriodPreset" aria-label="Period preset"></select>';
@@ -251,6 +262,7 @@
           </span>
         </button>
         <span class="workspacePanelHeaderControls">
+          <span id="workspaceReportBadge" class="workspacePanelBadge"></span>
         </span>
       </div>
 
@@ -419,6 +431,7 @@
         if (typeof refreshGenerateAvailability === 'function') {
           try { refreshGenerateAvailability(); } catch (e) {}
         }
+        updateReportBadge();
       }
       var secs = cfg.sections || {};
       var order = cfg.sectionOrder || ['summary', 'projects', 'tasks', 'notes', 'closing'];
@@ -466,6 +479,7 @@
       });
     };
     globalThis.__mme_report_sync_sidebar();
+    updateReportBadge();
 
     return panel;
   }
@@ -841,6 +855,7 @@
 
     refreshGenerateAvailability(workspaceState);
     refreshDrawioEntry();
+    updateReportBadge();
   }
 
   // ACT H3: Draw.io reconciliation entry availability. Uses the H3-specific
