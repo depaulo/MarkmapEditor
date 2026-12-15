@@ -321,6 +321,10 @@ archived: true
   <p>Set From and To dates (YYYY-MM-DD). The range must be valid and not reversed.</p>
 </section>
 <section class="helpSection">
+  <h2>Sidebar period</h2>
+  <p>The Report Sidebar shows the active period in a badge and a Help button for this topic. Sidebar period presets mirror the Configure From/To values, so both surfaces share one period.</p>
+</section>
+<section class="helpSection">
   <h2>Projects scope</h2>
   <p>Choose All Projects, With value, or Without value.</p>
 </section>

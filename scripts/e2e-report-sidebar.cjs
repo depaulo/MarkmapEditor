@@ -61,6 +61,10 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
     return o ? { visible: !o.hidden, reports: o.textContent.includes('Report') } : null;
   });
   check('f Help opens on Reports', !!help && help.visible && help.reports, help);
+  await page.evaluate(() => window.hideHelpOverlay?.()); await page.waitForTimeout(400);
+  await page.click('#btnReleaseNotes'); await page.waitForTimeout(800);
+  const topEntryVersion = await page.locator('.releaseEntryVersion').first().textContent();
+  check('h Release Notes top entry = 0.9.3', topEntryVersion === '0.9.3', topEntryVersion);
   check('no page errors', errors.length === 0, errors);
   await browser.close();
   process.exit(fails ? 1 : 0);

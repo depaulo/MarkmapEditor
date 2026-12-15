@@ -17,6 +17,35 @@
   //   limitations?, helpTopic? (links to a Help topic ID).
   const RELEASES = Object.freeze([
     {
+      version: '0.9.3',
+      title: 'MarkmapEditor 0.9.3: Report Period Sync, Content Zoom, Sidebar Badge',
+      summary: t`Version 0.9.3 syncs the Report period presets between the Sidebar and Configure, shows clear messages for missing or reversed date ranges, scales the Report Configure and Reader content with zoom, and shows the active period in a badge with a Help button in the Report panel header.`,
+      expanded: true,
+      changes: [
+        {
+          group: 'Sidebar Period Sync',
+          items: [
+            'Report Sidebar period presets (All, Last 1 month, custom From/To) now update the Report dates and stay in sync with Configure.',
+            'Clear messages are shown for missing or reversed date ranges.',
+          ],
+        },
+        {
+          group: 'Report Zoom',
+          items: [
+            'Zoom in Report Configure and the Report Reader scales the content, not only the text.',
+          ],
+        },
+        {
+          group: 'Sidebar Badge',
+          items: [
+            'The Report panel header shows a badge with the active period and a Help button.',
+          ],
+        },
+      ],
+      tryIt: t`Pick Last 1 month in the Sidebar, then open Report Configure — the same dates are already set.`,
+      uiPath: 'Journal → Reports → open the Report Configure; the Sidebar period presets share the same period as Configure From/To.',
+    },
+    {
       version: '0.9.2',
       title: 'MarkmapEditor 0.9.2: Reliability Hotfix',
       summary: t`Version 0.9.2 is a focused reliability hotfix. It corrects the Service Worker activation lifetime so owned-cache cleanup and clients.claim() both wait inside one activate event.waitUntil(), and adds the Projects Review module (js/workspace/projects-view.js) to the offline app shell. Read and Edit now synchronize through one live editor buffer: Edit renders Read from the current buffer (including dirty unsaved edits) and Edit restores the same buffer, cursor, selection and scroll, with a serialized transition guard so rapid Read/Edit commands cannot interleave. Find Files preserves Search query, cursor and focus across tag selection, tag removal and Show more/less actions. The Show more control follows the dark application theme and the Projects/Report/Archive Sidebar sections now share one consistent separator.`,

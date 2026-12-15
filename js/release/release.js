@@ -12,10 +12,10 @@
 
   const RELEASE = Object.freeze({
     // User-facing semantic product version (MAJOR.MINOR.PATCH).
-    productVersion: '0.9.2',
+    productVersion: '0.9.3',
     // Service-worker / cache identity for this release boundary.
     // Must match APP_VERSION in sw.js (checked by scripts/release-parity.cjs).
-    cacheIdentity: 'markmap-journal-pwa-0.9.2-document-workspace-knowledge',
+    cacheIdentity: 'markmap-journal-pwa-0.9.3-report-period-sync',
     // One-time What's New / Release Notes seen-state storage key.
     // Records the active productVersion when the current release is dismissed.
     lastSeenKey: 'mme:lastSeenRelease',
