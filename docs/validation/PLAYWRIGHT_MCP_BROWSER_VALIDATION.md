@@ -1,5 +1,7 @@
 # Playwright MCP Browser Acceptance Guide
 
+Three modes — see AI_DEVELOPMENT_ENVIRONMENT.md. Mode 1 (npm run e2e:report) is the default; this file covers Mode 2 (§6) and Mode 3 (§8).
+
 ## Overview
 This guide defines how Playwright MCP is used for browser acceptance testing in the MarkmapEditor project, distinguishing between automated validation limits and manual owner requirements.
 
@@ -25,23 +27,18 @@ Playwright MCP can automatically validate when the app runs without an opened Wo
 - **Surfaces that do not require Workspace Index** — Dashboard, Help, Guide, Theme selector
 
 ### Limitations
-The headless MCP cannot validate any feature that requires a Workspace Index populated with Workspace records (i.e., Projects, Tasks, Notes, Knowledge, Archive, etc.).
+Workspace features CAN be tested headless through ?mme-fixture=projects-review (read-only: no physical Save, no Archive/Restore writes). Keep the File System Access picker note (the picker still cannot be automated; the fixture replaces it). Keep the owner-only list for real files, real Save and service-worker activation.
 
 ---
 
 ## 2. WORKSPACE-DEPENDENT FEATURES
 
 ### Inability to Validate
-Without a real Workspace directory handle or deterministic, non-confidential repository-supported fixtures:
+With ?mme-fixture=projects-review (read-only Workspace fixture), the following CAN be tested headless: Projects Review, Task Review, Notes, Knowledge, Archive projections, Find Files, resolved Wiki Links. Writes still require a real Workspace directory handle:
 
-- **Projects Review with real records** — cannot open Workspace, cannot validate Project row editing, filter behavior
-- **Task Review or Task Board with Workspace records** — cannot validate actual Tasks, groups, states
-- **Notes, Knowledge, Archive projections** — cannot validate real note content, metadata, archive state
-- **Find Files** — cannot search the real Workspace index
-- **Resolved Wiki Links** — cannot fetch and validate content from real Workspace notes
+- **Physical Save** — cannot test file write and subsequent index rebuild with a real Workspace
 - **Archive/Restore** — cannot test file-level archive/restore with actual file system
 - **Project Apply** — cannot validate real mutation with actual file saves
-- **Physical Save** — cannot test file write and subsequent index rebuild with a real Workspace
 - **Workspace permissions** — cannot test access controls or authentication with a real Workspace
 
 ### Browser Blocking Behavior
@@ -110,8 +107,8 @@ The corporate browser does not allow Playwright MCP Bridge installation within t
 ### Accepted Codespaces Workflow
 1. **Static checks** (`node --check`, `git diff --check`)
 2. **Repository validators** (`npm run validate:quick`, `npm run validate:projects`)
-3. **Headless Playwright MCP** — for non-Workspace browser checks (boot, Welcome, mode, UI controls, overlays, themes, accessibility, responsive layout)
-4. **Owner manual acceptance** — for Workspace-dependent behavior (Projects Apply, Task Board, Notes, Knowledge, Archive)
+3. **npm run e2e:report (Mode 1); MCP only if connected**
+4. **Owner manual acceptance for real files, Save and service worker only**
 5. **Git review** — CODEOWNERS or human approval
 6. **Checkpoint** — record outcomes in `docs/validation/CURRENT_VALIDATION.md`
 
@@ -122,32 +119,20 @@ The corporate browser does not allow Playwright MCP Bridge installation within t
 ### User Environment Configuration
 This configuration belongs in the personal Cline settings (IDE-specific, not repository-level) and must not be committed to Git.
 
-```json
 {
   "mcpServers": {
     "playwright": {
-      "transport": {
-        "type": "stdio",
-        "command": "npx",
-        "args": [
-          "-y",
-          "@playwright/mcp@latest",
-          "--browser",
-          "chromium",
-          "--headless",
-          "--no-sandbox",
-          "--isolated",
-          "--output-dir",
-          "/tmp/playwright-mcp"
-        ]
-      },
-      "timeout": 60
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest", "--browser", "chromium",
+               "--headless", "--no-sandbox", "--isolated",
+               "--block-service-workers",
+               "--output-dir", "/tmp/playwright-mcp"],
+      "disabled": false, "timeout": 60, "autoApprove": []
     }
   }
 }
-```
 
-**File location:** `~/.cursor/rules` or the IDE's equivalent settings path.
+File location: "Cline → MCP Servers → Configure → Configure MCP Servers (personal settings; never commit). Start a new task after changing it. If tools come from Composio instead, the MCP server is not connected — use Mode 1."
 
 ---
 
@@ -173,7 +158,7 @@ An agent may stop only the server process started by that task.
 
 ---
 
-## 8. FLUXO S22/TERMUX NATIVO + CDP + F1 (separado do headless MCP)
+## 8. FLUXO S22/TERMUX NATIVO + CDP + F1 (separado do headless MCP) — Mode 3 (optional, S22 only)
 
 Este fluxo roda no Termux nativo do S22 (Android), não no Codespaces/remoto, e não depende do
 `@playwright/mcp` nem do Composio. Usa Playwright direto (`playwright-core`) com
@@ -181,6 +166,14 @@ Este fluxo roda no Termux nativo do S22 (Android), não no Codespaces/remoto, e 
 (`js/workspace/fixture-loader.js`) para popular o Workspace Index sem o seletor de pasta.
 
 ### 8.1 Pré-requisitos confirmados no S22
+
+Start commands (as own steps):
+
+```
+chromium --headless --new --remote-debugging-port=9222 --no-sandbox \
+  --disable-gpu --disable-dev-shm-usage --remote-debugging-address=127.0.0.1 &
+python3 -m http.server 8000 --bind 127.0.0.1 &
+```
 
 - Chromium com CDP na porta **9222** (`http://127.0.0.1:9222/json/version` retorna JSON com `webSocketDebuggerUrl`)
 - App servida na porta **8000** (`http://127.0.0.1:8000/` retorna HTML do MarkmapEditor)

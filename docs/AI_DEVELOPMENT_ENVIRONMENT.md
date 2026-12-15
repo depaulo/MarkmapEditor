@@ -1,6 +1,24 @@
+## Browser test modes (read first)
+Check which environment you are in before choosing one.
+
+| | Mode 1 — Codespaces script (default) | Mode 2 — Codespaces MCP (optional) | Mode 3 — S22 Termux (optional) |
+|---|---|---|---|
+| Works with | Any agent with a terminal | Cline with the Playwright MCP server connected | Native Termux on the S22 |
+| Command | npm run e2e:report | browser_navigate, browser_click, … | node scripts/report-composer-smoke.cjs via CDP 9222 |
+| Setup | npm install; npx playwright install --with-deps chromium | Cline MCP settings (personal; never commit) | Start Chromium with CDP + python3 -m http.server 8000 (§8) |
+| App URL | http://127.0.0.1:8000/?mme-fixture=projects-review | same | same |
+| Service worker | Blocked (serviceWorkers: 'block') | --block-service-workers | Fresh profile or DevTools "Update on reload" |
+| Evidence | .validation/evidence/ (gitignored) | /tmp/playwright-mcp | ~/mme-cdp-evidence |
+
+Rules:
+- Mode 1 by default. New browser checks go into scripts/e2e-*.cjs. Never report static checks as browser results.
+- CODESPACES=true or a /workspaces/ path → Mode 1/2; PREFIX contains "com.termux" → Mode 3.
+- Owner-only in every mode: real Workspace folder, physical Save, Archive/Restore with real files, service-worker update/activation.
+- Run git commands one at a time.
+
 DEVELOPMENT ENVIRONMENT
 
-This repository is being developed in native Termux on Android (aarch64), without proot.
+This repository is developed in GitHub Codespaces (primary) and native Termux on the S22 (secondary).
 
 Before using shell tooling, follow "docs/AI_DEVELOPMENT_ENVIRONMENT.md".
 

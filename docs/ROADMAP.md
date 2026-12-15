@@ -54,6 +54,27 @@ Release closure (help text, release notes entry, single APP_VERSION bump) happen
 4. Release closure → **0.9.3**. Tag `accepted/0.9.3`.
 5.
 
+### Phase 0.5 — Visual overhaul (before 1.0; CSS + markup only, no behavior changes)
+Goal: a calm, consistent look worth showing — one accent, one type scale, one icon set.
+Findings (Repomix 32): 87 distinct colors (401 hard-coded), two accents
+(green sidebar #16a34a / blue #1976d2) + cyan focus, 25 font sizes, 13 radii,
+8 undefined variables (--muted, --text-secondary, --danger, …), 56 emoji icons,
+126 !important, no system theme, no prefers-reduced-motion.
+- V1 Foundation: css/tokens.css (light/dark palette, 6-step type scale,
+  3 radii, 4-px spacing); alias old variables; define missing ones;
+  System/Light/Dark; reduced motion.
+- V2 Icons + top bar: local SVG icons; [logo · workspace / doc · saved dot]
+  [Edit | Read | Map] [Save · Export · theme · ⋯]; developer tools into ⋯.
+- V3 Sidebar (with C2–C3): unified headers, 32–36 px rows, selection tint,
+  empty states, remembered collapse.
+- V4 Read view + editor + map palette.
+- V5 Expanded views + Report Reader as a printed document.
+- V6 Overlays, toasts, narrow/S22 layout; remove touched !important / hex.
+Rule: every V-ACT keeps npm run e2e:report green and adds screenshots
+(light/dark × wide/narrow) via scripts/e2e-visual.cjs for owner approval.
+Order: 0.9.3 → C1 → V1–V2 → C2–C4 + V3 → V4–V5 + report closure → V6 → hardening → 1.0
+Status: PLANNED — each V-ACT needs explicit owner authorization.
+
 ### Phase 1 — Clean house (docs + deletions; no runtime change) — 1–2 sessions
 1. Create the new doc structure (section 3) and move content into it.
 2. Archive/delete the items in section 4.
