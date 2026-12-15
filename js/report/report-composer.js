@@ -1069,30 +1069,18 @@ function adjustReaderFontSize(delta) {
   return setReaderFontSize(idx);
 }
 
-function refreshReaderFontSizeUI() {
-  var val = document.querySelector('.reportReaderFontSizeVal');
-  if (val) val.textContent = getReaderFontSizePercent() + '%';
-}
-
-function applyReaderFontSize(contentDiv) {
-  if (!contentDiv) return;
-  contentDiv.style.fontSize = (getReaderFontSize() * 100) + '%';
-}
-
-// Aplica o tamanho de leitura atual ao contentDiv do Reader (usado pelos botões A-/A+).
-function applyReaderFontSizeToContent() {
-  var contentDiv = document.querySelector('.reportReaderContent');
-  if (contentDiv) {
-    applyReaderFontSize(contentDiv);
+// Content zoom: scales the content column children (text, controls, tables,
+// spacing) with CSS zoom. Toolbar, navigator and action bar stay at 100%.
+function applyReportContentZoom(view, columnSelector, labelSelector, scale) {
+  if (!view) return;
+  var column = view.querySelector(columnSelector);
+  if (column) {
+    Array.prototype.forEach.call(column.children, function (child) {
+      child.style.zoom = scale === 1 ? '' : String(scale);
+    });
   }
-}
-
-// Apply Reader font size to layout root (scale owner for Reader view)
-function applyReaderFontSizeToLayout() {
-  var layoutEl = document.querySelector('.reportReaderLayout');
-  if (layoutEl) {
-    layoutEl.style.fontSize = (getReaderFontSize() * 100) + '%';
-  }
+  var label = view.querySelector(labelSelector);
+  if (label) label.textContent = Math.round(scale * 100) + '%';
 }
 
 // Read-only review row: name, match reasons, source path. No generation, no Save.
@@ -1637,21 +1625,10 @@ function renderComposerView(host) {
     var idx = getConfigureFontSizeIdx() + delta;
     return setConfigureFontSize(idx);
   }
-  function refreshConfigureFontSizeUI() {
-    var val = document.querySelector('.reportComposerFontSizeVal');
-    if (val) val.textContent = getConfigureFontSizePercent() + '%';
-  }
-  function applyConfigureFontSize(layoutEl) {
-    if (!layoutEl) return;
-    layoutEl.style.fontSize = (getConfigureFontSize() * 100) + '%';
-  }
 
-  // Apply Configure font size to layout root (scale owner for Configure view)
-  function applyConfigureFontSizeToLayout() {
-    var layoutEl = document.querySelector('.reportComposerLayout');
-    if (layoutEl) {
-      applyConfigureFontSize(layoutEl);
-    }
+  // Apply Configure content zoom (scales only the content column, not toolbar).
+  function applyConfigureZoom() {
+    applyReportContentZoom(view, '.reportComposerContentCol', '.reportComposerZoomVal', getConfigureFontSize());
   }
 
   var CONFIGURE_FONT_SIZES = [0.75, 0.875, 1, 1.125, 1.25, 1.375, 1.5];
@@ -1693,20 +1670,17 @@ function renderComposerView(host) {
   var zoomDecBtn = header.querySelector('[data-action="configure-zoom-decrease"]');
   if (zoomDecBtn) zoomDecBtn.addEventListener('click', function () {
     adjustConfigureFontSize(-1);
-    refreshConfigureFontSizeUI();
-    applyConfigureFontSizeToLayout();
+    applyConfigureZoom();
   });
   var zoomIncBtn = header.querySelector('[data-action="configure-zoom-increase"]');
   if (zoomIncBtn) zoomIncBtn.addEventListener('click', function () {
     adjustConfigureFontSize(1);
-    refreshConfigureFontSizeUI();
-    applyConfigureFontSizeToLayout();
+    applyConfigureZoom();
   });
   var zoomResetBtn = header.querySelector('[data-action="configure-zoom-reset"]');
   if (zoomResetBtn) zoomResetBtn.addEventListener('click', function () {
     setConfigureFontSize(CONFIGURE_FONT_SIZE_DEFAULT_IDX);
-    refreshConfigureFontSizeUI();
-    applyConfigureFontSizeToLayout();
+    applyConfigureZoom();
   });
 
   var navigatorEl = view.querySelector('.reportComposerNavigator');
@@ -1716,9 +1690,6 @@ function renderComposerView(host) {
 
   var contentColEl = view.querySelector('.reportComposerContentCol');
   var gridEl = view.querySelector('.reportComposerGrid');
-  var layoutEl = view.querySelector('.reportComposerLayout');
-  // Apply saved Configure font size to the layout root (scale owner)
-  applyConfigureFontSize(layoutEl);
 
   // Wrap Global Period and Sections and Order cards in settings wrapper for side-by-side layout
   var settingsWrapper = document.createElement('div');
@@ -1730,6 +1701,7 @@ function renderComposerView(host) {
   sectionCards.forEach(function (card) {
     contentColEl.appendChild(card);
   });
+  applyConfigureZoom();
 
   // Action area (outside scrolling content) - Generate Report button and count bar
   var actions = document.createElement('div');
@@ -2735,6 +2707,10 @@ function renderReaderView(host) {
   var view = container.querySelector('.reportReaderLayout');
   var header = view.querySelector('.reportReaderHeader');
 
+  function applyReaderZoom() {
+    applyReportContentZoom(view, '.reportReaderContentCol', '.reportReaderZoomVal', getReaderFontSize());
+  }
+
   var backBtn = header.querySelector('.reportReaderBackButton');
   if (backBtn) backBtn.addEventListener('click', function () { returnToComposer(); });
   var saveBtn = header.querySelector('.reportReaderSaveButton');
@@ -2742,20 +2718,17 @@ function renderReaderView(host) {
   var zoomDecBtn = header.querySelector('[data-action="reader-zoom-decrease"]');
   if (zoomDecBtn) zoomDecBtn.addEventListener('click', function () {
     adjustReaderFontSize(-1);
-    refreshReaderFontSizeUI();
-    applyReaderFontSizeToLayout();
+    applyReaderZoom();
   });
   var zoomIncBtn = header.querySelector('[data-action="reader-zoom-increase"]');
   if (zoomIncBtn) zoomIncBtn.addEventListener('click', function () {
     adjustReaderFontSize(1);
-    refreshReaderFontSizeUI();
-    applyReaderFontSizeToLayout();
+    applyReaderZoom();
   });
   var zoomResetBtn = header.querySelector('[data-action="reader-zoom-reset"]');
   if (zoomResetBtn) zoomResetBtn.addEventListener('click', function () {
     setReaderFontSize(READER_FONT_SIZE_DEFAULT_IDX);
-    refreshReaderFontSizeUI();
-    applyReaderFontSizeToLayout();
+    applyReaderZoom();
   });
 
   // Populate navigator
@@ -2985,7 +2958,6 @@ function renderReaderView(host) {
   });
 
   // Apply reader font size to layout root (scale owner)
-  applyReaderFontSizeToLayout();
   if (!contentDiv.innerHTML.trim()) {
     contentDiv.textContent = bodyMd;
   }
@@ -2994,6 +2966,7 @@ function renderReaderView(host) {
   reportCard.className = 'reportReaderSectionCard';
   reportCard.appendChild(contentDiv);
   contentColEl.appendChild(reportCard);
+  applyReaderZoom();
 
   // Wire navigator clicks to scroll within content column
   navigatorEl.addEventListener('click', function (e) {

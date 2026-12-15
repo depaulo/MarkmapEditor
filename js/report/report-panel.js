@@ -70,6 +70,11 @@
   function applyPeriodPreset(presetId) {
     var periodModule = getPeriodModule();
     if (!periodModule) return;
+    if (presetId === 'custom') {
+      // Custom keeps the current dates; it only marks them as manually chosen.
+      temporaryConfig.presetId = 'custom';
+      return;
+    }
     var result = periodModule.applyPreset(presetId);
     if (!result) return;
     temporaryConfig.startDate = result.startDate;
@@ -87,8 +92,8 @@
 
   function buildPeriodPresetSelect() {
     var periodModule = getPeriodModule();
-    if (!periodModule) return '<select class="reportPeriodPreset" aria-label="Period preset"></select>';
-    return periodModule.buildPeriodPresetSelect();
+    if (!periodModule) return '<select class="reportPeriodPreset" id="reportPeriodPreset" aria-label="Period preset"></select>';
+    return periodModule.buildPeriodPresetSelect().replace('<select class="reportPeriodPreset"', '<select class="reportPeriodPreset" id="reportPeriodPreset"');
   }
 
   function getDefaultSectionConfig() {
@@ -395,6 +400,26 @@
       if (!composer || typeof composer.getState !== 'function') return;
       var cfg = composer.getState().config || {};
       var narr = cfg.narrative || {};
+
+      // Mirror the Composer global period (single owner) into the Sidebar.
+      var period = cfg.period;
+      if (period && (period.startDate || period.endDate || period.presetId)) {
+        temporaryConfig.startDate = period.startDate || '';
+        temporaryConfig.endDate = period.endDate || '';
+        temporaryConfig.presetId = period.presetId || 'custom';
+        var sidebarPanel = document.getElementById('workspaceReportPanel');
+        if (sidebarPanel) {
+          var startEl = sidebarPanel.querySelector('#reportStartDate');
+          var endEl = sidebarPanel.querySelector('#reportEndDate');
+          var presetEl = sidebarPanel.querySelector('#reportPeriodPreset');
+          if (startEl) startEl.value = temporaryConfig.startDate;
+          if (endEl) endEl.value = temporaryConfig.endDate;
+          if (presetEl) presetEl.value = temporaryConfig.presetId;
+        }
+        if (typeof refreshGenerateAvailability === 'function') {
+          try { refreshGenerateAvailability(); } catch (e) {}
+        }
+      }
       var secs = cfg.sections || {};
       var order = cfg.sectionOrder || ['summary', 'projects', 'tasks', 'notes', 'closing'];
 
@@ -416,8 +441,10 @@
         var row = document.getElementById('reportCompactListRow-' + id);
         if (row) rows[id] = row;
       });
-      order.forEach(function (id) {
-        if (rows[id]) list.appendChild(rows[id]);
+      order.forEach(function (id, index) {
+        var row = rows[id];
+        var current = list.children[index];
+        if (row && row !== current) list.insertBefore(row, current || null);
       });
 
       // Recalcula setas: Summary e Closing sempre desabilitados;
@@ -474,7 +501,6 @@
         const periodPreset = panel.querySelector('#reportPeriodPreset');
         if (periodPreset) periodPreset.value = 'custom';
         refreshGenerateAvailability();
-        safeStatus('');
       });
     }
 
@@ -498,7 +524,6 @@
         const periodPreset = panel.querySelector('#reportPeriodPreset');
         if (periodPreset) periodPreset.value = 'custom';
         refreshGenerateAvailability();
-        safeStatus('');
       });
     }
 
@@ -517,7 +542,6 @@
           }
         } catch (e) {}
         refreshGenerateAvailability();
-        safeStatus('');
       });
     }
 
@@ -1181,7 +1205,11 @@
     if (!workspaceReady) {
       safeStatus('Open a workspace to generate a Report.');
     } else if (!rangeResult.ok) {
-      safeStatus(rangeResult.message || 'Invalid date range.', 'error');
+      const missingDate = !temporaryConfig.startDate || !temporaryConfig.endDate;
+      safeStatus(
+        missingDate ? 'Choose both a start date and an end date.' : (rangeResult.message || 'Invalid date range.'),
+        'error'
+      );
     } else if (enabledCount === 0) {
       safeStatus('Enable at least one Report section.', 'error');
     } else {
