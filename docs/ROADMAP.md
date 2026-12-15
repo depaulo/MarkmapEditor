@@ -36,7 +36,8 @@ Never write "PASSED" on its own.
 - The status files disagree: AGENTS.md says 0.7.0→0.8.0 and ACT 4 "not authorized"; ROADMAP says Package 7 "PLANNED"; `project-state.json` is from 30 Oct with target 0.9.0; `sw.js` is 0.9.2; workflow §25/§28 still plan Reminders for 0.9 and visual work for 0.10.
 - ROADMAP.md contains "Package order after Package 5" **twice** with different content and the Compact Capture note **three times**.
 - `PLAYWRIGHT_MCP_BROWSER_VALIDATION.md` says headless browsers cannot test Workspace features. **Not true anymore:** `?mme-fixture=projects-review` loads a read-only Workspace and I ran the Report flow headless against it.
-- Sidebar Report panel still shows **three generate paths**: Configure Report (Composer), "Generate Quick Report" (legacy), Draw.io reconcile.
+- Sidebar Report panel: "Generate Quick Report" and Draw.io reconcile are already hidden (`hidden` fieldsets); their code paths remain and are decided in Phase 3/4.
+- The service worker serves precached local files (including `report-panel.js`) cache-first until `APP_VERSION` changes, so fixes can look "not applied" during development.
 - Production files contain embedded self-tests with real customer names (e.g. `workspace-parser.js`, `report-markdown-import.js`). Customer names also appear in several architecture docs.
 
 ---
@@ -47,11 +48,10 @@ Each phase ends with: commit → `git tag accepted/<name>` → STATE.md updated.
 Release closure (help text, release notes entry, single APP_VERSION bump) happens **once per version**, never during experiments.
 
 ### Phase 0 — Finish what is open (now) → 0.9.3
-1. Land the period/zoom patch; browser checks a–g; owner acceptance.
-2. Finish the current Sidebar consistency ACT.
-3. Sidebar Report panel: **one** path — period + sections + "Configure Report". Hide "Generate Quick Report" and the Draw.io reconcile button from the UI (keep code until Phase 4 decides).
-4. Fix `Help: contextual indicator missing for journal-reports`; finish English labels.
-5. Release closure → **0.9.3**. Tag `accepted/0.9.3`.
+1. ~~Land the period/zoom patch~~ — OWNER ACCEPTED 14 Dec 2026; commit + tag `accepted/report-period-zoom`.
+2. Finish the remaining Sidebar consistency items.
+3. Fix `Help: contextual indicator missing for journal-reports`: the Report header has no `.workspacePanelBadge`, which `contextual-help.js` requires. Add a badge showing the current period label.
+4. Release closure → **0.9.3**. Tag `accepted/0.9.3`.
 
 ### Phase 1 — Clean house (docs + deletions; no runtime change) — 1–2 sessions
 1. Create the new doc structure (section 3) and move content into it.
@@ -63,6 +63,7 @@ Release closure (help text, release notes entry, single APP_VERSION bump) happen
 > Why now: every later ACT gets cheaper and the agent stops starting from a wrong picture. It is docs-only, so it cannot break the app.
 
 ### Phase 2 — Test foundation — 2–3 ACTs
+0. Development service-worker rule: on localhost/Codespaces, skip SW registration (or use network-first for local files) so changes are always visible; keep normal SW behaviour for release tests. Until then: DevTools → Application → Service workers → **Update on reload**.
 1. Add `@playwright/test` (dev dependency) and `tests/e2e/`. One `npm run e2e` that starts the static server and runs specs against fixtures.
 2. Add fixture `reports` (dated projects, tasks with status/importance, notes with titles ≠ filenames, an archived note) and freeze time with Playwright's clock.
 3. First specs: Sidebar ⇄ Composer period, section selection both ways, Generate → Save → reopen equals original, zoom 100/113/125, narrow layout.
@@ -296,8 +297,8 @@ Markdown is the source of truth · archive instead of delete · hidden frontmatt
 
 ## 10. What to do next (in order)
 
-1. Apply the period/zoom patch; run checks a–g; accept → finish current Sidebar ACT.
-2. Hide "Generate Quick Report" and Draw.io reconcile from the Sidebar; fix the Help topic; release **0.9.3**; tag.
+1. Commit + tag the accepted period/zoom fix; commit this roadmap as `docs/ROADMAP.md`.
+2. Finish the Sidebar consistency items + Report Help badge; release **0.9.3**; tag.
 3. Phase 1 docs cleanup — I can write the new AGENTS.md, STATE.md and condensed WORKFLOW.md for you to review before the agent moves files.
 4. Pin CDN versions (same session as step 3 or 2).
 5. Phase 2 e2e foundation, then Phase 3 Report closure guarded by those tests.
