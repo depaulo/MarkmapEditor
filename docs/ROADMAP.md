@@ -52,6 +52,7 @@ Release closure (help text, release notes entry, single APP_VERSION bump) happen
 2. Finish the remaining Sidebar consistency items.
 3. Fix `Help: contextual indicator missing for journal-reports`: the Report header has no `.workspacePanelBadge`, which `contextual-help.js` requires. Add a badge showing the current period label.
 4. Release closure → **0.9.3**. Tag `accepted/0.9.3`.
+5.
 
 ### Phase 1 — Clean house (docs + deletions; no runtime change) — 1–2 sessions
 1. Create the new doc structure (section 3) and move content into it.
