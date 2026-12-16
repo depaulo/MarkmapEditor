@@ -10,7 +10,9 @@
     "validate:closure": "node scripts/validate-aggregate.cjs closure",
     "validate:mutation:projects": "node scripts/validate-aggregate.cjs mutation:projects",
     "validate:list": "node scripts/validate-aggregate.cjs --list",
-    "e2e:report": "node scripts/e2e-report-sidebar.cjs"
+    "e2e:report": "node scripts/e2e-report-sidebar.cjs",
+    "e2e:c1": "node scripts/e2e-c1-modes.cjs",
+    "e2e": "npm run e2e:report && npm run e2e:c1"
   },
   "devDependencies": {
     "playwright": "^1.66.0",

@@ -12447,7 +12447,6 @@ makeResizable(
         const availHtml = viewerW - mapW - splitterW;
         if (availHtml > HTML_REVEAL_THRESHOLD && !_splitHtmlDragShown) {
           _splitHtmlDragShown = true;
-          showHtmlPreview();
         }
       }
     } catch (e) {
@@ -13557,9 +13556,9 @@ function updateHtmlPreviewButtons() {
     edge.setAttribute('aria-label', 'Open HTML Preview');
     edge.setAttribute('title', 'Open HTML Preview');
 
-    edge.hidden = isOpen;
-    edge.style.display = isOpen ? 'none' : 'inline-flex';
-    edge.setAttribute('aria-hidden', isOpen ? 'true' : 'false');
+    edge.hidden = true;
+    edge.style.display = 'none';
+    edge.setAttribute('aria-hidden', 'true');
   }
 
   if (close) {
@@ -13718,7 +13717,8 @@ window.addEventListener('resize', constrainHtmlControlsToPane);
 updateHtmlPreviewButtons();
 wireHtmlCloseButton();
 
-document.getElementById('btnHtmlEdgeOpen')?.addEventListener('click', showHtmlPreview);
+  // Disabled: HTML viewer now only opens via layout presets (Review/Presentation).
+  // document.getElementById('btnHtmlEdgeOpen')?.addEventListener('click', showHtmlPreview);
 
 // Editor visibility (hide/show) is now owned by js/editor/editor-visibility.js (R-SPLIT3).
 // The module wires editorBtnHide / btnEditorEdgeOpen itself (idempotent per
@@ -15503,7 +15503,7 @@ function getSelectedAppContextId() {
     storedValue = localStorage.getItem('markmap:appContext') || '';
   } catch {}
 
-  return selectValue || globalValue || datasetValue || storedValue || 'journal';
+  return normalizeEnabledAppContextId(selectValue) || normalizeEnabledAppContextId(globalValue) || normalizeEnabledAppContextId(datasetValue) || normalizeEnabledAppContextId(storedValue) || 'journal';
 }
 
 function getCurrentContextStarter() {
@@ -15668,13 +15668,18 @@ function wireAppContextSelector() {
     return;
   }
 
-  const initialId =
+  const rawInitialId =
     globalThis.currentAppContextId || api.getStoredAppContextId() || select.value || 'editor';
+  const initialId = api.normalizeEnabledAppContextId(rawInitialId);
+
+  if (rawInitialId !== initialId) {
+    try { log(`CTX hidden mode redirected from=${rawInitialId} to=journal`); } catch {}
+  }
 
   applyAppContextUi(initialId, 'context boot');
 
   select.addEventListener('change', async () => {
-    const nextId = select.value || 'editor';
+    const nextId = api.normalizeEnabledAppContextId(select.value);
 
     try {
       log(`CTX selector change: nextId=${nextId}`);
@@ -15689,7 +15694,7 @@ function wireAppContextSelector() {
         try {
           log(`CTX selector change: blocked reason=${guard?.reason || 'unknown'}`);
         } catch {}
-        const actual = globalThis.currentAppContextId || 'editor';
+        const actual = api.normalizeEnabledAppContextId(globalThis.currentAppContextId);
         if (select.value !== actual) {
           select.value = actual;
         }

@@ -41,7 +41,7 @@
   </head>
   <body>
     <div id="toolbar">
-      <div class="btnGroup" id="grpContext">
+      <div class="btnGroup" id="grpContext" hidden>
         <label for="appContextSelect" class="appContextLabel">Mode</label>
         <select id="appContextSelect" title="Select app mode">
           <option value="editor">Editor</option>
@@ -49,7 +49,7 @@
           <option value="slides">Slides</option>
         </select>
       </div>
-      <div class="btnSep" aria-hidden="true"></div>
+      <div class="btnSep" aria-hidden="true" hidden></div>
       <div class="btnGroup" id="grpFile">
         <button id="btnOpen" title="Open">📂</button>
         <input type="file" id="file" accept=".md,.markdown,.txt" />
@@ -354,7 +354,6 @@ Use MarkmapEditor to:
 - keep journals, concepts, Tasks, links, and Projects in a local workspace;
 - generate structured Reports;
 - create editable Draw.io Report outputs;
-- prepare presentation source in Slides mode.
 
 Your Markdown remains the source of truth. Markmap, HTML Preview, Reports, and visual outputs are derived from it.
 
@@ -363,10 +362,10 @@ Your Markdown remains the source of truth. Markmap, HTML Preview, Reports, and v
 1. Edit this document in the Editor pane.
 2. Add or rename a heading.
 3. Watch the Markmap update.
-4. Open HTML Preview to see the rendered document.
+4. Use **Read** to see the rendered document.
 5. Use **Open** to choose an existing Markdown file.
 6. Use **Save** to save changes to the current writable file.
-7. Switch to **Journal** or **Slides** when you want a different workflow.
+7. Open a workspace to use Journal: notes, tasks, projects and reports.
 
 You can always select **?** in the toolbar for Help about the active mode.
 
@@ -754,6 +753,7 @@ $$
           type="button"
           title="Open HTML Preview"
           aria-label="Open HTML Preview"
+          hidden
         >
           ⟨/⟩
         </button>
@@ -893,6 +893,8 @@ $$
         getAppContext,
         storeAppContextId,
         applyAppContextDataset,
+        normalizeEnabledAppContextId,
+        ENABLED_APP_CONTEXT_IDS,
       } from './js/core/context.js';
 
       function getUrlModeParam() {
@@ -909,7 +911,7 @@ $$
       }
 
       const urlMode = getUrlModeParam();
-      const initialContextId = urlMode || getStoredAppContextId();
+      const initialContextId = normalizeEnabledAppContextId(urlMode || getStoredAppContextId());
 
       const ctx = applyAppContextDataset(initialContextId);
 
@@ -921,6 +923,8 @@ $$
         getAppContext,
         storeAppContextId,
         applyAppContextDataset,
+        normalizeEnabledAppContextId,
+        ENABLED_APP_CONTEXT_IDS,
       };
 
       globalThis.currentAppContextId = ctx.id;
@@ -1182,10 +1186,10 @@ $$
             </p>
           </section>
 
-          <div class="welcomeIntro">Choose the mode that fits your work:</div>
+          <div class="welcomeIntro">Journal keeps your notes, tasks, projects and reports in one workspace.</div>
 
           <section class="welcomeModes">
-            <article class="welcomeModeCard">
+            <article class="welcomeModeCard" hidden>
               <div class="welcomeModeIcon" aria-hidden="true">✏️</div>
 
               <div class="welcomeModeContent">
@@ -1215,7 +1219,7 @@ $$
               </div>
             </article>
 
-            <article class="welcomeModeCard">
+            <article class="welcomeModeCard" hidden>
               <div class="welcomeModeIcon" aria-hidden="true">📊</div>
 
               <div class="welcomeModeContent">

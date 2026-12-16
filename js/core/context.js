@@ -6,6 +6,15 @@
 
 export const APP_CONTEXT_STORAGE_KEY = 'markmap:appContext';
 
+// Enabled app contexts — only 'journal' is available to users.
+// Other modes (editor, slides) remain in APP_CONTEXTS for internal fallbacks
+// but are never exposed via the selector or storage.
+export const ENABLED_APP_CONTEXT_IDS = ['journal'];
+
+export function normalizeEnabledAppContextId(id) {
+  return ENABLED_APP_CONTEXT_IDS.includes(id) ? id : 'journal';
+}
+
 function getTodayDateStringForStarter() {
   const d = new Date();
   const yyyy = d.getFullYear();
@@ -236,14 +245,24 @@ export function getAppContext(contextId) {
 
 export function getStoredAppContextId() {
   try {
-    return localStorage.getItem(APP_CONTEXT_STORAGE_KEY) || 'journal';
+    const stored = localStorage.getItem(APP_CONTEXT_STORAGE_KEY) || 'journal';
+    const normalized = normalizeEnabledAppContextId(stored);
+    if (normalized !== stored) {
+      try {
+        localStorage.setItem(APP_CONTEXT_STORAGE_KEY, normalized);
+      } catch {
+        // Ignore storage errors.
+      }
+    }
+    return normalized;
   } catch {
     return 'journal';
   }
 }
 
 export function storeAppContextId(contextId) {
-  const ctx = getAppContext(contextId);
+  const normalizedId = normalizeEnabledAppContextId(contextId);
+  const ctx = getAppContext(normalizedId);
 
   try {
     localStorage.setItem(APP_CONTEXT_STORAGE_KEY, ctx.id);
