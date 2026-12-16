@@ -3497,7 +3497,7 @@ function syncSidebarConfigToComposerIfEmpty() {
   var startInput = document.getElementById('reportStartDate');
   var endInput = document.getElementById('reportEndDate');
   if (startInput && endInput && startInput.value && endInput.value) {
-    setPeriod(startInput.value, endInput.value);
+    setPeriod(startInput.value, endInput.value, document.getElementById('reportPeriodPreset')?.value || 'custom');
   }
 
   ['projects', 'tasks', 'notes'].forEach(function (domain) {

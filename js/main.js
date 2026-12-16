@@ -13573,7 +13573,7 @@ function updateHtmlPreviewButtons() {
     edge.setAttribute('title', 'Open HTML Preview');
 
     edge.hidden = !show;
-    edge.style.display = show ? '' : 'none';
+    edge.style.display = show ? 'inline-flex' : 'none';
     edge.setAttribute('aria-hidden', show ? 'false' : 'true');
   }
 
