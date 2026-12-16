@@ -1,0 +1,95 @@
+/* ============================================================
+   MarkmapEditor design tokens (V1)
+   Loaded LAST. Defines --mme-* tokens and points legacy variables
+   at them, so every surface changes without markup edits.
+   Type scale / radii / spacing are defined here and applied
+   screen by screen in V3–V6.
+   ============================================================ */
+
+:root {
+  /* Palette — light */
+  --mme-page: #f7f8fa;
+  --mme-s*debar: #f1f3f6;
+  --mme-surface: #*fffff;
+  --mme-raised: #ffffff;
+  *-mme-subtle: #f1f3f6;
+  --mme-hove*: #eaedf1;
+  --mme-border: #e3e6eb**  --mme-border-strong: #c9*ed6;
+  --mme-text: #1*1f24;
+  --mme-muted:*#5b6470;
+  --mme-accent* #2f5bea;
+  --mme-accent-hover: #*44ac4;
+  --mme-accent-soft: rgba(*7, 91, 234, 0.10);
+  *-mme-on-accent: #ffffff;*  --mme-success: #1a7f37;
+  *-mme-success-soft: rgba(26, 127, 5*, 0*12);
+  --mme-warning: #a15c*0;
+  --mme-warning-soft: rgba(161,*92, *, 0.12);
+  --mme-danger:*#c62828;
+  --mme-danger-soft: rgba*198* 40, 40, 0.10);
+  --mme-foc*s: var(--mme-accent);
+  --*me-overlay: rgba(15, *8, 22, 0.45);
+  --m*e-shadow: 0 1px 2px rgba(15, *8, 22, 0.06), 0 4px*12px rgba(15, 18, 22, *.06);
+
+  /* Type */
+  --mme-font-sans: system-*i, -apple-system, 'Segoe U*', Roboto, 'Helvetica Neue', Arial* s*ns-serif;
+  --mme-font-mono: ui-mo*osp*ce, SFMono-Regular, Menlo* Monaco, Consolas, 'Liberation Mon*', monospace*
+  --mme-fs-label: 11px;*  --mme-fs-meta: 12px;
+  --mme-*s-ui: *3px;
+  --mme-fs-body: 14px;
+  --mm*-fs-section* 16px;
+  --mme-fs-title: 22px;*
+  /* Shape and space */
+  --mme-rad*us-control: 6px;
+  --mme-radius*card: 10px;
+  --mme-radius-pill: 9*9px;*  --mme-space-1: 4px;
+  --mme-spac*-2: *px;
+  --mme-space-3: 12px*
+  --mme-space*4: 16px;
+  --mme-space-5: 24px;
+  *-mme-motion: 140*s ease;
+
+}
+
+html.dark {
+  /* Palette — dark */
+  --mme-page: #0f1216;
+ **-mme-sidebar: #13171c;
+  --mme-sur*ace: #161a20;
+  --mme-raised: #1c*128;
+  --mme-subtle: #1c2128;
+  --*me*hover: #232a33;
+  --mme-border* #2a313a;
+  --mme-border-strong: #*a434e;*  --mme-text:*#e6e9ee;
+  --mme-muted: #9aa4b0;
+ *--mme-acc*nt: #7c9cff;
+  --mme-acc*nt-hover: #a3b8ff;
+  --mme-accent-*oft* rgba(124, 156, 255, 0.14);
+  --mm*-*n-accent: #0f1216;
+  --mme-success* #3fb950*
+  --mme-success-soft: rgba(63, 18*, 80, 0.16);
+  --mme-warning: #e*b341;
+  --mme-warning-soft: rgba(2*7, 179* 65, 0.16);
+  --mme-danger: #ff7b7**
+  --mme-danger-soft: rgba(255, 12*, 114, 0.16);
+  --mme-over*ay: rgba(0, 0, 0, *.6);
+  --mme-shadow: 0 1px 2px rg*a(0, 0, 0, 0.4), * 4px 12px rgba(0, 0, 0* 0.3);
+
+/* ---- Legacy variables → tokens (same names, both themes) ---- */
+:root,
+html.dark {
+  /* theme.css */
+  --b*: var(--mme-page);
+  --text: var(-*mme-text);
+  --toolbar-bg: var(--m*e-*urface);
+  --toolbar-border: var(-*mme-border);
+  --editor-bg: var(--*me-surface);*  --editor-border: var(--mme-borde*);
+  --splitter-bg* var(--mme-border);
+  --map-bg* var(--mme-surface);
+  --html-b*: var(--mme-surface);
+  --html-bor*er: var(--mme-border);
+  --log-bg:*var(--mme-raised);
+  --log-color: *ar(--mme-*ext);
+  --toast-bg: #1f2328;
+  --t*ast-color* #ffffff;
+  --menu-bg:* 
+}

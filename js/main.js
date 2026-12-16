@@ -298,12 +298,16 @@ function slugifyHeading(text) {
   const html = document.documentElement;
   const STORAGE_KEY = 'markmap:darkMode';
 
-  function applyDarkMode(enabled) {
+  function applyDarkMode(enabled, persist = true) {
     html.classList.toggle('dark', enabled);
 
-    try {
-      localStorage.setItem(STORAGE_KEY, enabled ? '1' : '0');
-    } catch {}
+    // Persist only on explicit user toggles; boot-time system-follow
+    // (prefers-color-scheme) must not write a stored preference.
+    if (persist) {
+      try {
+        localStorage.setItem(STORAGE_KEY, enabled ? '1' : '0');
+      } catch {}
+    }
   }
 
   async function refreshHtmlForTheme() {
@@ -360,7 +364,9 @@ function slugifyHeading(text) {
   const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   const initial = saved === '1' || (saved === null && prefersDark);
 
-  applyDarkMode(initial);
+  // Boot follows the system theme without persisting (ACT V1: only
+  // explicit user toggles are stored).
+  applyDarkMode(initial, false);
 
   // Global top-toolbar Dark/Light control binding. This is the single global
   // theme control in the top toolbar (reuses the established global theme API).
