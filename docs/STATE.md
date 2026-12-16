@@ -4,27 +4,27 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 ## Now
 - Version: 0.9.3 (sw.js APP_VERSION `markmap-journal-pwa-0.9.3-report-period-sync`)
 - Branch: development · last accepted tag: accepted/c1
-- Active ACT: docs/acts/CL1-cleanup.md
-- Status: IN PROGRESS
+- Active ACT: docs/acts/V2-icons-topbar.md
+- Status: PLANNED
 
 ## Next ACTs (in order)
-1. CL1 — fixes (C1c, first-open preset), test slimming, repo + docs cleanup
-2. V2 — SVG icons + new top bar (⋯ menu, System/Light/Dark)
-3. S1 — Sidebar: compact Tasks + Projects rows, Current Document project card, V3 styles
-4. S2 — No-workspace start state (New document / Open file / Open workspace)
-5. Release 0.9.4
-6. R2 — Report closure (Composer section header, grouping by source note, source
+1. V2 — SVG icons + new top bar (⋯ menu, System/Light/Dark)
+2. S1 — Sidebar: compact Tasks + Projects rows, Current Document project card, V3 styles
+3. S2 — No-workspace start state (New document / Open file / Open workspace)
+4. Release 0.9.4
+5. R2 — Report closure (Composer section header, grouping by source note, source
    buttons, priority/owner, undated notes not preselected, reopen/update-as-new)
-7. V4/V5 — Read view, editor, map palette; Reader as printed document
-8. H1 — Hardening: pin + vendor CDN libraries, error logging, shared escape helper
-9. 0.9.5 RC → 1.0 on main
+6. V4/V5 — Read view, editor, map palette; Reader as printed document
+7. H1 — Hardening: pin + vendor CDN libraries, error logging, shared escape helper
+8. 0.9.5 RC → 1.0 on main
 
 ## Open defects
 - R1 parked selections: implemented; the fixture cannot exercise it (no project is in
   period, notes are undated, tasks are open). Owner verifies on the real workspace.
 
 ## Found during work
-- (agents add one line per finding here)
+- CL1: npm run check passes (validate:quick + e2e:report + e2e:c1 + e2e:visual)
+- CL1: Customer names replaced with Customer A/B/C in archived docs and self-tests
 
 ## Known risks
 - Service worker serves precached files: during development use DevTools →
