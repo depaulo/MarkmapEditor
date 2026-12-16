@@ -346,6 +346,35 @@ Markdown is the source of truth · archive instead of delete · hidden frontmatt
 - 2.0: AI edits as approved diffs; @ attribute layer; Highlights + Reminders; Draw.io
   internal; Reveal.js "Present"; ES modules; split main.js; CSS px → tokens everywhere.
 
+## UI/UX revision for 1.0 (mockup-first)
+Process for every visible change:
+1. Planner sends an interactive mockup (light/dark, wide/phone) built from the current code.
+2. Owner replies ok or asks for changes; iterate on the mockup, not on code.
+3. Planner delivers one method: full kit (finished files) · patch (exact edits) · ACT only.
+4. Agent copies, wires, runs `npm run check`, commits.
+5. Owner checks 1–3 lines by hand against the approved mockup.
+Invisible work (bugs, hardening, docs) skips step 1.
+
+| # | Screen | Status | Main ideas |
+|---|---|---|---|
+| U1 | Top bar + icons (V2) | Mockup approved · kit delivered | Doc name + saved dot, Edit·Read·Map, Layout·Export·⋯·Save, SVG icons |
+| U2 | Sidebar (S1+S2) | Mockup approved · kit next | 3 regions: actions · Current Document (works without workspace) · Workspace panels; same header for every panel; max 3 rows then "Open … ›"; rows only navigate; complete/priority only in Current Document + Task Board; project card in Current Document; collapse remembered; no-workspace shows only regions 1–2 |
+| U3 | Welcome + starter document | Mockup next | One short screen (Journal only): what it is + Open workspace / New document / Open file; shorter starter text with 3 examples (tasks, links, map) |
+| U4 | Read view + HTML viewer + CodeMirror | Mockup | Read as the main rendered view; readable column, typography, tables, task checkboxes; editor palette aligned with Read; HTML viewer only in Review/Presentation |
+| U5 | Markmap | Mockup | Branch palette from tokens; floating zoom/fit pill; background |
+| U6 | Task Board (expanded) | Mockup | Same header pattern; columns/filters; complete + priority here |
+| U7 | Projects Expanded | Mockup | Same header pattern; stage chips; edit only here; open from sidebar with project selected |
+| U8 | Report Composer + Reader | Mockup | One include switch + period chip per section; tasks grouped by source note; source buttons; priority/owner; Reader as printed document |
+| U9 | Templates + OKF format | Review | Align templates and the starter with the OKF workspace format (owner to share the spec); one Templates entry in ⋯ |
+| U10 | Overlays, toasts, narrow/S22 | Mockup | One modal shell (Help, Release notes, Welcome); toasts; phone layout |
+
+Order: U1 → U2 → U3 → U4 → U5 → U6 → U7 → U8 → U9 → U10, interleaved with the
+functional ACTs in docs/STATE.md; U1–U8 are required for 1.0.
+
+After 1.0 (recorded, not planned yet):
+- Editable formatted view: CodeMirror live preview (Markdown stays the source;
+  formatting shown inline, symbols visible only on the active line). Not HTML editing.
+
 ## 10. What to do next (in order)
 
 1. Commit + tag the accepted period/zoom fix; commit this roadmap as `docs/ROADMAP.md`.

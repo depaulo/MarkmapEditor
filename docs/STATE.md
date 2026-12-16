@@ -8,14 +8,18 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - Status: PLANNED
 
 ## Next ACTs (in order)
-1. S1 — Sidebar: compact Tasks + Projects rows, Current Document project card, V3 styles
-2. S2 — No-workspace start state (New document / Open file / Open workspace)
-3. Release 0.9.4
-4. R2 — Report closure (Composer section header, grouping by source note, source
+1. U2 — Sidebar kit (S1+S2)
+2. U3 — Welcome + starter document (mockup first)
+3. S1 — Sidebar: compact Tasks + Projects rows, Current Document project card, V3 styles
+4. S2 — No-workspace start state (New document / Open file / Open workspace)
+5. Release 0.9.4
+6. R2 — Report closure (Composer section header, grouping by source note, source
    buttons, priority/owner, undated notes not preselected, reopen/update-as-new)
-5. V4/V5 — Read view, editor, map palette; Reader as printed document
-6. H1 — Hardening: pin + vendor CDN libraries, error logging, shared escape helper
-7. 0.9.5 RC → 1.0 on main
+7. V4/V5 — Read view, editor, map palette; Reader as printed document
+8. H1 — Hardening: pin + vendor CDN libraries, error logging, shared escape helper
+9. 0.9.5 RC → 1.0 on main
+
+UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
 ## Open defects
 - R1 parked selections: implemented; the fixture cannot exercise it (no project is in
