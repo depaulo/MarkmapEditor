@@ -111,6 +111,11 @@ html.dark .splitter:hover::before {
   }
 }
 
-[hidden] {
+/* Scoped hidden rule (ACT C1): only the C1-hidden elements rely on this
+   override; global [hidden] behavior remains the browser default. */
+#grpContext[hidden],
+#grpContext + .btnSep[hidden],
+#btnHtmlEdgeOpen[hidden],
+.welcomeModeCard[hidden] {
   display: none !important;
 }
