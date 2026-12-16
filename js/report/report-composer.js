@@ -1,4 +1,5 @@
 // @ts-nocheck
+var lastGenerateSelection = null;
 // ACT R1A — Report Composer, session-local selection surface.
 // Reuses existing Workspace Index and Report Dictionary.
 // Does NOT create a second parser, second Index, second editor, or second Save owner.
@@ -573,20 +574,37 @@ function buildEligibilityProjection(indexSnapshot, composerState, periodOverride
   var eligibleTaskIdSet = new Set(eligibleTasks.map(function (t) { return t.id; }));
   var eligibleNotePathSet = new Set(eligibleNotes.map(function (n) { return n.path; }));
 
+  // Compute parked counts: selected IDs that are no longer eligible under
+  // the current effective period. They stay selected but are "outside this
+  // period · kept for later" until the user clears them or the period changes.
+  var parkedProjects = 0;
+  var parkedTasks = 0;
+  var parkedNotes = 0;
   for (var s = 0; s < selection.projectIds.length; s += 1) {
     if (!eligibleProjectIdSet.has(selection.projectIds[s])) {
-      diagnostics.push({ code: 'stale-project', detail: 'Selected project no longer eligible: ' + selection.projectIds[s], level: 'warn' });
+      parkedProjects++;
     }
   }
   for (var t = 0; t < selection.taskIds.length; t += 1) {
     if (!eligibleTaskIdSet.has(selection.taskIds[t])) {
-      diagnostics.push({ code: 'stale-task', detail: 'Selected task no longer eligible: ' + selection.taskIds[t], level: 'warn' });
+      parkedTasks++;
     }
   }
   for (var n = 0; n < selection.notePaths.length; n += 1) {
     if (!eligibleNotePathSet.has(selection.notePaths[n])) {
-      diagnostics.push({ code: 'stale-note', detail: 'Selected note no longer eligible: ' + selection.notePaths[n], level: 'warn' });
+      parkedNotes++;
     }
+  }
+  // Info-level diagnostics (Composer shows the parked count in the section
+  // header instead of warnings). The detail text matches the line shown UI-side.
+  if (parkedProjects > 0) {
+    diagnostics.push({ code: 'parked-project', detail: parkedProjects + ' selected projects outside this period · kept for later', level: 'info' });
+  }
+  if (parkedTasks > 0) {
+    diagnostics.push({ code: 'parked-task', detail: parkedTasks + ' selected tasks outside this period · kept for later', level: 'info' });
+  }
+  if (parkedNotes > 0) {
+    diagnostics.push({ code: 'parked-note', detail: parkedNotes + ' selected notes outside this period · kept for later', level: 'info' });
   }
 
   var sourceAvailable = workspaceAvailable && indexReady;
@@ -599,7 +617,12 @@ function buildEligibilityProjection(indexSnapshot, composerState, periodOverride
     periodError: periodNorm.error,
     workspaceAvailable: workspaceAvailable,
     indexReady: indexReady,
-    ok: sourceAvailable
+    ok: sourceAvailable,
+    parked: {
+      projects: parkedProjects,
+      tasks: parkedTasks,
+      notes: parkedNotes
+    }
   };
 }
 
@@ -1480,8 +1503,10 @@ function renderComposerView(host) {
         setDomain(domain, titleInput.checked);
         renderComposerView(host);
       });
+      var parkedCount = sectionProjection.parked ? sectionProjection.parked[domain] : 0;
+      var visibleSelCount = selCount - parkedCount;
       var titleSpan = document.createElement('span');
-      titleSpan.textContent = domain.charAt(0).toUpperCase() + domain.slice(1) + ' (' + records.length + (selCount ? ', ' + selCount + ' selected' : '') + ')';
+      titleSpan.textContent = domain.charAt(0).toUpperCase() + domain.slice(1) + ' (' + records.length + (visibleSelCount ? ', ' + visibleSelCount + ' selected' : '') + ')';
       titleLabel.appendChild(titleInput);
       titleLabel.appendChild(titleSpan);
       cardTitle.appendChild(titleLabel);
@@ -1497,6 +1522,40 @@ function renderComposerView(host) {
       }
 
       sectionCard.appendChild(cardTitle);
+
+      // Parked count line + Clear button (only when parked count > 0)
+      var parkedCountUI = sectionProjection.parked ? sectionProjection.parked[domain] : 0;
+      if (parkedCountUI > 0) {
+        var parkedLine = document.createElement('div');
+        parkedLine.className = 'reportComposerSectionParkedInfo';
+        parkedLine.style.marginLeft = '8px';
+        parkedLine.style.color = 'var(--muted, #888)';
+        var domainSingular = domain === 'projects' ? 'project' : (domain === 'tasks' ? 'task' : 'note');
+        parkedLine.textContent = parkedCountUI + ' selected ' + domainSingular + ' outside this period · kept for later';
+        var clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'reportComposerClearButton';
+        clearBtn.dataset.reportAction = 'clear-parked-' + domain;
+        clearBtn.textContent = 'Clear';
+        clearBtn.addEventListener('click', function () {
+          // Remove only the parked IDs of this domain from state.selection.
+          var eligibleSet = sectionProjection[domain === 'projects' ? 'projects' :
+                              domain === 'tasks' ? 'tasks' : 'notes'];
+          var eligibleIdSet = new Set(eligibleSet.map(function (r) { return r.id != null ? r.id : r.path; }));
+          var currentSelection = state.selection;
+          if (domain === 'projects') {
+            currentSelection.projectIds = Array.from(currentSelection.projectIds.filter(function (id) { return eligibleIdSet.has(id); }));
+          } else if (domain === 'tasks') {
+            currentSelection.taskIds = Array.from(currentSelection.taskIds.filter(function (id) { return eligibleIdSet.has(id); }));
+          } else if (domain === 'notes') {
+            currentSelection.notePaths = Array.from(currentSelection.notePaths.filter(function (path) { return eligibleIdSet.has(path); }));
+          }
+          state = Object.freeze(Object.assign({}, state, { selection: Object.assign({}, currentSelection) }));
+          renderComposerView();
+        });
+        parkedLine.appendChild(clearBtn);
+        sectionCard.appendChild(parkedLine);
+      }
 
       // Per-section bulk selection
       var bulkActions = document.createElement('div');
@@ -1713,18 +1772,21 @@ function renderComposerView(host) {
   countBar.setAttribute('role', 'status');
   countBar.setAttribute('aria-live', 'polite');
   countBar.textContent =
-    'Projects ' + state.selection.projectIds.length +
-    ' · Tasks ' + state.selection.taskIds.length +
-    ' · Notes ' + state.selection.notePaths.length;
+    'Projects ' + (state.selection.projectIds.length - (projection.parked ? projection.parked.projects : 0)) +
+    ' · Tasks ' + (state.selection.taskIds.length - (projection.parked ? projection.parked.tasks : 0)) +
+    ' · Notes ' + (state.selection.notePaths.length - (projection.parked ? projection.parked.notes : 0));
   actions.appendChild(countBar);
 
-  var totalSelected = state.selection.projectIds.length +
-                      state.selection.taskIds.length +
-                      state.selection.notePaths.length;
+  var totalVisibleSelected = state.selection.projectIds.length -
+                          (projection.parked ? projection.parked.projects : 0) +
+                      state.selection.taskIds.length -
+                          (projection.parked ? projection.parked.tasks : 0) +
+                      state.selection.notePaths.length -
+                          (projection.parked ? projection.parked.notes : 0);
   var canGenerate = projection.periodValid &&
                     projection.workspaceAvailable &&
                     projection.indexReady &&
-                    totalSelected > 0;
+                    totalVisibleSelected > 0;
   var genDiv = document.createElement('div');
   genDiv.className = 'reportComposerBuildRow';
   var genBtn = document.createElement('button');
@@ -2277,33 +2339,27 @@ function generateReport() {
   var taskProjection = buildEligibilityProjection(indexState, state, taskPeriod);
   var noteProjection = buildEligibilityProjection(indexState, state, notePeriod);
 
-  // Staleness guard: every selected ID must still be eligible under its
-  // section's effective period. Do not silently generate a body that
-  // disagrees with the saved IDs.
-  var stale = [];
+  // Staleness replaced by parked handling: selected IDs that are not
+  // eligible under their section's effective period are parked (kept in
+  // state.selection) and are filtered out of the result IDs used for
+  // generation. Log once that parked selections were ignored.
   if (includedDomains.projects) {
     var eligibleProjectSet = new Set(projectProjection.projects.map(function (p) { return p.id; }));
-    result.selectedProjectIds.forEach(function (id) {
-      if (!eligibleProjectSet.has(id)) stale.push(id);
-    });
+    result.selectedProjectIds = result.selectedProjectIds.filter(function (id) { return eligibleProjectSet.has(id); });
   }
   if (includedDomains.tasks) {
     var eligibleTaskSet = new Set(taskProjection.tasks.map(function (t) { return t.id; }));
-    result.selectedTaskIds.forEach(function (id) {
-      if (!eligibleTaskSet.has(id)) stale.push(id);
-    });
+    result.selectedTaskIds = result.selectedTaskIds.filter(function (id) { return eligibleTaskSet.has(id); });
   }
   if (includedDomains.notes) {
     var eligibleNoteSet = new Set(noteProjection.notes.map(function (n) { return n.path; }));
-    result.selectedNotePaths.forEach(function (path) {
-      if (!eligibleNoteSet.has(path)) stale.push(path);
-    });
+    result.selectedNotePaths = result.selectedNotePaths.filter(function (path) { return eligibleNoteSet.has(path); });
   }
-  if (stale.length > 0) {
-    var detail = 'Selected record(s) no longer eligible under the section period: ' + stale.join(', ');
-    logComposer('Generate rejected — stale selection: ' + detail);
-    return { ok: false, error: detail };
-  }
+  var parkedP = projectProjection.parked ? projectProjection.parked.projects : 0;
+  var parkedT = taskProjection.parked ? taskProjection.parked.tasks : 0;
+  var parkedN = noteProjection.parked ? noteProjection.parked.notes : 0;
+  logComposer('[Report Composer] parked selections ignored — projects=' + parkedP + ' tasks=' + parkedT + ' notes=' + parkedN);
+  lastGenerateSelection = { projectIds: result.selectedProjectIds.slice(), taskIds: result.selectedTaskIds.slice(), notePaths: result.selectedNotePaths.slice() };
 
   // Index full project records by identity for enrichment (value, currency).
   var projectById = new Map();
@@ -2612,6 +2668,9 @@ function generateReport() {
       reportRange: result.period
     },
     period: result.period,
+    selectedProjectIds: result.selectedProjectIds.slice(),
+    selectedTaskIds: result.selectedTaskIds.slice(),
+    selectedNotePaths: result.selectedNotePaths.slice(),
   };
 }
 
@@ -2995,9 +3054,9 @@ function returnToComposer() {
 
 // Build versioned report metadata frontmatter from current Composer state.
 // Shared contract between Save and Open.
-function buildReportFrontmatter() {
+function buildReportFrontmatter(overrideSelection) {
   var cfg = state.config;
-  var sel = state.selection;
+  var sel = overrideSelection || state.selection;
   var lines = [];
   lines.push('---');
   lines.push('report_version: 1');
@@ -3059,7 +3118,7 @@ function saveReport() {
   }
 
   // Build frontmatter from current Composer state
-  var frontmatter = buildReportFrontmatter();
+  var frontmatter = buildReportFrontmatter(lastGenerateSelection || undefined);
 
   // Strip any existing frontmatter from markdown to avoid duplicate blocks.
   // gen.buildMarkdown() may already include a frontmatter block; we replace it

@@ -12,8 +12,10 @@
     "validate:list": "node scripts/validate-aggregate.cjs --list",
     "e2e:report": "node scripts/e2e-report-sidebar.cjs",
     "e2e:c1": "node scripts/e2e-c1-modes.cjs",
+    "e2e:r1": "node scripts/e2e-r1-parked.cjs",
     "e2e:visual": "node scripts/e2e-visual.cjs",
-    "e2e": "npm run e2e:report && npm run e2e:c1 && npm run e2e:visual"
+    "e2e:sw": "node scripts/e2e-sw.cjs",
+    "e2e": "npm run e2e:report && npm run e2e:c1 && npm run e2e:r1 && npm run e2e:visual && npm run e2e:sw"
   },
   "devDependencies": {
     "playwright": "^1.66.0",

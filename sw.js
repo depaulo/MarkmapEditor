@@ -46,7 +46,7 @@ const LOCAL_APP_SHELL = [
   // renders the complete Release Notes and contextual Help surfaces.
   './css/release-notes.css',
   './css/contextual-help.css',
-  ./css/tokens.css,
+  './css/tokens.css',
   // Screen Layout runtime stylesheet. Loaded dynamically by script-loader.js
   // (appendStylesheet) — precached here so it is a deterministic release asset
   // instead of a stale-able runtime-cached copy (S4B device-testing finding).
