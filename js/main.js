@@ -13551,20 +13551,30 @@ function wireHtmlCloseButton() {
   log?.('HTML Preview close button wired');
 }
 
+function htmlReopenAllowed() {
+  try {
+    const V = globalThis.MME_VIEW_LAYOUT;
+    const cur = V?.getCurrentPreset?.();
+    const id = typeof cur === 'string' ? cur : cur?.id;
+    return id === 'review' || id === 'presentation';
+  } catch { return false; }
+}
+
 function updateHtmlPreviewButtons() {
   const edge = document.getElementById('btnHtmlEdgeOpen');
   const close = ensureHtmlCloseButton();
 
   const isOpen = isHtmlPreviewOpen();
+  const show = htmlReopenAllowed() && !isOpen;
 
   if (edge) {
     edge.textContent = '\u003c/\u003e';
     edge.setAttribute('aria-label', 'Open HTML Preview');
     edge.setAttribute('title', 'Open HTML Preview');
 
-    edge.hidden = true;
-    edge.style.display = 'none';
-    edge.setAttribute('aria-hidden', 'true');
+    edge.hidden = !show;
+    edge.style.display = show ? '' : 'none';
+    edge.setAttribute('aria-hidden', show ? 'false' : 'true');
   }
 
   if (close) {
@@ -13723,8 +13733,8 @@ window.addEventListener('resize', constrainHtmlControlsToPane);
 updateHtmlPreviewButtons();
 wireHtmlCloseButton();
 
-  // Disabled: HTML viewer now only opens via layout presets (Review/Presentation).
-  // document.getElementById('btnHtmlEdgeOpen')?.addEventListener('click', showHtmlPreview);
+  // HTML viewer reopen button only in Review/Presentation layouts when the pane is closed
+  document.getElementById('btnHtmlEdgeOpen')?.addEventListener('click', showHtmlPreview);
 
 // Editor visibility (hide/show) is now owned by js/editor/editor-visibility.js (R-SPLIT3).
 // The module wires editorBtnHide / btnEditorEdgeOpen itself (idempotent per

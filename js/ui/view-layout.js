@@ -627,6 +627,8 @@
     const prev = presetState.currentPresetId;
     presetState.currentPresetId = null;
     presetState.customized = false;
+    // Refresh edge-button visibility (HTML reopen in Review/Presentation).
+    try { globalThis.updateHtmlPreviewButtons?.(); } catch {}
     syncLayoutSelector();
     syncQuickEditButton();
     emit(null, 'preset-cleared');
@@ -736,6 +738,8 @@
       presetApplyDepth--; // always cleared, including on unexpected errors
     }
     refresh();
+    // Refresh edge-button visibility (HTML reopen in Review/Presentation).
+    try { globalThis.updateHtmlPreviewButtons?.(); } catch {}
     emit(null, 'preset');
     syncLayoutSelector();
     syncQuickEditButton();
