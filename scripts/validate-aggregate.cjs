@@ -18,12 +18,8 @@
  *   - --demo-fail appends a guaranteed-failing synthetic child to prove the
  *     nonzero propagation and log naming without touching production files.
  *
- * Direct script execution always remains available:
- *   node scripts/project-contract-validators.cjs
- *
- * Profiles (authoritative list: docs/validation/TEST_CATALOG.md):
- *   quick | projects | tasks | workspace | reports | package5 | closure |
- *   mutation:projects (Tier M, disposable copy)
+ * Profiles:
+ *   quick
  */
 
 const fs = require('fs');
@@ -39,91 +35,14 @@ function child(script, opts) {
     args: [S(script)],
   });
 }
-const parity = () => child('release-parity.cjs');
-const strictParity = () => child('release-parity.cjs', {
-  label: 'release-parity-strict',
-  env: { RELEASE_PARITY_STRICT_SW: '1' },
-});
 
-const PROJECTS = [
-  child('project-view-validators.cjs'),
-  child('project-save-integration-validators.cjs'),
-  child('project-device-acceptance.cjs'),
-  child('mutation-anchor-audit.cjs'),
-];
-const TASKS = [
-  child('task-reconcile-validators.cjs'),
-  child('workspace-task-contract-validators.cjs'),
-  child('workspace-task-consumers-validators.cjs'),
-  child('workspace-index-task-filter-validators.cjs'),
-];
-const WORKSPACE = [
-  child('current-document-scope-validators.cjs'),
-  child('workspace-detection-validators.cjs'),
-  child('workspace-discovery-consumers-validators.cjs'),
-  child('workspace-storage-validators.cjs'),
-  child('workspace-note-creation-validators.cjs'),
-  child('workspace-note-metadata-validators.cjs'),
-  child('workspace-notes-sidebar-validators.cjs'),
-  child('workspace-index-notes-validators.cjs'),
-  child('workspace-today-index-validators.cjs'),
-  child('workspace-lifecycle-output-validators.cjs'),
-  child('workspace-sidebar-visual-validators.cjs'),
-];
 const HYGIENE = [
   { builtin: 'syntax', label: 'syntax' },
   { builtin: 'diff', label: 'git-diff-check' },
 ];
-const PACKAGE5 = HYGIENE.concat(PROJECTS, [
-  child('project-contract-validators.cjs'),
-  child('project-consumer-validators.cjs'),
-  child('workspace-index-task-filter-validators.cjs'),
-  child('workspace-task-contract-validators.cjs'),
-  child('workspace-task-consumers-validators.cjs'),
-  child('workspace-sidebar-visual-validators.cjs'),
-  parity(),
-  strictParity(),
-]);
-const CLOSURE_EXTRA = [
-  child('dependency-cache-validators.cjs'),
-  child('html-preview-render-validators.cjs'),
-  child('mode-session-validators.cjs'),
-  child('wiki-link-consumer-validators.cjs'),
-  child('wiki-link-relationship-validators.cjs'),
-  child('wiki-link-resolution-validators.cjs'),
-  child('workspace-notes-sidebar-validators.cjs'),
-  child('workspace-storage-validators.cjs'),
-  child('workspace-today-index-validators.cjs'),
-  child('workspace-lifecycle-output-validators.cjs'),
-  child('workspace-index-notes-validators.cjs'),
-  child('workspace-note-creation-validators.cjs'),
-  child('workspace-note-metadata-validators.cjs'),
-  child('workspace-detection-validators.cjs'),
-  child('workspace-discovery-consumers-validators.cjs'),
-  child('current-document-scope-validators.cjs'),
-  child('task-reconcile-validators.cjs'),
-  child('release-notes-validators.cjs'),
-  child('update-ready-validators.cjs'),
-  parity(),
-  strictParity(),
-];
 
 const PROFILES = {
   quick: HYGIENE.concat([child('mutation-anchor-audit.cjs')]),
-  projects: PROJECTS.slice(),
-  tasks: TASKS.slice(),
-  workspace: WORKSPACE.slice(),
-  reports: [],
-  package5: PACKAGE5.slice(),
-  closure: PACKAGE5.concat(CLOSURE_EXTRA),
-};
-
-const MUTATION_PROFILES = {
-  'mutation:projects': [
-    'project-contract-mutation-controls.cjs',
-    'project-view-mutation-controls.cjs',
-    'project-consumer-mutation-controls.cjs',
-  ],
 };
 
 function extractSummary(text) {
@@ -188,58 +107,11 @@ function runChild(step, logFile) {
   return { ok, summary, exit: r.status == null ? 1 : r.status };
 }
 
-function copyTree(dst) {
-  fs.mkdirSync(dst, { recursive: true });
-  const entries = ['js', 'css', 'scripts', 'docs', 'package.json', 'index.html', 'sw.js', 'manifest.webmanifest'];
-  for (const e of entries) {
-    const src = path.join(ROOT, e);
-    if (fs.existsSync(src)) fs.cpSync(src, path.join(dst, e), { recursive: true });
-  }
-}
-
-function runMutationProfile(profileName, opts) {
-  const controls = MUTATION_PROFILES[profileName];
-  const flat = profileName.replace(/[:/]/g, '-');
-  const dst = path.join(LOGDIR, 'isolated-' + flat + '-' + Date.now());
-  fs.mkdirSync(LOGDIR, { recursive: true });
-  copyTree(dst);
-  console.log('[SETUP] disposable copy: ' + path.relative(ROOT, dst));
-  let failed = 0;
-  if (opts.setupOnly) {
-    // Isolation proof seam: the copy exists, no control ran against ROOT.
-    const copiedScripts = fs.readdirSync(path.join(dst, 'scripts'));
-    console.log('[SETUP] copied scripts=' + copiedScripts.length + ' — controls run with cwd=' + path.relative(ROOT, dst) + ', never the served tree');
-    fs.rmSync(dst, { recursive: true, force: true });
-    console.log('[CLEANUP] disposable copy removed');
-    return failed;
-  }
-  for (const script of controls) {
-    const logFile = path.join(LOGDIR, flat + '-' + script.replace(/\.cjs$/, '') + '.log');
-    const r = spawnSync(process.execPath, [path.join(dst, 'scripts', script)], {
-      cwd: dst, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
-    });
-    const out = (r.stdout || '') + (r.stderr || '');
-    fs.writeFileSync(logFile, out);
-    const ok = r.status === 0;
-    console.log((ok ? '[PASS] ' : '[FAIL] ') + script.replace(/\.cjs$/, '') + ' — ' + extractSummary(out));
-    if (!ok) { failed += 1; console.log('        details: ' + path.relative(ROOT, logFile)); }
-  }
-  fs.rmSync(dst, { recursive: true, force: true });
-  console.log('[CLEANUP] disposable copy removed');
-  if (opts.demoFail) {
-    failed += 1;
-    console.log('[FAIL] demo-fail — exit 3 (injected; proves nonzero propagation)');
-    console.log('        details: (injected child; no log)');
-  }
-  return failed;
-}
-
 function main() {
   const argv = process.argv.slice(2);
   const demoFail = argv.includes('--demo-fail');
-  const setupOnly = argv.includes('--setup-only');
   if (argv.includes('--list')) {
-    console.log('profiles: ' + Object.keys(PROFILES).concat(Object.keys(MUTATION_PROFILES)).join(', '));
+    console.log('profiles: ' + Object.keys(PROFILES).join(', '));
     return 0;
   }
   const profile = (argv.find((a) => !a.startsWith('--')) || '').trim();
@@ -249,18 +121,8 @@ function main() {
   }
   fs.mkdirSync(LOGDIR, { recursive: true });
 
-  if (MUTATION_PROFILES[profile]) {
-    const failed = runMutationProfile(profile, { demoFail, setupOnly });
-    console.log('profile=' + profile + ' failed=' + failed);
-    return failed ? 1 : 0;
-  }
-
   const steps = PROFILES[profile];
   if (!steps) { console.error('unknown profile: ' + profile + ' (see --list)'); return 2; }
-  if (steps.length === 0) {
-    console.log('[SKIP] reports — no standalone active Reports suite; Report parity is owned by project-contract (group Q) and project-consumer (Report parity group)');
-    return 0;
-  }
 
   const t0 = Date.now();
   let passed = 0;

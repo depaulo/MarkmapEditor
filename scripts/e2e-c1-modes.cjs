@@ -1,6 +1,5 @@
-const { chromium } = require('playwright');
+const { openApp } = require('./lib/browser.cjs');
 const fs = require('fs'); const path = require('path');
-const APP = (process.env.MME_APP_URL || 'http://127.0.0.1:8000/') + '?mme-fixture=projects-review';
 const OUT = path.join(__dirname, '..', '.validation', 'evidence');
 fs.mkdirSync(OUT, { recursive: true });
 let fails = 0;
@@ -8,11 +7,7 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
 
 (async () => {
   // — a. Fresh context: #grpContext hidden, dataset.appContext === 'journal'
-  const browser = await chromium.launch({ headless: true });
-  const ctxA = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1280, height: 800 } });
-  const pageA = await ctxA.newPage();
-  const errorsA = []; pageA.on('pageerror', (e) => errorsA.push(e.message));
-  await pageA.goto(APP);
+  const { browser: browserA, context: ctxA, page: pageA, errors: errorsA } = await openApp('?mme-fixture=projects-review');
   await pageA.waitForSelector('#workspaceReportPanel', { state: 'attached', timeout: 20000 });
   await pageA.waitForTimeout(1500);
   for (const s of ['#btnWelcomeContinue', '#btnWelcomeClose']) {
@@ -22,13 +17,11 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   const appContextDataset = await pageA.evaluate(() => document.documentElement.dataset.appContext || '');
   check('a #grpContext hidden', !grpContextVisible, grpContextVisible);
   check('a dataset.appContext === journal', appContextDataset === 'journal', appContextDataset);
-  await browser.close();
+  await browserA.close();
   // — b. Stored 'slides' → redirected to journal
-  const ctxB = await chromium.launch({ headless: true });
-  const pageB = await ctxB.newPage();
-  await pageB.addInitScript(() => localStorage.setItem('markmap:appContext', 'slides'));
-  const errorsB = []; pageB.on('pageerror', (e) => errorsB.push(e.message));
-  await pageB.goto(APP);
+  const { browser: browserB, context: ctxB, page: pageB, errors: errorsB } = await openApp('?mme-fixture=projects-review', {
+    initScript: () => localStorage.setItem('markmap:appContext', 'slides')
+  });
   await pageB.waitForSelector('#workspaceReportPanel', { state: 'attached', timeout: 20000 });
   await pageB.waitForTimeout(1500);
   for (const s of ['#btnWelcomeContinue', '#btnWelcomeClose']) {
@@ -40,13 +33,11 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   check('b dataset.appContext === journal', slidesCtx === 'journal', slidesCtx);
   check('b localStorage === journal', slidesStorage === 'journal', slidesStorage);
   check('b #btnTemplatesPandoc not visible', !pandocBtnVisible, pandocBtnVisible);
-  await ctxB.close();
+  await browserB.close();
   // — c. Stored 'editor' → redirected to journal
-  const ctxC = await chromium.launch({ headless: true });
-  const pageC = await ctxC.newPage();
-  await pageC.addInitScript(() => localStorage.setItem('markmap:appContext', 'editor'));
-  const errorsC = []; pageC.on('pageerror', (e) => errorsC.push(e.message));
-  await pageC.goto(APP);
+  const { browser: browserC, context: ctxC, page: pageC, errors: errorsC } = await openApp('?mme-fixture=projects-review', {
+    initScript: () => localStorage.setItem('markmap:appContext', 'editor')
+  });
   await pageC.waitForSelector('#workspaceReportPanel', { state: 'attached', timeout: 20000 });
   await pageC.waitForTimeout(1500);
   for (const s of ['#btnWelcomeContinue', '#btnWelcomeClose']) {
@@ -56,12 +47,9 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   const editorStorage = await pageC.evaluate(() => localStorage.getItem('markmap:appContext'));
   check('c dataset.appContext === journal', editorCtx === 'journal', editorCtx);
   check('c localStorage === journal', editorStorage === 'journal', editorStorage);
-  await ctxC.close();
+  await browserC.close();
   // — d. #btnHtmlEdgeOpen not visible; #htmlPane not displayed at boot
-  const ctxD = await chromium.launch({ headless: true });
-  const pageD = await ctxD.newPage();
-  const errorsD = []; pageD.on('pageerror', (e) => errorsD.push(e.message));
-  await pageD.goto(APP);
+  const { browser: browserD, context: ctxD, page: pageD, errors: errorsD } = await openApp('?mme-fixture=projects-review');
   await pageD.waitForSelector('#workspaceReportPanel', { state: 'attached', timeout: 20000 });
   await pageD.waitForTimeout(1500);
   for (const s of ['#btnWelcomeContinue', '#btnWelcomeClose']) {
@@ -74,12 +62,9 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   });
   check('d #btnHtmlEdgeOpen not visible', !edgeVisible, edgeVisible);
   check('d #htmlPane not displayed at boot', htmlPaneDisplayed === false, htmlPaneDisplayed);
-  await ctxD.close();
+  await browserD.close();
   // — e. Layout Review → #htmlPane visible; close → hidden; #btnHtmlEdgeOpen still hidden
-  const ctxE = await chromium.launch({ headless: true });
-  const pageE = await ctxE.newPage();
-  const errorsE = []; pageE.on('pageerror', (e) => errorsE.push(e.message));
-  await pageE.goto(APP);
+  const { browser: browserE, context: ctxE, page: pageE, errors: errorsE } = await openApp('?mme-fixture=projects-review');
   await pageE.waitForSelector('#workspaceReportPanel', { state: 'attached', timeout: 20000 });
   await pageE.waitForTimeout(1500);
   for (const s of ['#btnWelcomeContinue', '#btnWelcomeClose']) {
@@ -91,22 +76,19 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
     const el = document.getElementById('htmlPane');
     return el ? el.style.display === 'block' : null;
   });
-  const edgeStillHidden = await pageE.locator('#btnHtmlEdgeOpen').isVisible();
   check('e #htmlPane visible after review preset', htmlVisible === true, htmlVisible);
   await pageE.click('#btnHtmlClose'); await pageE.waitForTimeout(400);
-  const htmlHiddenAfterClose = await pageE.evaluate(() => {
+  const edgeVisibleAfterClose = await pageE.locator('#btnHtmlEdgeOpen').isVisible();
+  check('e #btnHtmlEdgeOpen visible after close', edgeVisibleAfterClose === true, edgeVisibleAfterClose);
+  await pageE.click('#btnHtmlEdgeOpen'); await pageE.waitForTimeout(400);
+  const htmlVisibleAfterEdgeClick = await pageE.evaluate(() => {
     const el = document.getElementById('htmlPane');
-    return el ? el.style.display !== 'block' : null;
+    return el ? el.style.display === 'block' : null;
   });
-  check('e #htmlPane hidden after close', htmlHiddenAfterClose === true, htmlHiddenAfterClose);
-  const edgeStillHidden2 = await pageE.locator('#btnHtmlEdgeOpen').isVisible();
-  check('e #btnHtmlEdgeOpen still hidden', !edgeStillHidden2, edgeStillHidden2);
-  await ctxE.close();
+  check('e #htmlPane visible after edge click', htmlVisibleAfterEdgeClick === true, htmlVisibleAfterEdgeClick);
+  await browserE.close();
   // — f. Welcome: mode-editor and mode-slides cards hidden; mode-journal visible
-  const ctxF = await chromium.launch({ headless: true });
-  const pageF = await ctxF.newPage();
-  const errorsF = []; pageF.on('pageerror', (e) => errorsF.push(e.message));
-  await pageF.goto(APP);
+  const { browser: browserF, context: ctxF, page: pageF, errors: errorsF } = await openApp('?mme-fixture=projects-review');
   await pageF.waitForSelector('#workspaceReportPanel', { state: 'attached', timeout: 20000 });
   await pageF.waitForTimeout(1500);
   const editorCardVisible = await pageF.locator('[data-help-topic="mode-editor"]').isVisible();
@@ -115,12 +97,9 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   check('f mode-editor card hidden', !editorCardVisible, editorCardVisible);
   check('f mode-slides card hidden', !slidesCardVisible, slidesCardVisible);
   check('f mode-journal card visible', journalCardVisible === true, journalCardVisible);
-  await ctxF.close();
+  await browserF.close();
   // — g. Sidebar Report panel: expand, select month → badge Last 1 month
-  const ctxG = await chromium.launch({ headless: true });
-  const pageG = await ctxG.newPage();
-  const errorsG = []; pageG.on('pageerror', (e) => errorsG.push(e.message));
-  await pageG.goto(APP);
+  const { browser: browserG, context: ctxG, page: pageG, errors: errorsG } = await openApp('?mme-fixture=projects-review');
   await pageG.waitForSelector('#workspaceReportPanel', { state: 'attached', timeout: 20000 });
   await pageG.waitForTimeout(1500);
   for (const s of ['#btnWelcomeContinue', '#btnWelcomeClose']) {
@@ -131,7 +110,7 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   await pageG.selectOption('#reportPeriodPreset', 'month');
   const badge = await pageG.evaluate(() => document.getElementById('workspaceReportBadge').textContent);
   check('g badge Last 1 month', badge === 'Last 1 month', badge);
-  await ctxG.close();
+  await browserG.close();
   // — h. No page errors across all contexts
   const allErrors = [...errorsA, ...errorsB, ...errorsC, ...errorsD, ...errorsE, ...errorsF, ...errorsG];
   check('h no page errors', allErrors.length === 0, allErrors);

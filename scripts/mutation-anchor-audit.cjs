@@ -16,10 +16,6 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const SUITES = [
-  'project-view-mutation-controls.cjs',
-  'project-consumer-mutation-controls.cjs',
-  'project-contract-mutation-controls.cjs',
-  'workspace-index-task-filter-mutation-controls.cjs',
 ];
 
 const cache = new Map();

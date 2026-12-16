@@ -1,17 +1,12 @@
-const { chromium } = require('playwright');
+const { openApp } = require('./lib/browser.cjs');
 const fs = require('fs'); const path = require('path');
-const APP = (process.env.MME_APP_URL || 'http://127.0.0.1:8000/') + '?mme-fixture=projects-review';
 const OUT = path.join(__dirname, '..', '.validation', 'evidence');
 fs.mkdirSync(OUT, { recursive: true });
 let fails = 0;
 const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} — ${JSON.stringify(got)}`); if (!ok) fails++; };
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
-  const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1280, height: 800 } });
-  const page = await ctx.newPage();
-  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(APP);
+  const { browser, context, page, errors } = await openApp('?mme-fixture=projects-review');
   await page.waitForSelector('#workspaceReportPanel', { state: 'attached', timeout: 20000 });
   await page.waitForTimeout(1500);
   for (const s of ['#btnWelcomeContinue', '#btnWelcomeClose']) {

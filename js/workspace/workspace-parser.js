@@ -1180,11 +1180,11 @@
     // 3. compact inline
     {
       const projects = parseProjects(
-        'Project: ByteDance CCTV, Value: 50000, Currency: usd, Order: 26q4',
+        'Project: Customer B CCTV, Value: 50000, Currency: usd, Order: 26q4',
         ctx
       );
       check('inline count', projects.length, 1);
-      check('inline name', projects[0]?.name, 'ByteDance CCTV');
+      check('inline name', projects[0]?.name, 'Customer B CCTV');
       check('inline value', projects[0]?.value, 50000);
       check('inline currency', projects[0]?.currency, 'USD');
       check('inline order canonical', projects[0]?.expectedOrder?.canonical, '2026-Q4');
@@ -1194,7 +1194,7 @@
     // 4. multiline
     {
       const text = [
-        'Project: ByteDance CCTV',
+        'Project: Customer B CCTV',
         'Value: 50000',
         'Currency: USD',
         'Order: 26Q4',
@@ -1204,7 +1204,7 @@
       ].join('\n');
       const projects = parseProjects(text, ctx);
       check('multiline count', projects.length, 1);
-      check('multiline name', projects[0]?.name, 'ByteDance CCTV');
+      check('multiline name', projects[0]?.name, 'Customer B CCTV');
       check('multiline value', projects[0]?.value, 50000);
       check('multiline currency', projects[0]?.currency, 'USD');
       check('multiline order', projects[0]?.expectedOrder?.canonical, '2026-Q4');
@@ -1220,7 +1220,7 @@
     // 5. bullet-pair
     {
       const text = [
-        'Project: Alibaba Expansion',
+        'Project: Customer A Expansion',
         '',
         '- Value: 80000',
         '- Currency: USD',

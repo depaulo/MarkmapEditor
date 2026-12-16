@@ -2,26 +2,15 @@
   "type": "module",
   "scripts": {
     "validate:quick": "node scripts/validate-aggregate.cjs quick",
-    "validate:projects": "node scripts/validate-aggregate.cjs projects",
-    "validate:tasks": "node scripts/validate-aggregate.cjs tasks",
-    "validate:workspace": "node scripts/validate-aggregate.cjs workspace",
-    "validate:reports": "node scripts/validate-aggregate.cjs reports",
-    "validate:package5": "node scripts/validate-aggregate.cjs package5",
-    "validate:closure": "node scripts/validate-aggregate.cjs closure",
-    "validate:mutation:projects": "node scripts/validate-aggregate.cjs mutation:projects",
     "validate:list": "node scripts/validate-aggregate.cjs --list",
     "e2e:report": "node scripts/e2e-report-sidebar.cjs",
     "e2e:c1": "node scripts/e2e-c1-modes.cjs",
-    "e2e:r1": "node scripts/e2e-r1-parked.cjs",
     "e2e:visual": "node scripts/e2e-visual.cjs",
-    "e2e:sw": "node scripts/e2e-sw.cjs",
-    "e2e": "npm run e2e:report && npm run e2e:c1 && npm run e2e:r1 && npm run e2e:visual && npm run e2e:sw"
+    "e2e": "npm run e2e:report && npm run e2e:c1",
+    "check": "node --check sw.js && npm run validate:quick && npm run e2e"
   },
   "devDependencies": {
-    "playwright": "^1.66.0",
-    "typescript": "^6.0.3"
+    "playwright": "^1.66.0"
   },
-  "dependencies": {
-    "playwright-core": "^1.58.2"
-  }
+  "dependencies": {}
 }

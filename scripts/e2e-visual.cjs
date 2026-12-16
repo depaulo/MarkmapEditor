@@ -1,8 +1,7 @@
-const { chromium } = require('playwright');
+const { openApp } = require('./lib/browser.cjs');
 const fs = require('fs');
 const path = require('path');
 
-const APP = (process.env.MME_APP_URL || 'http://127.0.0.1:8000/') + '?mme-fixture=projects-review';
 const TAG = process.env.MME_SHOT_TAG || 'after';
 const OUT = path.join(__dirname, '..', '.validation', 'evidence', 'visual', TAG);
 fs.mkdirSync(OUT, { recursive: true });
@@ -41,16 +40,10 @@ async function closeOverlays(page) {
 
 async function runOne(scheme, vp) {
   const contextName = `${scheme}-${vp.name}`;
-  const ctx = await chromium.launch({ headless: true });
-  const browser = await ctx.newContext({
-    serviceWorkers: 'block',
-    colorScheme: scheme,
+  const { browser, context, page, errors } = await openApp('?mme-fixture=projects-review', {
     viewport: { width: vp.width, height: vp.height },
+    colorScheme: scheme,
   });
-  const page = await browser.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(APP);
   await page.waitForSelector('#workspaceReportPanel', { state: 'attached', timeout: 20000 });
   await page.waitForTimeout(1500);
   for (const s of ['#btnWelcomeContinue', '#btnWelcomeClose']) {
@@ -165,8 +158,8 @@ async function runOne(scheme, vp) {
     check(`f ${contextName} no page errors`, errors.length === 0, errors);
   }
 
+  await context.close();
   await browser.close();
-  await ctx.close();
 }
 
 (async () => {

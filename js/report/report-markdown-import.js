@@ -349,7 +349,7 @@
       '',
       '## Template Fields',
       '',
-      '{{customer}}: Alibaba',
+      '{{customer}}: Customer A',
       '{{region}}:',
       '{{ali summary}}: Manual account update',
       '{{customer decision}}:',
@@ -382,7 +382,7 @@
       '',
       '## Template Fields',
       '',
-      '{{ Customer }}: Alibaba',
+      '{{ Customer }}: Customer A',
       '{{ali   summary}}: Manual account summary',
       '{{regional risk}}:',
     ].join('\n');
@@ -428,7 +428,7 @@
 
     // --- 16. Template Fields extraction ---
     check('16 template fields heading preserved', real.sections.some((s) => s.id === 'template fields'), true);
-    check('16b template field extracted', real.fields.customer?.value, 'Alibaba');
+    check('16b template field extracted', real.fields.customer?.value, 'Customer A');
 
     // --- 17. custom token field ---
     check('17 custom token field', real.fields['ali summary']?.value, 'Manual account update');
@@ -439,7 +439,7 @@
 
     // --- 19. token case normalization ---
     check('19 token key normalized', imported.fields.customer?.key, 'customer');
-    check('19b token value read', imported.fields.customer?.value, 'Alibaba');
+    check('19b token value read', imported.fields.customer?.value, 'Customer A');
 
     // --- 20. repeated-space normalization ---
     check('20 repeated space normalized', imported.fields['ali summary']?.token, '{{ali summary}}');
