@@ -317,6 +317,35 @@ Markdown is the source of truth · archive instead of delete · hidden frontmatt
 
 ---
 
+## Additions (16 Dec 2026) — improvements found in Repomix 35
+
+### Before 1.0 (small, high value)
+- UX: emoji icons render as empty boxes on systems without emoji fonts → SVG icons (V2).
+- UX: top bar 11 controls → [doc name · saved dot] [Edit|Read|Map] [Save · Export · theme · ⋯] (V2).
+- UX: Report Composer section header has two stacked checkboxes ("Projects (0)" +
+  "Use global period") → one include switch + a small "Period: global ▾" chip (R2).
+- UX: "Period preset" label misaligned; zoom control larger than actions; navigator all bold (R2/V5).
+- UX: Today / New Note are big full-width buttons → compact action row (S1/V3).
+- UX: Empty states with one action ("No projects in this period · Change period").
+- UX: Keyboard: Ctrl/Cmd+S Save, Ctrl/Cmd+E Edit/Read toggle, Esc closes overlays.
+- UX: Unsaved-changes guard on tab close (beforeunload) if not already present.
+- Test fixture: add one dated project in the current year, one done task with a completion
+  date, and one dated note, so Report/period behavior can be smoke-tested (R2).
+- Code: shared escape helper (10 copies of escapeHtml, 3 of escapeAttr) — replace where touched.
+- Code: replace empty `catch {}` with a logged catch in files touched by an ACT.
+- Code: pin + vendor CDN libraries (offline S22, deterministic) (H1).
+- Code: dev mode — skip service-worker registration on localhost/*.app.github.dev unless
+  `?sw=1`, so fixes are visible without "Update on reload" (H1).
+
+### After 1.0
+- 1.1: Compact capture preset; report styles + HTML export + presets; workspace context
+  export for AI; Back-to-top; remembered sidebar collapse.
+- 1.2: Groups V1 from "<group> - <name>"; compare with previous report; report health
+  check (projects without stage, empty tasks) with links to fix.
+- 1.x: read-only "Ask your workspace" (ADR first: keys and data).
+- 2.0: AI edits as approved diffs; @ attribute layer; Highlights + Reminders; Draw.io
+  internal; Reveal.js "Present"; ES modules; split main.js; CSS px → tokens everywhere.
+
 ## 10. What to do next (in order)
 
 1. Commit + tag the accepted period/zoom fix; commit this roadmap as `docs/ROADMAP.md`.

@@ -101,22 +101,22 @@ report: {
 
 ## Highlights
 
-### Alibaba
+### Customer A
 
 - Item 1
 - Item 2
 
-### ByteDance
+### Customer B
 
 - Item 1
 
-### Tencent
+### Customer C
 
 - Item 1
 
 ## Projects
 
-### Alibaba
+### Customer A
 
 #### Brasil
 
@@ -377,22 +377,22 @@ Example:
 
 ## Highlights
 
-### Alibaba
+### Customer A
 
 - Forecast updated
 - Brazil Phase 1 under discussion
 
-### ByteDance
+### Customer B
 
 - Workshop completed
 
-### Tencent
+### Customer C
 
 - Commercial discussion opened
 
 ## Projects
 
-### Alibaba
+### Customer A
 
 #### Brasil
 
@@ -416,7 +416,7 @@ Period:
 Comments:
 Scope under review
 
-### ByteDance
+### Customer B
 
 #### México
 
@@ -430,7 +430,7 @@ Period:
 Comments:
 Initial alignment required
 
-### Tencent
+### Customer C
 
 #### SOLA
 
@@ -975,9 +975,9 @@ Important:
 - Parse projects from Markdown
 - Generate rows from project hierarchy
 - Support company sections:
-    - Alibaba
-    - ByteDance
-    - Tencent
+    - Customer A
+    - Customer B
+    - Customer C
 
 ## v0.9 - Timeline / Gantt Rendering
 
