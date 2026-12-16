@@ -37,6 +37,8 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   check('d fixed clears message', v.status === '', v);
 
   await page.click('[data-action=open-report-composer]'); await page.waitForTimeout(300);
+  // Dismiss fixture banner if present (intercepts clicks at top: 80px)
+  await page.evaluate(() => { const b = document.getElementById('mmeFixtureBanner'); if (b) b.remove(); });
   await page.selectOption('#reportComposerPeriodPreset', 'year'); await page.waitForTimeout(100);
   const z = () => page.locator('.reportComposerZoomVal').textContent();
   await page.click('[data-action=configure-zoom-reset]'); const z0 = await z();
@@ -57,7 +59,7 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   });
   check('f Help opens on Reports', !!help && help.visible && help.reports, help);
   await page.evaluate(() => window.hideHelpOverlay?.()); await page.waitForTimeout(400);
-  await page.click('#btnReleaseNotes'); await page.waitForTimeout(800);
+  await page.click('#mmeMoreBtn'); await page.click('[data-mme-item=release-notes]'); await page.waitForTimeout(800);
   const topEntryVersion = await page.locator('.releaseEntryVersion').first().textContent();
   check('h Release Notes top entry = 0.9.3', topEntryVersion === '0.9.3', topEntryVersion);
   check('no page errors', errors.length === 0, errors);

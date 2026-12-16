@@ -51,12 +51,17 @@ const LOCAL_APP_SHELL = [
   // (appendStylesheet) — precached here so it is a deterministic release asset
   // instead of a stale-able runtime-cached copy (S4B device-testing finding).
   './css/view-layout.css',
+  // V2 — top bar stylesheet.
+  './css/topbar.css',
   './js/navigation/navigation-history.js',
   './js/main.js',
   './js/app/script-loader.js',
   // Screen Layout pane registry. Loaded dynamically by script-loader.js before
   // main.js so MME_VIEW_LAYOUT exists when pane adapters register.
   './js/ui/view-layout.js',
+  // V2 — local SVG icons + top bar.
+  './js/ui/icons.js',
+  './js/ui/topbar.js',
   './js/ui/welcome.js',
 
   './js/ui/help.js',

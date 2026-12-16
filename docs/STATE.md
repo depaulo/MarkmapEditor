@@ -4,7 +4,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 ## Now
 - Version: 0.9.3 (sw.js APP_VERSION `markmap-journal-pwa-0.9.3-report-period-sync`)
 - Branch: development · last accepted tag: accepted/c1
-- Active ACT: docs/acts/V2-icons-topbar.md
+- Active ACT: docs/acts/V2-topbar.md
 - Status: PLANNED
 
 ## Next ACTs (in order)

@@ -195,5 +195,9 @@ function appendStylesheet(href) {
   // by the Workspace open boundary.
   appendScript('./js/workspace/fixture-loader.js');
 
+  // V2 — local SVG icons + top bar (re-composes #toolbar; loaded last).
+  appendScript('./js/ui/icons.js');
+  appendScript('./js/ui/topbar.js');
+
 })();
 

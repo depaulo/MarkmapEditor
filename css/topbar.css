@@ -1,0 +1,161 @@
+/* MarkmapEditor — top bar (V2). Uses tokens from css/tokens.css. */
+#toolbar.mmeTopbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--mme-surface);
+  border-bottom: 1px solid var(--mme-border);
+  flex-wrap: nowrap;
+  overflow: visible;
+  font-family: var(--mme-font-sans);
+}
+#toolbar.mmeTopbar .mme-icon { width: 16px; height: 16px; flex: none; }
+.mmeVisuallyHidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; margin: 0 !important; padding: 0 !important;
+}
+#mmeLegacyControls[hidden] { display: none !important; }
+
+/* Left: logo · workspace / document · dot */
+#toolbar.mmeTopbar .mmeTbLeft { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 0; }
+#toolbar.mmeTopbar .mmeTbLogo {
+  width: 26px; height: 26px; border-radius: 7px; flex: none;
+  display: grid; place-items: center; font-weight: 700; font-size: 13px;
+  background: var(--mme-accent); color: var(--mme-on-accent);
+}
+#toolbar.mmeTopbar .mmeTbDoc { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#toolbar.mmeTopbar .mmeTbWs { color: var(--mme-muted); font-size: var(--mme-fs-ui); white-space: nowrap; flex: none; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; }
+#toolbar.mmeTopbar .mmeTbName { font-weight: 600; font-size: var(--mme-fs-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; color: var(--mme-text); }
+#toolbar.mmeTopbar .mmeTbDot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--mme-success); }
+#toolbar.mmeTopbar .mmeTbDot[data-state='dirty'] { background: var(--mme-warning); }
+#toolbar.mmeTopbar .mmeTbDot[data-state='stale'] { background: var(--mme-danger); }
+#toolbar.mmeTopbar .mmeTbFlash {
+  font-size: var(--mme-fs-meta); color: var(--mme-muted); white-space: nowrap;
+  background: var(--mme-subtle); border-radius: var(--mme-radius-pill); padding: 1px 8px;
+}
+#toolbar.mmeTopbar .mmeTbFlash[hidden] { display: none; }
+
+/* Center: Edit | Read | Map */
+#toolbar.mmeTopbar .mmeTbCenter { flex: none; display: flex; justify-content: center; }
+#toolbar.mmeTopbar .mmeSeg {
+  display: inline-flex; padding: 2px; gap: 2px;
+  background: var(--mme-subtle); border: 1px solid var(--mme-border); border-radius: 8px;
+}
+#toolbar.mmeTopbar .mmeSeg button {
+  border: 0; background: transparent; color: var(--mme-muted);
+  height: 28px; padding: 0 12px; border-radius: 6px; cursor: pointer;
+  font: inherit; font-size: var(--mme-fs-ui);
+}
+#toolbar.mmeTopbar .mmeSeg button:hover { color: var(--mme-text); }
+#toolbar.mmeTopbar .mmeSeg button[aria-pressed='true'] {
+  background: var(--mme-surface); color: var(--mme-text); font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* Right: Layout · Export · ⋯ · Save */
+#toolbar.mmeTopbar .mmeTbRight { display: flex; align-items: center; gap: 4px; flex: 1 1 0; justify-content: flex-end; }
+#toolbar.mmeTopbar .mmeTbRight .btnGroup { display: flex; align-items: center; gap: 0; }
+#toolbar.mmeTopbar #mmeLayoutBtn,
+#toolbar.mmeTopbar #btnExportMenu,
+#toolbar.mmeTopbar .mmeIconBtn {
+  height: 32px; min-width: 32px; padding: 0 8px; border-radius: 8px;
+  border: 0; background: transparent; color: var(--mme-muted); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; font-size: var(--mme-fs-ui);
+}
+#toolbar.mmeTopbar #mmeLayoutBtn:hover,
+#toolbar.mmeTopbar #btnExportMenu:hover,
+#toolbar.mmeTopbar .mmeIconBtn:hover,
+#toolbar.mmeTopbar .mmeIconBtn[aria-expanded='true'],
+#toolbar.mmeTopbar #mmeLayoutBtn[aria-expanded='true'] { background: var(--mme-subtle); color: var(--mme-text); }
+
+/* Layout button: view-layout.js rewrites its text ("Layout · Review");
+   keep the text for screen readers, show icon + "Layout" visually. */
+#toolbar.mmeTopbar #mmeLayoutBtn { font-size: 0; }
+#toolbar.mmeTopbar #mmeLayoutBtn::before {
+  content: ''; width: 16px; height: 16px; background: currentColor;
+  -webkit-mask: var(--mme-icon-layout) center / 16px 16px no-repeat;
+  mask: var(--mme-icon-layout) center / 16px 16px no-repeat;
+}
+#toolbar.mmeTopbar #mmeLayoutBtn::after { content: 'Layout'; font-size: var(--mme-fs-ui); }
+#toolbar.mmeTopbar {
+  --mme-icon-layout: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h18v16H3zM9 4v16M15 4v16'/%3E%3C/svg%3E");
+}
+
+#toolbar.mmeTopbar #btnSave.mmeTbSave {
+  height: 32px; padding: 0 12px; border-radius: 8px; border: 0; margin-left: 4px;
+  background: var(--mme-accent); color: var(--mme-on-accent);
+  display: inline-flex; align-items: center; gap: 6px;
+  font: inherit; font-size: var(--mme-fs-ui); font-weight: 600; cursor: pointer; width: auto;
+}
+#toolbar.mmeTopbar #btnSave.mmeTbSave:hover { background: var(--mme-accent-hover); }
+
+/* ⋯ menu */
+.mmeMoreMenu {
+  position: fixed; z-index: 30000; min-width: 232px;
+  background: var(--mme-raised); color: var(--mme-text);
+  border: 1px solid var(--mme-border); border-radius: var(--mme-radius-card);
+  box-shadow: var(--mme-shadow); padding: 6px;
+  font-family: var(--mme-font-sans); font-size: var(--mme-fs-ui);
+}
+.mmeMoreMenu[hidden] { display: none; }
+.mmeMoreMenu .mme-icon { width: 16px; height: 16px; flex: none; color: var(--mme-muted); }
+.mmeMenuSec {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--mme-muted); padding: 4px 8px 2px;
+}
+.mmeMenuSep { height: 1px; background: var(--mme-border); margin: 5px 2px; }
+.mmeMenuItem {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  border: 0; background: transparent; color: inherit; text-align: left;
+  padding: 7px 8px; border-radius: var(--mme-radius-control); cursor: pointer; font: inherit;
+}
+.mmeMenuItem:hover, .mmeMenuItem:focus-visible { background: var(--mme-hover); }
+.mmeMenuLabel { flex: 1; }
+.mmeMenuKb { font-size: 11px; color: var(--mme-muted); }
+.mmeMenuTheme { display: flex; gap: 4px; padding: 2px 6px 4px; }
+.mmeMenuTheme button {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  border: 1px solid var(--mme-border); background: var(--mme-subtle); color: var(--mme-text);
+  border-radius: var(--mme-radius-control); padding: 4px 0; font: inherit; font-size: 12px; cursor: pointer;
+}
+.mmeMenuTheme button .mme-icon { width: 14px; height: 14px; }
+.mmeMenuTheme button[aria-pressed='true'] { border-color: var(--mme-accent); color: var(--mme-accent); font-weight: 600; }
+.mmeMenuTheme button[aria-pressed='true'] .mme-icon { color: var(--mme-accent); }
+
+/* Static icons in overlays / sidebar */
+.mme-icon { vertical-align: middle; }
+#btnOpenWorkspace .workspaceIcon, #btnJournalToday .workspaceIcon, #btnNewConcept .workspaceIcon {
+  display: inline-flex; align-items: center; color: var(--mme-muted);
+}
+
+.mmeMoreMenu .mmeNarrowOnly { display: none; }
+
+/* Narrow / phone */
+@media (max-width: 720px) {
+  #toolbar.mmeTopbar { gap: 6px; padding: 6px 8px; }
+  #toolbar.mmeTopbar .mmeTbWs,
+  #toolbar.mmeTopbar .mmeTbFlash,
+  #toolbar.mmeTopbar .mmeTbSaveLabel { display: none; }
+  #toolbar.mmeTopbar #mmeLayoutBtn::after { content: none; }
+  #toolbar.mmeTopbar .mmeSeg button { padding: 0 8px; }
+  #toolbar.mmeTopbar #btnSave.mmeTbSave { padding: 0 9px; }
+}
+@media (max-width: 480px) {
+  /* Hide only the buttons: their fixed menus live inside these groups. */
+  #toolbar.mmeTopbar #mmeLayoutBtn,
+  #toolbar.mmeTopbar #btnExportMenu { display: none; }
+  .mmeMoreMenu .mmeNarrowOnly { display: flex; }
+}
+@media (max-width: 420px) {
+  #toolbar.mmeTopbar .mmeTbLogo { display: none; }
+}
+
+/* Compact mode keeps the same structure, just tighter. */
+html.compact #toolbar.mmeTopbar { padding: 4px 8px; }
+html.compact #toolbar.mmeTopbar .mmeSeg button { height: 24px; }
+html.compact #toolbar.mmeTopbar #btnSave.mmeTbSave,
+html.compact #toolbar.mmeTopbar #mmeLayoutBtn,
+html.compact #toolbar.mmeTopbar #btnExportMenu,
+html.compact #toolbar.mmeTopbar .mmeIconBtn { height: 28px; }

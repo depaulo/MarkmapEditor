@@ -85,20 +85,16 @@ async function runOne(scheme, vp) {
       console.log(`SKIP reader — selector missing for ${contextName}`);
     }
   } catch { console.log(`SKIP reader — error for ${contextName}`); }
-  // 5 help.png (reload, open Help via #btnHelp)
+  // 5 help.png (reload, open Help via ⋯ menu)
   try {
     await page.reload();
     await page.waitForSelector('#workspaceReportPanel', { state: 'attached', timeout: 20000 });
     await page.waitForTimeout(1500);
     await closeOverlays(page);
-    const helpBtn = page.locator('#btnHelp');
-    if (await helpBtn.isVisible()) {
-      await helpBtn.click();
-      await page.waitForTimeout(300);
-      await page.screenshot({ path: path.join(OUT, `${contextName}-help.png`), fullPage: false });
-    } else {
-      console.log(`SKIP help — selector missing for ${contextName}`);
-    }
+    await page.click('#mmeMoreBtn');
+    await page.click('[data-mme-item=help]');
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(OUT, `${contextName}-help.png`), fullPage: false });
   } catch { console.log(`SKIP help — error for ${contextName}`); }
 
 
@@ -111,18 +107,17 @@ async function runOne(scheme, vp) {
     const stored = await page.evaluate(() => localStorage.getItem('markmap:darkMode'));
     check(`b ${contextName} darkMode not persisted at boot`, stored === null, stored);
 
-    // c. click #btnDarkMode
+    // c. click theme via ⋯ menu: open #mmeMoreBtn, then click [data-theme=dark] when light, [data-theme=light] when dark
     try {
-      const darkBtn = page.locator('#btnDarkMode');
-      if (await darkBtn.isVisible()) {
-        await darkBtn.click();
-        await page.waitForTimeout(100);
-        const afterClick = await page.evaluate(() => localStorage.getItem('markmap:darkMode'));
-        const classAfter = await page.evaluate(() => document.documentElement.classList.contains('dark'));
-        check(`c ${contextName} darkMode toggled`, afterClick === '0' || afterClick === '1', { storage: afterClick, class: classAfter });
-      } else {
-        check(`c ${contextName} darkMode toggle`, false, 'btn not visible');
-      }
+      await page.click('#mmeMoreBtn');
+      const themeToClick = scheme === 'dark' ? '[data-theme=light]' : '[data-theme=dark]';
+      await page.click('#mmeMoreMenu ' + themeToClick);
+      await page.waitForTimeout(100);
+      // Press Escape to close the menu
+      await page.keyboard.press('Escape');
+      const afterClick = await page.evaluate(() => localStorage.getItem('markmap:darkMode'));
+      const classAfter = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+      check(`c ${contextName} darkMode toggled`, afterClick === '0' || afterClick === '1', { storage: afterClick, class: classAfter });
     } catch (e) {
       check(`c ${contextName} darkMode toggle`, false, e.message);
     }
