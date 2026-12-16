@@ -22,18 +22,20 @@ const check = (name, ok, got = '') => {
 async function closeOverlays(page) {
   // Dismiss any open overlay (help, release notes, welcome hint, etc.)
   // so later clicks target the page instead of being intercepted.
+  // The overlays close by setting `hidden = true` on the container,
+  // and the help overlay's header buttons (← Welcome / ←) navigate
+  // rather than close, so hide the containers directly.
   try {
-    for (const sel of ['#helpOverlay', '#releaseNotesOverlay', '#welcomeOverlay']) {
-      const el = page.locator(sel);
-      const n = await el.count();
-      if (n > 0) {
-        const visible = await el.first().isVisible().catch(() => false);
-        if (visible) {
-          await el.first().locator('button:has-text("Close"), button:has-text("×"), button:has-text("← Welcome")').first().click({ timeout: 500 }).catch(() => {});
-          await page.waitForTimeout(200);
+    await page.evaluate(() => {
+      for (const id of ['helpOverlay', 'releaseNotesOverlay', 'welcomeOverlay']) {
+        const el = document.getElementById(id);
+        if (el) {
+          el.hidden = true;
+          el.style.display = '';
         }
       }
-    }
+    });
+    await page.waitForTimeout(200);
   } catch {}
 }
 
@@ -106,6 +108,7 @@ async function runOne(scheme, vp) {
     }
   } catch { console.log(`SKIP help — error for ${contextName}`); }
 
+
   // CHECKS (only when TAG === 'after')
   if (TAG === 'after') {
     await closeOverlays(page);
@@ -131,6 +134,13 @@ async function runOne(scheme, vp) {
       check(`c ${contextName} darkMode toggle`, false, e.message);
     }
 
+    // Re-apply scheme class before token checks (check c toggled it)
+    if (scheme === 'dark') {
+      await page.evaluate(() => document.documentElement.classList.add('dark'));
+    } else {
+      await page.evaluate(() => document.documentElement.classList.remove('dark'));
+    }
+    await page.waitForTimeout(50);
     // d. --accent equals expected
     try {
       const accent = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase());
