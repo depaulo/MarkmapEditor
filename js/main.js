@@ -1707,16 +1707,17 @@ const WORKSPACE_PANEL_DEFAULT_COLLAPSED = {
   active: false,
   index: true,
   related: false,
-  tasks: true,
+  tasks: false,
   tags: true,
-  journals: false,
-  concepts: false,
+  journals: true,
+  concepts: true,
   // ACT 6: the Archive panel persists under its own key, exactly like every
   // other collapsible Workspace panel. Without this entry the persisted payload
   // for "archive" would be dropped on read and the panel could never restore a
   // collapsed state across a reopen.
-  archive: false,
+  archive: true,
   projects: false,
+  report: true,
 };
 
 // ACT 4 Slice 2 — Links detail panel mode: 'in' shows incoming references

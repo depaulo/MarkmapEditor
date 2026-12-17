@@ -53,6 +53,8 @@ const LOCAL_APP_SHELL = [
   './css/view-layout.css',
   // V2 — top bar stylesheet.
   './css/topbar.css',
+  // U2 — Sidebar stylesheet.
+  './css/sidebar.css',
   './js/navigation/navigation-history.js',
   './js/main.js',
   './js/app/script-loader.js',
@@ -62,6 +64,8 @@ const LOCAL_APP_SHELL = [
   // V2 — local SVG icons + top bar.
   './js/ui/icons.js',
   './js/ui/topbar.js',
+  // U2 — Sidebar.
+  './js/ui/sidebar.js',
   './js/ui/welcome.js',
 
   './js/ui/help.js',

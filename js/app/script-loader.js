@@ -199,5 +199,8 @@ function appendStylesheet(href) {
   appendScript('./js/ui/icons.js');
   appendScript('./js/ui/topbar.js');
 
+  // U2 — Sidebar (three regions: Actions, Current Document, Workspace panels).
+  appendScript('./js/ui/sidebar.js');
+
 })();
 

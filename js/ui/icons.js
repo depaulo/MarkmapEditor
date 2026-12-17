@@ -87,13 +87,14 @@
     ['#mapBtnFullscreen', 'maximize'],
     ['.workspaceJournalIcon', 'file'],
     ['.workspaceTaskGroupTitleIcon', 'file'],
+    ['.workspaceActiveName > span[aria-hidden="true"]', 'file'],
     ['.welcomeModeIcon', 'read'],
   ];
 
   function applyStatic() {
     STATIC.forEach(function (pair) {
       document.querySelectorAll(pair[0]).forEach(function (el) {
-        if (/Icon$/.test(el.className.split(' ')[0] || '')) {
+        if (/Icon$/.test(el.className.split(' ')[0] || '') || (el.tagName === 'SPAN' && el.getAttribute('aria-hidden') === 'true' && !el.className)) {
           if (el.dataset.mmeIcon === pair[1] && el.querySelector('svg')) return;
           if (el.querySelector('svg') && !EMOJI.test(el.textContent)) return;
           el.innerHTML = svg(pair[1]);

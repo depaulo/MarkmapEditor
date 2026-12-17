@@ -1,0 +1,152 @@
+/* MarkmapEditor — sidebar (U2). Tokens only. Loaded after topbar.css. */
+html.mme-sb #workspaceSidebar { background: var(--mme-sidebar); font-family: var(--mme-font-sans); }
+
+/* ---- Region 1: actions ---- */
+html.mme-sb #workspaceSidebar .workspaceHeader { padding: 10px 10px 8px; gap: 8px; }
+html.mme-sb #workspaceSidebar .workspaceHeaderTop { display: flex; align-items: center; gap: 4px; }
+html.mme-sb #workspaceSidebar #workspaceTitle {
+  flex: 1; min-width: 0; font-size: var(--mme-fs-ui); font-weight: 700; color: var(--mme-text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html.mme-sb #workspaceSidebar #btnOpenWorkspace,
+html.mme-sb #workspaceSidebar #btnJournalToday,
+html.mme-sb #workspaceSidebar #btnNewConcept { display: none !important; }
+html.mme-ws-none #mmeSbSwitchWs { display: none; }
+.mmeSbIconBtn, html.mme-sb #btnWorkspaceCollapse {
+  width: 28px; height: 28px; border: 0; border-radius: var(--mme-radius-control);
+  background: transparent; color: var(--mme-muted); display: inline-flex;
+  align-items: center; justify-content: center; cursor: pointer;
+}
+.mmeSbIconBtn:hover, html.mme-sb #btnWorkspaceCollapse:hover { background: var(--mme-hover); color: var(--mme-text); }
+.mmeSbActions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 6px; }
+.mmeSbAct {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  border: 1px solid var(--mme-border); background: var(--mme-surface); color: var(--mme-muted);
+  border-radius: 8px; padding: 7px 2px; cursor: pointer; font: inherit; font-size: 11px; min-width: 0;
+}
+.mmeSbAct span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mmeSbAct:hover { background: var(--mme-hover); color: var(--mme-text); }
+.mmeSbAct.is-primary { color: var(--mme-accent); border-color: var(--mme-accent); font-weight: 600; }
+.mmeSbAct .mme-icon { width: 16px; height: 16px; }
+
+/* ---- Panels: one header pattern ---- */
+html.mme-sb #workspaceSidebar .workspaceSection {
+  background: var(--mme-surface); border: 1px solid var(--mme-border);
+  border-radius: var(--mme-radius-card); margin: 0 8px 8px; overflow: hidden;
+}
+html.mme-sb #workspaceSidebar .workspacePanelHeaderButton {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  padding: 8px 10px; border: 0; background: transparent; cursor: pointer; text-align: left;
+}
+html.mme-sb #workspaceSidebar .workspacePanelHeaderLeft { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+html.mme-sb #workspaceSidebar .workspacePanelHeaderLeft > span:not(.workspacePanelChevron),
+.mmeSbCardHead span {
+  font-size: var(--mme-fs-label); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--mme-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html.mme-sb #workspaceSidebar .workspacePanelChevron { color: var(--mme-muted); font-size: 9px; width: 10px; }
+html.mme-sb #workspaceSidebar .workspacePanelBadge {
+  font-size: var(--mme-fs-label); font-weight: 600; background: var(--mme-subtle); color: var(--mme-muted);
+  border: 0; border-radius: var(--mme-radius-pill); padding: 0 7px; line-height: 18px; white-space: nowrap;
+}
+html.mme-sb #workspaceSidebar .workspacePanelBody { padding: 0 8px 8px; }
+
+/* ---- Region 2: current document ---- */
+.mmeSbCard .mmeSbCardHead { padding: 8px 10px 4px; }
+html.mme-sb #workspaceSidebar .workspaceSection.mmeSbCard { padding: 0; }
+.mmeSbCard .mmeSbCardBody { padding: 0 10px 10px; }
+.mmeSbDocTasksHost { margin-top: 8px; }
+.mmeSbDocName { display: flex; align-items: center; gap: 6px; min-width: 0; margin-bottom: 6px; }
+.mmeSbDocName b { font-size: var(--mme-fs-ui); color: var(--mme-text); }
+.mmeSbEllip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.mmeSbDot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--mme-success); }
+.mmeSbDot[data-state='dirty'] { background: var(--mme-warning); }
+.mmeSbStats { display: flex; gap: 4px; margin-bottom: 6px; }
+.mmeSbStats > div { flex: 1; background: var(--mme-subtle); border-radius: var(--mme-radius-control); padding: 4px 6px; }
+.mmeSbStats b { display: block; font-size: 14px; color: var(--mme-text); }
+.mmeSbStats span { font-size: 10px; color: var(--mme-muted); }
+.mmeSbSub { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mme-muted); margin: 6px 2px 2px; }
+.mmeSbTask { display: flex; align-items: flex-start; gap: 6px; padding: 4px 2px; border-bottom: 1px dashed var(--mme-border); }
+.mmeSbTask:last-child { border-bottom: 0; }
+.mmeSbCheck {
+  width: 18px; height: 18px; flex: none; margin-top: 1px; padding: 0; cursor: pointer;
+  border: 1.5px solid var(--mme-border-strong); border-radius: 4px; background: var(--mme-surface);
+  display: grid; place-items: center; color: #fff;
+}
+.mmeSbCheck .mme-icon { width: 12px; height: 12px; stroke-width: 3; }
+.mmeSbTask.is-done .mmeSbCheck { background: var(--mme-success); border-color: var(--mme-success); }
+.mmeSbTaskText {
+  flex: 1; min-width: 0; text-align: left; border: 0; background: transparent; padding: 0; cursor: pointer;
+  font: inherit; font-size: var(--mme-fs-ui); color: var(--mme-text); overflow-wrap: anywhere;
+}
+.mmeSbTask.is-done .mmeSbTaskText { color: var(--mme-muted); text-decoration: line-through; }
+.mmeSbPrio { display: inline-flex; gap: 2px; flex: none; }
+.mmeSbPrio button {
+  border: 1px solid var(--mme-border); background: var(--mme-subtle); color: var(--mme-muted);
+  border-radius: 4px; font-size: 10px; font-weight: 700; padding: 0 4px; line-height: 16px; cursor: pointer;
+}
+.mmeSbPrio button[aria-pressed='true'].is-p1 { border-color: var(--mme-danger); color: var(--mme-danger); }
+.mmeSbPrio button[aria-pressed='true'].is-p2 { border-color: var(--mme-warning); color: var(--mme-warning); }
+.mmeSbPrio button[aria-pressed='true'].is-p3 { border-color: var(--mme-accent); color: var(--mme-accent); }
+.mmeSbProject { border: 1px solid var(--mme-border); border-left: 3px solid var(--mme-accent); border-radius: 8px; padding: 6px 8px; margin-top: 8px; }
+.mmeSbRowTitle { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: var(--mme-fs-ui); }
+.mmeSbMeta, .mmeSbMuted, .mmeSbHint { font-size: var(--mme-fs-meta); color: var(--mme-muted); }
+.mmeSbHint { margin-top: 6px; }
+.mmeSbStage {
+  font-size: 10px; font-weight: 600; border-radius: var(--mme-radius-pill); padding: 0 6px;
+  background: var(--mme-accent-soft); color: var(--mme-accent); flex: none;
+}
+.mmeSbWarn { color: var(--mme-warning); font-weight: 700; flex: none; }
+.mmeSbLink, .mmeSbMore {
+  border: 0; background: transparent; color: var(--mme-accent); font: inherit;
+  font-size: var(--mme-fs-meta); font-weight: 600; padding: 4px 2px; cursor: pointer; text-align: left;
+}
+.mmeSbMore { display: block; width: 100%; padding: 6px 6px 2px; }
+.mmeSbMore[hidden] { display: none; }
+.mmeSbEmpty {
+  margin: 0 8px 8px; border: 1px dashed var(--mme-border-strong); border-radius: 8px;
+  padding: 10px; text-align: center; color: var(--mme-muted); font-size: var(--mme-fs-meta);
+}
+
+/* Workspace Current Document panel: our task list replaces the 4 task-count cards;
+   Edit/Read moved to the top bar. Links In/Out, tags and note actions stay. */
+html.mme-sb #workspaceActivePanel .workspaceActiveCard--task { display: none !important; }
+html.mme-sb #workspaceActivePanel #workspaceDocumentModeControl,
+html.mme-sb #workspaceActivePanel #workspaceDocumentModeStatus { display: none !important; }
+html.mme-sb #workspaceActivePanel .mmeSbDocTasksHost .mmeSbDocName { display: none; }
+
+/* State visibility */
+html.mme-ws-none #mmeSbDocCard, html.mme-ws-none #mmeSbNoWs { display: block; }
+html.mme-ws-open #mmeSbDocCard, html.mme-ws-open #mmeSbNoWs { display: none; }
+
+/* ---- Region 3: compact rows; actions live in Current document + Task Board ---- */
+html.mme-sb #workspaceTasksPanel .workspaceTaskStatusBtn,
+html.mme-sb #workspaceTasksPanel .workspaceTaskPriorityActions,
+html.mme-sb #workspaceTasksPanel .workspaceTaskFilterRow,
+html.mme-sb #workspaceTasksPanel .workspaceTaskSearchRow { display: none !important; }
+html.mme-sb #workspaceTasksPanel .workspaceTaskGroupHeader { padding: 4px 2px; font-size: var(--mme-fs-meta); color: var(--mme-muted); }
+html.mme-sb #workspaceTasksPanel .workspaceTaskRow {
+  border: 0; border-left: 2px solid transparent; border-radius: var(--mme-radius-control);
+  padding: 5px 6px; cursor: pointer; background: transparent;
+}
+html.mme-sb #workspaceTasksPanel .workspaceTaskRow:hover { background: var(--mme-hover); }
+html.mme-sb #workspaceTasksPanel .workspaceTaskRow[hidden],
+html.mme-sb #workspaceTasksPanel .workspaceTaskGroup[hidden],
+html.mme-sb #workspaceProjectsPanel .workspaceProjectItem[hidden],
+html.mme-sb #workspaceProjectsPanel .workspaceProjectGroup[hidden] { display: none !important; }
+html.mme-sb #workspaceTasksPanel .workspaceTaskOpenBtn {
+  border: 0; background: transparent; padding: 0; color: var(--mme-muted);
+  font-size: var(--mme-fs-meta); cursor: pointer; text-align: left;
+}
+html.mme-sb #workspaceProjectsPanel .workspaceProjectItem {
+  display: block; width: 100%; text-align: left; border: 0; border-left: 2px solid transparent;
+  background: transparent; border-radius: var(--mme-radius-control); padding: 5px 6px; cursor: pointer;
+}
+html.mme-sb #workspaceProjectsPanel .workspaceProjectItem:hover { background: var(--mme-hover); }
+html.mme-sb #workspaceProjectsPanel .workspaceProjectName { font-size: var(--mme-fs-ui); color: var(--mme-text); }
+html.mme-sb #workspaceProjectsPanel .workspaceProjectMeta { display: flex; gap: 6px; font-size: var(--mme-fs-meta); color: var(--mme-muted); }
+html.mme-sb #workspaceProjectsPanel .workspaceProjectSource { display: none; }
+html.mme-sb #workspaceProjectsPanel .workspaceProjectGroupHeader { font-size: var(--mme-fs-meta); color: var(--mme-muted); padding: 4px 2px; }
+
+/* The legacy no-workspace text is replaced by #mmeSbNoWs. */
+html.mme-sb #workspaceEmptyState { display: none !important; }
