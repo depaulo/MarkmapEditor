@@ -284,7 +284,8 @@
       box.addEventListener('click', onDocClick);
       body.appendChild(box);
     }
-    box.innerHTML = docCardInner();
+    const html = docCardInner();
+    if (box.innerHTML !== html) box.innerHTML = html;
   }
 
   function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; }
@@ -309,7 +310,7 @@
       m.addEventListener('click', onClick);
       host.appendChild(m);
     }
-    m.textContent = label;
+    if (m.textContent !== label) m.textContent = label;
     return m;
   }
 
@@ -403,7 +404,7 @@
     const titleEl = document.querySelector('title');
     if (titleEl) new MutationObserver(() => schedule()).observe(titleEl, { childList: true, characterData: true, subtree: true });
     new MutationObserver((muts) => {
-      if (muts.every((m) => m.target.closest && m.target.closest('#mmeSbDocCard, .mmeSbDocTasksHost, #mmeSbActions'))) return;
+      if (muts.every((m) => m.target.closest && m.target.closest('#mmeSbDocCard, .mmeSbDocTasksHost, #mmeSbActions, .mmeSbMore'))) return;
       schedule();
     }).observe(sb, { childList: true, subtree: true });
     let t = 0;

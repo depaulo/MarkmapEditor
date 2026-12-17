@@ -4,7 +4,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 ## Now
 - Version: 0.9.3 (sw.js APP_VERSION `markmap-journal-pwa-0.9.3-report-period-sync`)
 - Branch: development · last accepted tag: accepted/c1
-- Active ACT: docs/acts/U3-welcome.md
+- Active ACT: none — waiting for U3 mockup approval
 - Status: PLANNED
 
 ## Next ACTs (in order)
@@ -26,7 +26,7 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - CL1: npm run check passes (validate:quick + e2e:report + e2e:c1 + e2e:visual)
 - CL1: Customer names replaced with Customer A/B/C in archived docs and self-tests
 - V2: Help/Welcome texts may still mention old toolbar icons — update in release 0.9.4.
-- U2: e2e:c1 test flaky in CI environment (hangs at test section e); validate:quick and e2e:report pass.
+- U2: e2e:c1 redraw loop fixed (three edits to js/ui/sidebar.js); validate:quick, e2e:report, e2e:c1 all pass.
 
 ## Known risks
 - Service worker serves precached files: during development use DevTools →
