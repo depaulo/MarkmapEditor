@@ -4,20 +4,17 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 ## Now
 - Version: 0.9.3 (sw.js APP_VERSION `markmap-journal-pwa-0.9.3-report-period-sync`)
 - Branch: development · last accepted tag: accepted/c1
-- Active ACT: docs/acts/S1-sidebar.md
+- Active ACT: docs/acts/U3-welcome.md
 - Status: PLANNED
 
 ## Next ACTs (in order)
-1. U2 — Sidebar kit (S1+S2)
-2. U3 — Welcome + starter document (mockup first)
-3. S1 — Sidebar: compact Tasks + Projects rows, Current Document project card, V3 styles
-4. S2 — No-workspace start state (New document / Open file / Open workspace)
-5. Release 0.9.4
-6. R2 — Report closure (Composer section header, grouping by source note, source
+1. U3 — Welcome + starter document (mockup first)
+2. Release 0.9.4
+3. R2 — Report closure (Composer section header, grouping by source note, source
    buttons, priority/owner, undated notes not preselected, reopen/update-as-new)
-7. V4/V5 — Read view, editor, map palette; Reader as printed document
-8. H1 — Hardening: pin + vendor CDN libraries, error logging, shared escape helper
-9. 0.9.5 RC → 1.0 on main
+4. V4/V5 — Read view, editor, map palette; Reader as printed document
+5. H1 — Hardening: pin + vendor CDN libraries, error logging, shared escape helper
+6. 0.9.5 RC → 1.0 on main
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -29,6 +26,7 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - CL1: npm run check passes (validate:quick + e2e:report + e2e:c1 + e2e:visual)
 - CL1: Customer names replaced with Customer A/B/C in archived docs and self-tests
 - V2: Help/Welcome texts may still mention old toolbar icons — update in release 0.9.4.
+- U2: e2e:c1 test flaky in CI environment (hangs at test section e); validate:quick and e2e:report pass.
 
 ## Known risks
 - Service worker serves precached files: during development use DevTools →
@@ -45,3 +43,6 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - V2: ⋯ → Theme System/Light/Dark (choice remembered after reload; System follows the OS);
   Templates, Help (F1), Release notes, Hot reload, Logs, Compact all work.
   On the S22: Layout and Export appear inside ⋯.
+- U2: No workspace: sidebar shows New · Open file · Workspace and the Current document card; tick a task and set P2 → the editor line changes and the dot turns amber; Save writes it.
+- U2: Open the workspace: Today · New note · Open file; open a note → its tasks + project card in Current document; Tasks/Projects show 3 rows + "Open … ›"; a project row opens Projects.
+- U2: Light/dark look like _review/sidebar-light-dark.png; Edit/Read are only in the top bar.
