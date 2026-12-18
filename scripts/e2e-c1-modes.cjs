@@ -17,6 +17,21 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   const appContextDataset = await pageA.evaluate(() => document.documentElement.dataset.appContext || '');
   check('a #grpContext hidden', !grpContextVisible, grpContextVisible);
   check('a dataset.appContext === journal', appContextDataset === 'journal', appContextDataset);
+
+  // Regression guard: no "is not defined" in app logs
+  const logA = await pageA.evaluate(() => document.getElementById('logs')?.textContent || '');
+  check('a no "is not defined" in app logs', !/is not defined/.test(logA), logA.match(/.{0,60}is not defined/)?.[0] || '');
+
+  // Accept any confirm dialog (e.g., New document confirmation)
+  pageA.on('dialog', d => d.accept());
+
+  // Wait for sidebar New note button to be visible (workspace mode), then click
+  await pageA.waitForSelector('[data-sb-act="new-note"]', { state: 'visible', timeout: 10000 });
+  await pageA.click('[data-sb-act="new-note"]');
+  await pageA.waitForTimeout(500);
+  const logA2 = await pageA.evaluate(() => document.getElementById('logs')?.textContent || '');
+  check('a New works (no newDocument failed)', !/newDocument failed/.test(logA2), '');
+
   await browserA.close();
   // — b. Stored 'slides' → redirected to journal
   const { browser: browserB, context: ctxB, page: pageB, errors: errorsB } = await openApp('?mme-fixture=projects-review', {

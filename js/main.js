@@ -15502,6 +15502,14 @@ function getContextApi() {
   return globalThis.APP_CONTEXT_API || null;
 }
 
+function normalizeEnabledAppContextId(id) {
+  const api = globalThis.APP_CONTEXT_API;
+  if (api && typeof api.normalizeEnabledAppContextId === 'function') {
+    return api.normalizeEnabledAppContextId(id);
+  }
+  return 'journal';
+}
+
 function getSelectedAppContextId() {
   const select = document.getElementById('appContextSelect');
 
