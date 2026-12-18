@@ -4,17 +4,19 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 ## Now
 - Version: 0.9.3 (sw.js APP_VERSION `markmap-journal-pwa-0.9.3-report-period-sync`)
 - Branch: development · last accepted tag: accepted/c1
-- Active ACT: none — waiting for U3 mockup approval
+- Active ACT: FX1 — Read view refresh
 - Status: PLANNED
 
 ## Next ACTs (in order)
-1. U3 — Welcome + starter document (mockup first)
-2. Release 0.9.4
-3. R2 — Report closure (Composer section header, grouping by source note, source
+1. Release 0.9.4
+2. R2 — Report closure (Composer section header, grouping by source note, source
    buttons, priority/owner, undated notes not preselected, reopen/update-as-new)
-4. V4/V5 — Read view, editor, map palette; Reader as printed document
-5. H1 — Hardening: pin + vendor CDN libraries, error logging, shared escape helper
-6. 0.9.5 RC → 1.0 on main
+3. V4/V5 — Read view, editor, map palette; Reader as printed document
+4. H1 — Hardening: pin + vendor CDN libraries, error logging, shared escape helper
+5. 0.9.5 RC → 1.0 on main
+
+## Done ACTs
+- U3 — Welcome + starter document (commit 5d03337)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -35,6 +37,9 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - Do not touch untracked `re/` and `sys/` (owner decision pending).
 
 ## Owner checks pending
+- U3: Reload: the new Welcome appears once. Open workspace / New document / Open file each close it and run.
+- U3: New document opens the 15-line starter as `untitled.md`; Map shows its headings as branches.
+- U3: After opening a file, reopen Welcome (Help → ← Welcome): Recent lists it and opens it. "Show at startup" is remembered.
 - C1c: Review/Presentation → close viewer → ⟨/⟩ appears and reopens; Work/Focus → never.
 - R1: real workspace → select a project, change period so it drops out → "outside this
   period" line, Generate works; period back → still checked; Clear drops it.
