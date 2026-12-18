@@ -7,13 +7,13 @@ its "← Welcome" return, the startup decision ran twice, and Help still describ
 old Editor/Journal/Slides selector.
 
 ## Steps
-- [ ] 1. `git status -sb` — clean, not ahead.
-- [ ] 2. From the repo root: `node ~/mme-094/apply-u3b.cjs` → `U3b apply: OK`
+- [x] 1. `git status -sb` — clean, not ahead.
+- [x] 2. From the repo root: `node ~/mme-094/apply-u3b.cjs` → `U3b apply: OK`
       (edits js/ui/topbar.js, js/ui/welcome.js, js/ui/help-content.js; copies this file).
-- [ ] 3. `node --check js/ui/topbar.js && node --check js/ui/welcome.js && node --check js/ui/help-content.js`
-- [ ] 4. `npm run check` (Termux: Chromium 9222 + server 8000 running; background + poll if the shell stops at 30 s).
-- [ ] 5. Commit `fix(u3b): reopen Welcome from ⋯, Help return, single startup decision, Help wording` → push.
-- [ ] 6. docs/STATE.md: Done ACTs += U3b (hash); replace the U3 Recent owner check with
+- [x] 3. `node --check js/ui/topbar.js && node --check js/ui/welcome.js && node --check js/ui/help-content.js`
+- [x] 4. `npm run check` (Termux: Chromium 9222 + server 8000 running; background + poll if the shell stops at 30 s).
+- [x] 5. Commit `fix(u3b): reopen Welcome from ⋯, Help return, single startup decision, Help wording` → push.
+- [x] 6. docs/STATE.md: Done ACTs += U3b (hash); replace the U3 Recent owner check with
       "U3b: ⋯ → Welcome reopens it; Recent lists and opens files; Welcome → Help shows ← Welcome";
       Active ACT → "none — waiting for owner checks, then Release 0.9.4". Commit `docs: state after U3b` → push.
 
