@@ -4,11 +4,11 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 ## Now
 - Version: 0.9.3 (sw.js APP_VERSION `markmap-journal-pwa-0.9.3-report-period-sync`)
 - Branch: development · last accepted tag: accepted/c1
-- Active ACT: FX1 — Read view refresh
+- Active ACT: none — waiting for owner checks (U3, FX1), then Release 0.9.4
 - Status: PLANNED
 
 ## Next ACTs (in order)
-1. Release 0.9.4
+1. Release 0.9.4 (Help/Welcome wording, release notes, APP_VERSION)
 2. R2 — Report closure (Composer section header, grouping by source note, source
    buttons, priority/owner, undated notes not preselected, reopen/update-as-new)
 3. V4/V5 — Read view, editor, map palette; Reader as printed document
@@ -17,6 +17,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 
 ## Done ACTs
 - U3 — Welcome + starter document (commit 5d03337)
+- FX1 — Read view refresh after new/open/recent/new note (450d1df)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
