@@ -11,8 +11,7 @@
   const log = (m) => { try { globalThis.log?.('Sidebar: ' + m); } catch {} };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const MAX_ROWS = 3;
-  const MAX_DOC_TASKS = 12;
-  const TASK_RE = /^(\s*)([-*+]|\d+[.)])\s+\[( |x|X|\/|-)\]\s+(.*)$/;
+    const TASK_RE = /^(\s*)([-*+]|\d+[.)])\s+\[( |x|X|\/|-)\]\s+(.*)$/;
 
   // ---------- state ----------
   function wsOpen() {
@@ -102,10 +101,18 @@
     }
   }
 
-  // ---------- Region 2: current document ----------
+  // ---------- Region 2: current document (CD1) ----------
+  // One framed card in both modes. Sections: Tasks (grouped by status),
+  // Links (Links to / Linked from), Projects. A section appears only when it
+  // has something to show. Names navigate; checkbox/priority write the line.
+  const STATUS_GROUPS = [['ongoing', 'Ongoing'], ['todo', 'To do'], ['backlog', 'Backlog'], ['done', 'Done']];
+  const MAX_GROUP_ROWS = 5;
+  let showDone = false;
+
   function parseTasks(text) {
     const out = [];
     const lines = text.split('\n');
+    const L = globalThis.MME_TASK_LIFECYCLE;
     let inFence = false;
     for (let i = 0; i < lines.length; i++) {
       const raw = lines[i];
@@ -115,9 +122,14 @@
       if (!m) continue;
       const mark = m[3];
       const body = m[4];
+      const done = mark === 'x' || mark === 'X';
+      const rawStatus = (body.match(/status\s*=\s*([a-z]+)/i) || [])[1] || '';
+      let status;
+      try { status = L && typeof L.effectiveStatusOf === 'function' ? L.effectiveStatusOf(done, rawStatus) : null; } catch { status = null; }
+      if (!status) status = done ? 'done' : /^(ongoing|backlog)$/i.test(rawStatus) ? rawStatus.toLowerCase() : 'todo';
       const p = (body.match(/#p([123])\b/i) || [])[1] || '';
       const display = body.replace(/\s*#p[123]\b/gi, '').replace(/<!--[\s\S]*?-->/g, '').trim();
-      out.push({ line: i + 1, raw, done: mark === 'x' || mark === 'X', priority: p ? 'p' + p : '', text: display || '(empty task)' });
+      out.push({ line: i + 1, raw, done, status, priority: p ? 'p' + p : '', text: display || '(empty task)' });
     }
     return out;
   }
@@ -125,7 +137,6 @@
   function writeLine(lineNo, newText) {
     const rep = window.__cmReplaceLine;
     if (typeof rep === 'function') return rep(lineNo, newText) !== false;
-    // Textarea fallback (CodeMirror not loaded): same line edit + input event.
     const md = $('md');
     if (!md) { globalThis.showToast?.('Editor not ready', 'error', 2000); return false; }
     const lines = md.value.split('\n');
@@ -167,11 +178,18 @@
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 
-  function projectsForActive() {
+  // Projects: workspace index for the active file (has stage), else parsed
+  // from the live text (works without a workspace).
+  function projectsForDoc(text) {
     const path = activePath();
     const idx = globalThis.WORKSPACE_INDEX_STATE;
-    if (!path || !idx || !Array.isArray(idx.projects)) return [];
-    return idx.projects.filter((p) => p && p.sourcePath === path).slice(0, 2);
+    if (wsOpen() && path && idx && Array.isArray(idx.projects)) {
+      return idx.projects.filter((p) => p && p.sourcePath === path);
+    }
+    try {
+      if (typeof globalThis.parseProjects === 'function') return globalThis.parseProjects(text, {}) || [];
+    } catch {}
+    return [];
   }
 
   function projectValue(p) {
@@ -185,65 +203,196 @@
     return o && o.valid !== false ? (o.display || o.canonical || '') : '';
   }
 
-  function docTasksHtml(tasks) {
-    if (!tasks.length) return '<div class="mmeSbMuted">No tasks in this file</div>';
-    const open = tasks.filter((t) => !t.done);
-    const done = tasks.filter((t) => t.done);
-    const list = open.concat(done).slice(0, MAX_DOC_TASKS);
-    const rows = list.map((t) =>
-      '<div class="mmeSbTask' + (t.done ? ' is-done' : '') + '" data-line="' + t.line + '">' +
-        '<button type="button" class="mmeSbCheck" data-sb-task="toggle" aria-label="' + (t.done ? 'Reopen task' : 'Complete task') + '">' + (t.done ? icon('check') : '') + '</button>' +
-        '<button type="button" class="mmeSbTaskText" data-sb-task="goto" title="Go to line ' + t.line + '">' + esc(t.text) + '</button>' +
-        (t.done ? '' : '<span class="mmeSbPrio" role="group" aria-label="Priority">' +
-          ['p1', 'p2', 'p3'].map((p) => '<button type="button" data-sb-task="' + p + '" aria-pressed="' + (t.priority === p) + '" class="is-' + p + '">' + p.toUpperCase() + '</button>').join('') +
-        '</span>') +
-      '</div>').join('');
-    const more = tasks.length > list.length ? '<div class="mmeSbMuted">+' + (tasks.length - list.length) + ' more in the editor</div>' : '';
-    return rows + more;
+  function linksForDoc(text) {
+    const W = globalThis.MME_WIKI_LINKS;
+    const idx = globalThis.WORKSPACE_INDEX_STATE;
+    const ws = wsOpen();
+    const path = activePath();
+    let out = [];
+    let inn = [];
+    try {
+      if (W && typeof W.getLinksOut === 'function') {
+        const r = W.getLinksOut({ markdown: text, sourcePath: path, indexSnapshot: ws ? idx : undefined });
+        const seen = new Set();
+        out = (r.relationships || []).filter((x) => {
+          const k = String(x.rawTarget);
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        });
+      }
+      if (ws && path && W && typeof W.getLinksIn === 'function') {
+        const r = W.getLinksIn({ targetPath: path, indexSnapshot: idx });
+        if (r && r.available) inn = r.rows || [];
+      }
+    } catch (e) { log('links failed: ' + (e?.message || e)); }
+    return { out, inn, ws };
+  }
+
+  function taskRow(t) {
+    return '<div class="mmeSbTask' + (t.done ? ' is-done' : '') + '" data-line="' + t.line + '">' +
+      '<button type="button" class="mmeSbCheck" data-sb-task="toggle" aria-label="' + (t.done ? 'Reopen task' : 'Complete task') + '">' + (t.done ? icon('check') : '') + '</button>' +
+      '<button type="button" class="mmeSbTaskText" data-sb-task="goto" title="Go to line ' + t.line + '">' + esc(t.text) + '</button>' +
+      (t.done ? '' : '<span class="mmeSbPrio" role="group" aria-label="Priority">' +
+        ['p1', 'p2', 'p3'].map((p) => '<button type="button" data-sb-task="' + p + '" aria-pressed="' + (t.priority === p) + '" class="is-' + p + '">' + p.toUpperCase() + '</button>').join('') +
+      '</span>') +
+    '</div>';
+  }
+
+  function tasksBody(tasks) {
+    let h = '';
+    STATUS_GROUPS.forEach(([id, label]) => {
+      const list = tasks.filter((t) => t.status === id);
+      if (!list.length) return;
+      if (id === 'done' && !showDone) {
+        h += '<div class="mmeSbSub mmeSbSubRow"><span>Done</span><button type="button" class="mmeSbMoreLink" data-sb-done="show">Show ' + list.length + ' ›</button></div>';
+        return;
+      }
+      h += '<div class="mmeSbSub mmeSbSubRow"><span>' + label + '</span><span>' + list.length + '</span></div>';
+      h += list.slice(0, MAX_GROUP_ROWS).map(taskRow).join('');
+      if (list.length > MAX_GROUP_ROWS) h += '<div class="mmeSbMuted">+' + (list.length - MAX_GROUP_ROWS) + ' more in the editor</div>';
+      if (id === 'done') h += '<button type="button" class="mmeSbMoreLink" data-sb-done="hide">Hide done</button>';
+    });
+    return h + '<div class="mmeSbHint">Changes go to the editor; Save writes them.</div>';
+  }
+
+  function linksBody(l) {
+    let h = '';
+    if (l.out.length) {
+      h += '<div class="mmeSbSub mmeSbSubRow"><span>Links to</span><span>' + l.out.length + '</span></div>';
+      h += l.out.map((r) => {
+        const ok = l.ws && r.status === 'resolved';
+        const label = r.displayLabel || r.rawTarget;
+        const why = !l.ws ? 'Open a workspace to follow links' : r.status === 'missing' ? 'Note not found' : r.status === 'ambiguous' ? 'More than one note matches' : 'Open ' + label;
+        return '<button type="button" class="mmeSbLinkRow' + (ok ? '' : ' is-off') + '" data-sb-link="' + esc(r.rawTarget) + '"' + (ok ? '' : ' aria-disabled="true"') + ' title="' + esc(why) + '">→ ' + esc(label) + '</button>';
+      }).join('');
+    }
+    if (l.inn.length) {
+      h += '<div class="mmeSbSub mmeSbSubRow"><span>Linked from</span><span>' + l.inn.length + '</span></div>';
+      h += l.inn.map((r) => {
+        const label = r.sourceTitle || r.sourceName || String(r.sourcePath || '').split('/').pop();
+        return '<button type="button" class="mmeSbLinkRow" data-sb-from="' + esc(r.sourcePath) + '" title="Open ' + esc(label) + '">← ' + esc(label) + '</button>';
+      }).join('');
+    }
+    if (!l.ws) h += '<div class="mmeSbHint">Linked from needs a workspace.</div>';
+    return h;
+  }
+
+  function projectsBody(projects, ws) {
+    return projects.map((p) => {
+      const warn = ws && (!p.stage || p.value == null);
+      const line = Number(p.sourceLine || p.line || 0);
+      return '<div class="mmeSbProject">' +
+        '<div class="mmeSbRowTitle">' +
+          '<button type="button" class="mmeSbNameLink mmeSbEllip" data-sb-project="' + esc(p.name || '') + '" data-line="' + line + '" title="' + (ws ? 'Open in Projects' : 'Go to line ' + line) + '">' + esc(p.name || 'Project') + '</button>' +
+          (p.stage ? '<span class="mmeSbStage">' + esc(p.stage) + '</span>' : '') +
+          (warn ? '<span class="mmeSbWarn" title="Stage or value missing">!</span>' : '') +
+        '</div>' +
+        '<div class="mmeSbMeta">' + esc(projectValue(p)) + (projectWhen(p) ? ' · ' + esc(projectWhen(p)) : '') + '</div></div>';
+    }).join('');
+  }
+
+  function docMeta() {
+    if (!wsOpen() || !activePath()) return '';
+    try {
+      const parsed = typeof getWorkspaceParsedActiveFile === 'function' ? getWorkspaceParsedActiveFile() : null;
+      if (!parsed) return '';
+      const kind = typeof getWorkspaceKindLabel === 'function' ? getWorkspaceKindLabel(parsed.kind || '') : '';
+      const tags = (parsed.tags || []).slice(0, 4).map((t) => '#' + t).join(' ');
+      const bits = [kind, parsed.date || '', tags].filter(Boolean);
+      return bits.length ? '<div class="mmeSbMeta mmeSbDocMeta">' + esc(bits.join(' · ')) + '</div>' : '';
+    } catch { return ''; }
+  }
+
+  // Pin / Knowledge / Archive — same owners and handlers as the old
+  // Current Document panel (renderWorkspaceActiveNoteActions in main.js).
+  function noteActionsHtml(text) {
+    try {
+      if (!wsOpen() || !activePath()) return '';
+      if (typeof describeNoteActionTarget !== 'function' || typeof readNoteMetadataFlags !== 'function') return '';
+      if (!describeNoteActionTarget().eligible) return '';
+      const f = readNoteMetadataFlags(text);
+      const acts = [
+        f.pinned ? ['Unpin', 'unpinActiveNote', 'target'] : ['Pin', 'pinActiveNote', 'target'],
+        f.knowledge ? ['Knowledge ✓', 'removeActiveNoteFromKnowledge', 'sparkle'] : ['Knowledge', 'addActiveNoteToKnowledge', 'sparkle'],
+        f.archived ? ['Restore', 'restoreActiveNote', 'refresh'] : ['Archive', 'archiveActiveNote', 'download'],
+      ];
+      return '<div class="mmeSbNoteActs" role="group" aria-label="Note actions">' + acts.map(([label, fn, ic], i) => {
+        const on = (i === 0 && f.pinned) || (i === 1 && f.knowledge) || (i === 2 && f.archived);
+        return '<button type="button" class="mmeSbNoteAct' + (on ? ' is-on' : '') + '" data-sb-note="' + fn + '" aria-pressed="' + on + '">' + icon(ic) + '<span>' + esc(label) + '</span></button>';
+      }).join('') + '</div>';
+    } catch { return ''; }
   }
 
   function docCardInner() {
     const st = docTitle();
-    const tasks = parseTasks(editorText());
+    const text = editorText();
+    const ws = wsOpen();
+    const tasks = parseTasks(text);
+    const links = linksForDoc(text);
+    const projects = projectsForDoc(text);
     const openN = tasks.filter((t) => !t.done).length;
-    const doneN = tasks.length - openN;
-    const projects = projectsForActive();
-    const proj = projects.map((p) => {
-      const warn = !p.stage || p.value == null;
-      return '<div class="mmeSbProject">' +
-        '<div class="mmeSbRowTitle"><span class="mmeSbEllip">' + esc(p.name || 'Project') + '</span>' +
-        (p.stage ? '<span class="mmeSbStage">' + esc(p.stage) + '</span>' : '') + (warn ? '<span class="mmeSbWarn" title="Stage or value missing">!</span>' : '') + '</div>' +
-        '<div class="mmeSbMeta">' + esc(projectValue(p)) + (projectWhen(p) ? ' · ' + esc(projectWhen(p)) : '') + '</div>' +
-        '<button type="button" class="mmeSbLink" data-sb-project="' + esc(p.name || '') + '">Open in Projects ›</button></div>';
-    }).join('');
-    const tOpen = isOpen('tasks');
-    const pOpen = isOpen('project');
-    const taskSummary = tasks.length ? openN + ' open · ' + doneN + ' done' : 'none';
-    return '<div class="mmeSbDocName"><b class="mmeSbEllip" title="' + esc(st.name) + '">' + esc(st.name) + '</b>' +
-        '<span class="mmeSbDot" data-state="' + (st.dirty ? 'dirty' : 'saved') + '" role="img" aria-label="' + (st.dirty ? 'Unsaved changes' : 'Saved') + '"></span></div>' +
-      section('tasks', 'check-square', 'Tasks', taskSummary, tOpen, tasks.length > 0,
-        '<div class="mmeSbTasks">' + docTasksHtml(tasks) + '</div><div class="mmeSbHint">Changes go to the editor; Save writes them.</div>') +
-      (projects.length ? section('project', 'layout', projects.length > 1 ? 'Projects' : 'Project', String(projects.length), pOpen, true, proj) : '');
+    let h = '<div class="mmeSbDocName"><b class="mmeSbEllip" title="' + esc(st.name) + '">' + esc(st.name) + '</b>' +
+      '<span class="mmeSbDot" data-state="' + (st.dirty ? 'dirty' : 'saved') + '" role="img" aria-label="' + (st.dirty ? 'Unsaved changes' : 'Saved') + '"></span></div>' + docMeta() + noteActionsHtml(text);
+    let secs = '';
+    if (tasks.length) secs += section('tasks', 'check-square', 'Tasks', openN + ' open · ' + (tasks.length - openN) + ' done', tasksBody(tasks));
+    if (links.out.length || links.inn.length) secs += section('links', 'link', 'Links', links.out.length + ' out' + (ws ? ' · ' + links.inn.length + ' in' : ''), linksBody(links));
+    if (projects.length) secs += section('projects', 'layout', 'Projects', String(projects.length), projectsBody(projects, ws));
+    h += secs || '<div class="mmeSbMuted mmeSbEmptyDoc">Nothing tracked yet. Type <code>- [ ]</code> for a task, <code>[[Note]]</code> for a link or <code>Project:</code> for a project.</div>';
+    return h;
   }
 
-  // Collapsible sub-sections (closed by default; remembered per section).
-  const SEC_KEY = 'markmap:sidebar:docSections';
+  // Collapsible sections: Tasks and Links open by default, Projects closed;
+  // the choice is remembered per section.
+  const SEC_KEY = 'markmap:sidebar:docSections:v2';
+  const SEC_DEFAULT = { tasks: true, links: true, projects: false };
   function secState() { try { return JSON.parse(localStorage.getItem(SEC_KEY) || '{}') || {}; } catch { return {}; } }
-  function isOpen(id) { return secState()[id] === true; }
+  function isOpen(id) { const s = secState(); return id in s ? s[id] === true : !!SEC_DEFAULT[id]; }
   function setOpen(id, v) { const st = secState(); st[id] = !!v; try { localStorage.setItem(SEC_KEY, JSON.stringify(st)); } catch {} }
-  function section(id, ic, label, summary, open, enabled, body) {
+  function section(id, ic, label, summary, body) {
+    const open = isOpen(id);
     return '<div class="mmeSbSec' + (open ? ' is-open' : '') + '" data-sec="' + id + '">' +
-      '<button type="button" class="mmeSbSecHead" data-sb-sec="' + id + '" aria-expanded="' + open + '"' + (enabled ? '' : ' disabled') + '>' +
+      '<button type="button" class="mmeSbSecHead" data-sb-sec="' + id + '" aria-expanded="' + open + '">' +
         icon(ic) + '<span class="mmeSbSecLabel">' + esc(label) + '</span><span class="mmeSbSecSum">' + esc(summary) + '</span>' +
         '<span class="mmeSbSecChev" aria-hidden="true"></span></button>' +
-      (open && enabled ? '<div class="mmeSbSecBody">' + body + '</div>' : '') + '</div>';
+      (open ? '<div class="mmeSbSecBody">' + body + '</div>' : '') + '</div>';
+  }
+
+  function gotoLine(line) {
+    if (!line) return;
+    try { window.__cmScrollToLine?.(line); window.__cmFocus?.(); } catch {}
   }
 
   function onDocClick(e) {
     const sec = e.target.closest('[data-sb-sec]');
     if (sec) { setOpen(sec.dataset.sbSec, !isOpen(sec.dataset.sbSec)); renderDoc(true); return; }
+    const na = e.target.closest('[data-sb-note]');
+    if (na) {
+      const fn = globalThis[na.dataset.sbNote];
+      if (typeof fn !== 'function') { log('note action unavailable: ' + na.dataset.sbNote); return; }
+      Promise.resolve(fn()).catch((err) => log('note action failed: ' + (err?.message || err))).finally(() => {
+        try { renderWorkspaceActivePanel?.(); } catch {}
+        renderDoc(true);
+      });
+      return;
+    }
+    const dn = e.target.closest('[data-sb-done]');
+    if (dn) { showDone = dn.dataset.sbDone === 'show'; renderDoc(true); return; }
     const pb = e.target.closest('[data-sb-project]');
-    if (pb) { openProjects(pb.dataset.sbProject); return; }
+    if (pb) { if (wsOpen()) openProjects(pb.dataset.sbProject); else gotoLine(Number(pb.dataset.line || 0)); return; }
+    const lk = e.target.closest('[data-sb-link]');
+    if (lk) {
+      if (lk.getAttribute('aria-disabled') === 'true') { globalThis.showToast?.(lk.title, 'info', 2000); return; }
+      globalThis.MME_WIKI_LINKS?.openTarget?.(lk.dataset.sbLink);
+      return;
+    }
+    const fr = e.target.closest('[data-sb-from]');
+    if (fr) {
+      const path = fr.dataset.sbFrom;
+      const file = (globalThis.WORKSPACE_INDEX_STATE?.files || []).find((f) => f && f.path === path);
+      globalThis.MME_WIKI_LINKS?.openTarget?.(file || { path });
+      return;
+    }
     const b = e.target.closest('[data-sb-task]');
     if (!b) return;
     const row = b.closest('.mmeSbTask');
@@ -252,7 +401,7 @@
     if (!t) { renderDoc(); return; }
     const act = b.dataset.sbTask;
     if (act === 'toggle') toggleDone(t);
-    else if (act === 'goto') { try { window.__cmScrollToLine?.(line); window.__cmFocus?.(); } catch {} }
+    else if (act === 'goto') gotoLine(line);
     else setPriority(t, act);
     setTimeout(renderDoc, 30);
   }
@@ -262,47 +411,37 @@
     const open = wsOpen();
     const st = docTitle();
     const text = editorText();
-    const key = (open ? 'w' : 'n') + '|' + st.name + '|' + st.dirty + '|' + text.length + '|' + hash(text) + '|' + activePath() + '|' + (globalThis.WORKSPACE_INDEX_STATE?.projects?.length || 0);
+    const idx = globalThis.WORKSPACE_INDEX_STATE;
+    const key = (open ? 'w' : 'n') + '|' + st.name + '|' + st.dirty + '|' + text.length + '|' + hash(text) + '|' + activePath() + '|' + (idx?.projects?.length || 0) + '|' + (idx?.files?.length || 0) + '|' + (idx?.ready ? 1 : 0);
     if (!force && key === docKey) return;
     docKey = key;
-    // No workspace: standalone card in the sidebar.
+    document.documentElement.classList.add('mme-cd1');
+    const header = document.querySelector('#workspaceSidebar .workspaceHeader');
+    if (!header) return;
     let card = $('mmeSbDocCard');
-    if (!open) {
-      const header = document.querySelector('#workspaceSidebar .workspaceHeader');
-      if (!header) return;
-      if (!card) {
-        card = document.createElement('section');
-        card.id = 'mmeSbDocCard';
-        card.className = 'workspaceSection mmeSbCard';
-        card.innerHTML = '<div class="mmeSbCardHead"><span>Current document</span></div><div class="mmeSbCardBody"></div>';
-        card.addEventListener('click', onDocClick);
-        header.insertAdjacentElement('afterend', card);
-        let empty = $('mmeSbNoWs');
-        if (!empty) {
-          empty = document.createElement('div');
-          empty.id = 'mmeSbNoWs';
-          empty.className = 'mmeSbEmpty';
-          empty.innerHTML = 'Open a workspace to see tasks, projects, notes and reports from all your files.';
-          card.insertAdjacentElement('afterend', empty);
-        }
-      }
-      card.querySelector('.mmeSbCardBody').innerHTML = docCardInner();
-      return;
+    if (!card) {
+      card = document.createElement('section');
+      card.id = 'mmeSbDocCard';
+      card.className = 'workspaceSection mmeSbCard';
+      card.setAttribute('aria-label', 'Current document');
+      card.innerHTML = '<div class="mmeSbCardHead"><span>Current document</span></div><div class="mmeSbCardBody"></div>';
+      card.addEventListener('click', onDocClick);
     }
-    // Workspace: inject into the existing Current Document panel.
-    const panel = $('workspaceActivePanel');
-    const body = panel?.querySelector('.workspacePanelBody');
-    if (!body) return;
-    let box = body.querySelector('.mmeSbDocTasksHost');
-    if (!activePath()) { if (box) box.remove(); return; }
-    if (!box) {
-      box = document.createElement('div');
-      box.className = 'mmeSbDocTasksHost';
-      box.addEventListener('click', onDocClick);
-      body.appendChild(box);
+    if (card.previousElementSibling !== header) header.insertAdjacentElement('afterend', card);
+    let empty = $('mmeSbNoWs');
+    if (!empty) {
+      empty = document.createElement('div');
+      empty.id = 'mmeSbNoWs';
+      empty.className = 'mmeSbEmpty';
+      empty.textContent = 'Open a workspace to see tasks, projects, notes and reports from all your files.';
     }
+    if (card.nextElementSibling !== empty) card.insertAdjacentElement('afterend', empty);
+    empty.hidden = open;
+    // Old in-panel host from U2/B1 is no longer used.
+    document.querySelectorAll('.mmeSbDocTasksHost').forEach((n) => n.remove());
     const html = docCardInner();
-    if (box.innerHTML !== html) box.innerHTML = html;
+    const bodyEl = card.querySelector('.mmeSbCardBody');
+    if (bodyEl.innerHTML !== html) bodyEl.innerHTML = html;
   }
 
   function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; }

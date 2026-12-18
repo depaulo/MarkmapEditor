@@ -1,0 +1,66 @@
+/* MarkmapEditor — Current Document card (CD1). Tokens only. Loaded after welcome.css. */
+/* One card in both modes; the legacy Current Document and Related panels stay
+   in the DOM (other code reads them) but are not shown. */
+html.mme-cd1 #workspaceActivePanel,
+html.mme-cd1 #workspaceRelatedPanel { display: none !important; }
+/* U2 hid the card when a workspace is open; CD1 shows it in both modes. */
+html.mme-cd1.mme-ws-open #mmeSbDocCard { display: block; }
+
+#mmeSbDocCard {
+  border: 1px solid var(--mme-border);
+  border-radius: var(--mme-radius-card, 12px);
+  background: var(--mme-surface);
+  overflow: hidden;
+  margin: 0 8px 8px;
+}
+#mmeSbDocCard .mmeSbCardHead { padding: 8px 10px 6px; border-bottom: 1px solid var(--mme-border); }
+#mmeSbDocCard .mmeSbCardBody { padding: 8px 10px 10px; }
+#mmeSbDocCard .mmeSbDocName { margin-bottom: 2px; }
+#mmeSbDocCard .mmeSbDocMeta { margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.mmeSbSubRow { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; }
+.mmeSbMoreLink {
+  border: 0; background: transparent; padding: 2px 0; cursor: pointer;
+  font: inherit; font-size: var(--mme-fs-meta); font-weight: 600; letter-spacing: 0; text-transform: none;
+  color: var(--mme-accent);
+}
+.mmeSbMoreLink:hover { text-decoration: underline; }
+
+.mmeSbLinkRow {
+  display: block; width: 100%; min-width: 0; text-align: left;
+  border: 0; background: transparent; border-radius: 6px; padding: 3px 4px; cursor: pointer;
+  font: inherit; font-size: var(--mme-fs-ui); color: var(--mme-accent);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mmeSbLinkRow:hover { background: var(--mme-hover); }
+.mmeSbLinkRow.is-off { color: var(--mme-muted); cursor: default; }
+.mmeSbLinkRow.is-off:hover { background: transparent; }
+
+.mmeSbNameLink {
+  flex: 1; min-width: 0; text-align: left; border: 0; background: transparent; padding: 0; cursor: pointer;
+  font: inherit; font-weight: 600; color: var(--mme-text);
+}
+.mmeSbNameLink:hover { color: var(--mme-accent); text-decoration: underline; }
+.mmeSbTaskText:hover { color: var(--mme-accent); }
+
+.mmeSbEmptyDoc { padding: 4px 0 2px; line-height: 1.5; }
+.mmeSbEmptyDoc code {
+  font-family: var(--mme-font-mono); font-size: 11px; padding: 0 3px; border-radius: 4px;
+  background: var(--mme-subtle); color: var(--mme-text);
+}
+/* Pin · Knowledge · Archive */
+.mmeSbNoteActs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 6px 0 4px; }
+.mmeSbNoteAct {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 0;
+  border: 1px solid var(--mme-border); border-radius: var(--mme-radius-control, 8px);
+  background: transparent; color: var(--mme-muted); font: inherit; font-size: var(--mme-fs-meta);
+  padding: 4px 4px; cursor: pointer;
+}
+.mmeSbNoteAct span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mmeSbNoteAct .mme-icon, .mmeSbNoteAct svg { width: 13px; height: 13px; flex: none; }
+.mmeSbNoteAct:hover { background: var(--mme-hover); color: var(--mme-text); }
+.mmeSbNoteAct.is-on { border-color: var(--mme-accent); background: var(--mme-accent-soft); color: var(--mme-accent); font-weight: 600; }
+#mmeSbNoWs[hidden] { display: none !important; }
+
+#mmeSbDocCard button:focus-visible { outline: 2px solid var(--mme-focus, var(--mme-accent)); outline-offset: 1px; }
+html.journal-sidebar-collapsed #mmeSbDocCard { display: none; }

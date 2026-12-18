@@ -58,6 +58,7 @@ const LOCAL_APP_SHELL = [
   // B1 — Polish stylesheet.
   './css/polish.css',
   './css/welcome.css',
+  './css/current-document.css',
   './js/navigation/navigation-history.js',
   './js/main.js',
   './js/app/script-loader.js',
