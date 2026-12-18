@@ -1,0 +1,178 @@
+/* MarkmapEditor — Welcome (U3). Tokens only. Loaded after polish.css. */
+.welcomePanel.mmeWel {
+  width: min(640px, 96vw);
+  max-height: min(680px, calc(100dvh - 32px));
+  border-radius: var(--mme-radius-card, 14px);
+  border: 1px solid var(--mme-border);
+  background: var(--mme-surface);
+  color: var(--mme-text);
+  font-family: var(--mme-font-sans);
+  box-shadow: var(--mme-shadow, 0 24px 80px rgba(0, 0, 0, 0.35));
+}
+
+.mmeWelHead {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 20px 4px;
+}
+.mmeWelBrand {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mme-accent-soft);
+  color: var(--mme-accent);
+}
+.mmeWelBrand svg { width: 22px; height: 22px; }
+.mmeWelHeadText { flex: 1; min-width: 0; }
+.mmeWelTitle { font-size: 20px; font-weight: 750; line-height: 1.2; }
+.mmeWelSub { margin-top: 4px; font-size: var(--mme-fs-ui, 13px); line-height: 1.45; color: var(--mme-muted); }
+.mmeWelX {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--mme-radius-control, 8px);
+  background: transparent;
+  color: var(--mme-muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.mmeWelX:hover { background: var(--mme-hover); color: var(--mme-text); }
+
+.welcomeBody.mmeWelBody { padding: 16px 20px; gap: 16px; }
+
+.mmeWelActions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mmeWelAct {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--mme-border);
+  border-radius: 12px;
+  background: var(--mme-raised);
+  color: var(--mme-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--mme-motion, 120ms), background var(--mme-motion, 120ms);
+}
+.mmeWelAct:hover { border-color: var(--mme-border-strong); background: var(--mme-hover); }
+.mmeWelAct.is-primary { border-color: var(--mme-accent); background: var(--mme-accent-soft); }
+.mmeWelActIcon { color: var(--mme-accent); display: inline-flex; }
+.mmeWelActIcon svg { width: 20px; height: 20px; }
+.mmeWelActLabel { font-weight: 650; font-size: 14px; }
+.mmeWelActHint { font-size: 12px; color: var(--mme-muted); }
+
+.mmeWelTiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mmeWelTiles[hidden] { display: none; }
+.mmeWelTile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--mme-page);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--mme-muted);
+}
+.mmeWelTile strong { color: var(--mme-text); font-size: 13px; }
+.mmeWelTile code {
+  font-family: var(--mme-font-mono);
+  font-size: 11px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--mme-hover);
+  color: var(--mme-text);
+}
+.mmeWelTileIcon { color: var(--mme-accent); display: inline-flex; }
+.mmeWelTileIcon svg { width: 18px; height: 18px; }
+
+.mmeWelRecent[hidden] { display: none; }
+.mmeWelRecentTitle {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mme-muted);
+  margin-bottom: 6px;
+}
+.mmeWelRecentList { display: flex; flex-direction: column; gap: 2px; }
+.mmeWelRecentItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--mme-radius-control, 8px);
+  background: transparent;
+  color: var(--mme-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.mmeWelRecentItem:hover { background: var(--mme-hover); }
+.mmeWelRecentIcon { color: var(--mme-muted); display: inline-flex; flex: 0 0 auto; }
+.mmeWelRecentIcon svg { width: 16px; height: 16px; }
+.mmeWelRecentName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.mmeWelFoot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--mme-border);
+}
+.mmeWelFootSpacer { flex: 1; }
+.mmeWelCheck { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mme-muted); cursor: pointer; }
+.mmeWelCheck input { accent-color: var(--mme-accent); }
+.mmeWelLink {
+  border: 0;
+  background: transparent;
+  color: var(--mme-muted);
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: var(--mme-radius-control, 8px);
+  cursor: pointer;
+}
+.mmeWelLink:hover { background: var(--mme-hover); color: var(--mme-text); }
+.mmeWelPrimary {
+  border: 0;
+  border-radius: var(--mme-radius-control, 8px);
+  background: var(--mme-accent);
+  color: var(--mme-on-accent, #fff);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.mmeWelPrimary:hover { background: var(--mme-accent-hover); }
+
+.mmeWel button:focus-visible,
+.mmeWel input:focus-visible { outline: 2px solid var(--mme-focus, var(--mme-accent)); outline-offset: 2px; }
+
+@media (max-width: 560px) {
+  .mmeWelActions { grid-template-columns: 1fr; }
+  .mmeWelAct { flex-direction: row; align-items: center; gap: 10px; padding: 12px; }
+  .mmeWelActHint { margin-left: auto; }
+  .mmeWelTiles { grid-template-columns: 1fr; }
+  .mmeWelFoot { padding: 10px 14px; }
+  .mmeWelHead { padding: 16px 14px 4px; }
+  .welcomeBody.mmeWelBody { padding: 12px 14px; }
+}

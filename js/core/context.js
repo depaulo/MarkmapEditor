@@ -133,96 +133,27 @@ export const APP_CONTEXTS = {
     label: 'MarkMap Journal',
     shortLabel: 'Journal',
     templateLabel: 'MMJ Templates',
-    defaultFileName: 'journal-workspace.md',
+    defaultFileName: 'untitled.md',
     showWorkspace: true,
     showJournalControls: true,
     showPandocTools: false,
-    defaultMarkdown: `# Journal Workspace
+    defaultMarkdown: `# Untitled
 
-## What this mode is for
-- Daily Capture
-- Concepts
-- Tasks
-- Tags
-- Backlinks and related notes
-- Local workspace-based knowledge management
+Write here. Every heading becomes a branch of the map.
 
-## Daily Capture
-- Use Today to open or create the daily journal.
-- Keep one journal per day.
-- Add notes, decisions, links, and tasks.
-- Use the daily journal as the timeline of your work.
+## Try it
+- [ ] Tick this task when it's done
+- [ ] Give a task a priority #p2
+- [ ] Open the Task Board to see every task
 
-## Concepts
-- Use concepts for persistent knowledge.
-- Create concepts for customers, projects, opportunities, topics, and frameworks.
-- Link journals to concepts with wiki-style links.
-- Example:
-  - [[CustomerDiscovery]]
-  - [[OKFFramework]]
+## Links
+- Link to another note: [[Meeting notes]]
 
-## Tags
-- Use frontmatter tags for structured metadata.
-- Example:
-  - cala-capabilities
-  - hk-tax
-  - partner
-- Body tags still work as a fallback:
-  - Tags: #example-tag
+## Project
+Project: Example project, Value: 10000, Currency: usd
 
-## Tasks
-- [ ] Capture today's main work.
-- [ ] Create or update a related Note.
-- [ ] Review open follow-ups.
-- Task Review and the Task Board read the same Task data.
-- In the Task Board, set priority from the selector on each card:
-  -- (no priority), P1, P2 or P3.
-- Priority is saved as a visible #p1, #p2 or #p3 token on the Task line.
-- Older Tasks using the previous priority metadata are still read, and are
-  converted the first time you change their priority.
-- Changing only priority never changes a lifecycle date.
-- If two Tasks share the same text, the exact Task you are editing changes and
-  the other is left alone.
-
-## Wiki Links
-- [[Note]] links one Note to another.
-- [[Note|custom text]] shows different text but still opens Note.
-- A link never spans a line break, and the target cannot contain brackets.
-- Cross-file resolution uses the SAVED Workspace Index, so Save after renaming
-  or retitling a Note.
-
-### How a link target is resolved
-- An exact path or filename wins first, then a Note's saved H1 heading.
-- A filename always takes precedence over a matching H1, so a link never
-  silently picks a different Note than you meant.
-- A Note may be found by its H1, but opening it always uses its exact file path.
-- H1 is a visual identity: two Notes may share one H1.
-
-### Link states
-- Resolved: the target was found and can be opened.
-- Missing: nothing matched. No file is created and nothing is opened.
-- Ambiguous: more than one Note matched. Nothing is opened, because choosing for
-  you would be a guess.
-- Not ready: the saved Workspace Index is not available yet, which is different
-  from the target being missing.
-
-## Links In and Links Out
-- Links Out are the Wiki Links the current Note declares. While you are editing,
-  they follow your unsaved text.
-- Links In are the saved Notes whose resolved outgoing links point at the active
-  Note. A Note linked by its H1 is included.
-- Repeated links from one Note produce a single Links In row.
-- Links In needs the saved Workspace Index. Before that, the panel says it is
-  unavailable rather than reporting none.
-- In the Sidebar, the Links In panel shows the count and the source Notes.
-  A confirmed empty result shows 0 and "No Links In."; an unavailable one is
-  shown differently.
-- Selecting a Links In entry opens that exact source Note.
-
-## Not in this release
-- Compact Active and Workspace Index relationship cards are planned for a later
-  visual-consistency release. For now, the Links In Sidebar panel is the
-  relationship view.
+## Map
+- Press Map in the top bar to see this page as a mind map.
 `,
   },
 

@@ -43,6 +43,7 @@
     <link rel="stylesheet" href="./css/topbar.css" />
     <link rel="stylesheet" href="./css/sidebar.css" />
     <link rel="stylesheet" href="./css/polish.css" />
+    <link rel="stylesheet" href="./css/welcome.css" />
   </head>
   <body>
     <div id="toolbar">
@@ -342,412 +343,23 @@
 
         <div id="cmHost"></div>
         <textarea id="md">
+# Untitled
 
-# 🧠 Welcome to MarkmapEditor
+Write here. Every heading becomes a branch of the map.
 
-MarkmapEditor is a Markdown-first workspace for writing, organizing ideas, exploring documents as interactive mindmaps, and creating useful outputs from the same source.
+## Try it
+- [ ] Tick this task when it's done
+- [ ] Give a task a priority #p2
+- [ ] Open the Task Board to see every task
 
-This document is editable. Try changing a heading, adding a list item, or writing a new section. The Markmap and HTML Preview update from your Markdown.
+## Links
+- Link to another note: [[Meeting notes]]
 
-## 🎯 What can I do here?
+## Project
+Project: Example project, Value: 10000, Currency: usd
 
-Use MarkmapEditor to:
-
-- write and edit Markdown;
-- explore document structure as an interactive mindmap;
-- preview the rendered document as HTML;
-- keep journals, concepts, Tasks, links, and Projects in a local workspace;
-- generate structured Reports;
-- create editable Draw.io Report outputs;
-
-Your Markdown remains the source of truth. Markmap, HTML Preview, Reports, and visual outputs are derived from it.
-
-## 🚀 Start here
-
-1. Edit this document in the Editor pane.
-2. Add or rename a heading.
-3. Watch the Markmap update.
-4. Use **Read** to see the rendered document.
-5. Use **Open** to choose an existing Markdown file.
-6. Use **Save** to save changes to the current writable file.
-7. Open a workspace to use Journal: notes, tasks, projects and reports.
-
-You can always select **?** in the toolbar for Help about the active mode.
-
-## 🗺️ Understand the three views
-
-### Editor
-
-The Editor contains the canonical Markdown source. Make document changes here.
-
-### Markmap
-
-The Markmap turns headings and nested content into a visual structure. Select a node to navigate back to the related Markdown.
-
-### HTML Preview
-
-HTML Preview shows the document as rendered content, including headings, lists, tables, links, images, and code blocks.
-
-The three views represent the same document. The Markdown in the Editor remains authoritative.
-
-## ✍️ Try Markdown
-
-Edit the examples below and observe how the other views respond.
-
-### Headings
-
-Headings define the document structure and become branches in the Markmap.
-
-```markdown
-# Document title
-
-## Main section
-
-### Subsection
-
-#### Detail
-```
-
-### Emphasis
-
-```markdown
-**Bold text**
-
-*Italic text*
-
-***Bold and italic text***
-
-~~Strikethrough~~ text
-
-`Inline code`
-```
-
-Rendered examples:
-
-- **Bold text**
-- *Italic text*
-- ***Bold and italic text***
-- ~~Strikethrough~~
-- `Inline code`
-
-### Bullet lists
-
-```markdown
-- First item
-- Second item
-  - Nested item
-  - Another nested item
-- Third item
-```
-
-- First item
-- Second item
-  - Nested item
-  - Another nested item
-- Third item
-
-### Numbered lists
-
-```markdown
-1. Confirm the scope
-2. Review the proposal
-3. Schedule the next meeting
-```
-
-1. Confirm the scope
-2. Review the proposal
-3. Schedule the next meeting
-
-### Tasks
-
-A Task begins as a normal Markdown checkbox:
-
-```markdown
-- [ ] Open Task
-- [x] Completed Task
-```
-
-Try these Tasks:
-
-- [ ] Add a new section to this document
-- [ ] Open HTML Preview
-- [ ] Explore the Markmap controls
-- [x] Open MarkmapEditor
-
-In Journal mode, Tasks can also appear in Task Review and Task Board.
-
-### Blockquotes
-
-```markdown
-> Markdown should remain simple enough to read as plain text.
->
-> Visual tools should help without taking ownership away from the source.
-```
-
-> Markdown should remain simple enough to read as plain text.
->
-> Visual tools should help without taking ownership away from the source.
-
-### Links
-
-A standard Markdown link:
-
-```markdown
-[Markmap website](https://markmap.js.org/)
-```
-
-A workspace Wiki Link:
-
-```markdown
-[[Customer Name]]
-[[Project Name|Open Project]]
-```
-
-Wiki Links are most useful in Journal mode, where they connect journals and concepts in the active workspace.
-
-### Tables
-
-```markdown
-| Item | Status | Owner |
-|---|---|---|
-| Proposal | In progress | Commercial |
-| Scope | Review | Technical |
-| Meeting | Planned | Team |
-```
-
-| Item | Status | Owner |
-|---|---|---|
-| Proposal | In progress | Commercial |
-| Scope | Review | Technical |
-| Meeting | Planned | Team |
-
-### Code blocks
-
-Use three backticks and optionally include the language name:
-
-````markdown
-```javascript
-function greet(name) {
-  console.log(`Hello, ${name}`);
-}
-```
-````
-
-```javascript
-function greet(name) {
-  console.log(`Hello, ${name}`);
-}
-```
-
-HTML Preview can apply syntax highlighting to supported code blocks.
-
-### Images
-
-Use a standard Markdown image reference:
-
-```markdown
-![Description](./images/example.png)
-```
-
-In a Journal workspace, local images are normally stored in the workspace assets folder. Use **Add Image** to create the appropriate reference.
-
-### Math
-
-Inline math:
-
-```markdown
-$x = {-b \pm \sqrt{b^2-4ac} \over 2a}$
-```
-
-Block math:
-
-```markdown
-$$
-E = mc^2
-$$
-```
-
-Math is currently intended primarily for the Markmap view. HTML Preview may display the source syntax rather than rendered math.
-
-## 📁 Open and save files
-
-### Open
-
-Use the Open menu to:
-
-- create a new document;
-- browse for a Markdown file;
-- reopen a recent writable file;
-- clear a recovery draft when necessary.
-
-### Save
-
-Select **Save** to overwrite the current writable Markdown file.
-
-If the active document does not have a writable file handle, MarkmapEditor uses **Save As**. Canceling Save As leaves the document unchanged.
-
-### Recovery drafts
-
-MarkmapEditor may store a local recovery draft when there are unsaved changes. A recovery draft helps prevent accidental loss, but it does not replace saving the physical Markdown file.
-
-## 📓 Journal mode
-
-Journal mode adds a local workspace around Markdown.
-
-Use Journal mode to:
-
-- capture daily notes;
-- maintain persistent concept pages;
-- connect pages with Wiki Links;
-- review Tasks;
-- browse Tags and related pages;
-- manage Projects;
-- generate Reports.
-
-Start with:
-
-1. Switch to **Journal**.
-2. Select **Open Workspace**.
-3. Choose a local workspace folder.
-4. Select **Today** to open or create today's journal.
-5. Use **New Concept** for a persistent knowledge page.
-
-Contextual **?** buttons provide detailed guidance for Reports, Projects, Tasks, and Related pages.
-
-## 📊 Slides mode
-
-Slides mode helps prepare presentation-oriented Markdown for an external Pandoc workflow.
-
-Use Slides mode to:
-
-- structure slides in Markdown;
-- add speaker notes;
-- create columns and presentation layouts;
-- export Slides Markdown;
-- convert the exported source with Pandoc and a PowerPoint reference template.
-
-Slides mode keeps presentation content editable as Markdown.
-
-## 🎨 Adjust the workspace
-
-Use the toolbar and pane controls to:
-
-- show or hide the Editor;
-- show or hide the Markmap;
-- open HTML Preview;
-- resize panes;
-- use fullscreen or focused views;
-- change Markmap appearance;
-- switch between light and dark themes;
-- export supported outputs.
-
-Most controls stay close to the pane or feature they affect.
-
-## 🧭 Where should I go next?
-
-If you want to write a normal Markdown file:
-
-> Continue editing this document or select **Open**.
-
-If you want journals, concepts, Tasks, links, Projects, and Reports:
-
-> Switch to **Journal** and open a workspace.
-
-If you want presentation source:
-
-> Switch to **Slides**.
-
-If you want to understand a feature:
-
-> Select **?** in the toolbar or the contextual **?** beside that feature.
-
-If you want to see what changed:
-
-> Select **✨ Release Notes**.
-
-## ✅ Your turn
-
-Try one of these:
-
-- rename this document;
-- add a heading;
-- create a nested list;
-- add an open Task;
-- open HTML Preview;
-- hide and restore a pane;
-- switch to Journal mode;
-- return to Editor and continue writing.
-
-MarkmapEditor works best when Markdown stays simple and the visual tools remain derived from it.
-
-
----
-
-## 🧪 Markdown examples / test area
-
-### Formatting
-
-- `inline code`
-- **bold**
-- *italic*
-- ***bold italic***
-- ~~strikethrough~~
-- [example link](https://example.com)
-- ==highlight syntax example==
-- H~2~O
-- E = mc^2
-
-### Checklists
-
-- [ ] Open an existing Markdown file
-- [ ] Edit content
-- [ ] Save changes
-- [ ] Test Hot Reload with another editor
-- [ ] Export Markdown
-- [ ] Export SVG
-- [ ] Export HTML Preview
-
-### Table
-
-| Header 1 | Header 2 |
-|----------|----------|
-| Cell 1   | Cell 2   |
-| Cell 3   | Cell 4   |
-
-### Block quote
-
-> This is the first level of quoting.
->> This is a nested blockquote.
-
-### Code block
-
-~~~python
-def hello_world():
-    print("Hello, World!")
-~~~
-
-### JavaScript code block
-
-~~~js
-function greet(name) {
-  console.log(`Hello, ${name}`);
-}
-~~~
-
-### Math syntax examples
-
-- Inline KaTeX syntax: $x = {-b \pm \sqrt{b^2-4ac}\over 2a}$
-
-Block KaTeX syntax:
-
-$$
-E = mc^2
-$$
-
-> Note: math renders in the mindmap. HTML Preview math rendering is still pending.
-
----
-
+## Map
+- Press Map in the top bar to see this page as a mind map.
     </textarea
         >
       </div>
@@ -1161,104 +773,74 @@ $$
       </div>
     </div>
     <div id="welcomeOverlay" class="welcomeOverlay" hidden>
-      <div class="welcomePanel" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
-        <div class="welcomeHeader">
-          <div>
-            <div id="welcomeTitle" class="welcomeTitle">Welcome to Markmap Editor</div>
+      <div class="welcomePanel mmeWel" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+        <div class="mmeWelHead">
+          <div class="mmeWelBrand" aria-hidden="true" data-mme-icon="map"></div>
+          <div class="mmeWelHeadText">
+            <div id="welcomeTitle" class="mmeWelTitle">MarkmapEditor</div>
+            <div class="mmeWelSub">Capture notes, tasks and projects fast. Organize later. Everything stays in your local files.</div>
+          </div>
+          <button id="btnWelcomeClose" type="button" class="mmeWelX" title="Close" aria-label="Close welcome">×</button>
+        </div>
 
-            <div class="welcomeSubtitle">
-              A Markdown-first workspace for writing, mapping, reviewing, and exporting your ideas.
+        <div class="welcomeBody mmeWelBody">
+          <div class="mmeWelActions">
+            <button id="btnWelcomeOpenWs" type="button" class="mmeWelAct is-primary">
+              <span class="mmeWelActIcon" data-mme-icon="folder"></span>
+              <span class="mmeWelActLabel">Open workspace</span>
+              <span class="mmeWelActHint">A folder of notes</span>
+            </button>
+            <button id="btnWelcomeNew" type="button" class="mmeWelAct">
+              <span class="mmeWelActIcon" data-mme-icon="file-plus"></span>
+              <span class="mmeWelActLabel">New document</span>
+              <span class="mmeWelActHint">Start writing now</span>
+            </button>
+            <button id="btnWelcomeOpenFile" type="button" class="mmeWelAct">
+              <span class="mmeWelActIcon" data-mme-icon="folder-open"></span>
+              <span class="mmeWelActLabel">Open file</span>
+              <span class="mmeWelActHint">One Markdown file</span>
+            </button>
+          </div>
+
+          <section id="welcomeTiles" class="mmeWelTiles" aria-label="What you can do">
+            <div class="mmeWelTile">
+              <span class="mmeWelTileIcon" data-mme-icon="check-square"></span>
+              <strong>Tasks</strong>
+              <span>Type <code>- [ ]</code> anywhere. The Task Board collects them all.</span>
             </div>
-          </div>
-
-          <button
-            id="btnWelcomeClose"
-            type="button"
-            class="welcomeClose"
-            title="Close welcome"
-            aria-label="Close welcome"
-          >
-            ×
-          </button>
-        </div>
-
-        <div class="welcomeBody">
-          <section class="welcomeSection">
-            <h2>Markdown + Mindmap + Preview</h2>
-            <p>
-              Write in Markdown, view your structure as an interactive mindmap, and switch to
-              preview or export views when you need a cleaner reading or publishing mode.
-            </p>
+            <div class="mmeWelTile">
+              <span class="mmeWelTileIcon" data-mme-icon="link"></span>
+              <strong>Links</strong>
+              <span>Type <code>[[Note]]</code> to connect notes and jump between them.</span>
+            </div>
+            <div class="mmeWelTile">
+              <span class="mmeWelTileIcon" data-mme-icon="map"></span>
+              <strong>Map</strong>
+              <span>Headings become a mind map. Press Map in the top bar.</span>
+            </div>
           </section>
 
-          <div class="welcomeIntro">Journal keeps your notes, tasks, projects and reports in one workspace.</div>
-
-          <section class="welcomeModes">
-            <article class="welcomeModeCard" hidden>
-              <div class="welcomeModeIcon" aria-hidden="true">✏️</div>
-
-              <div class="welcomeModeContent">
-                <h3>Editor</h3>
-                <p>
-                  Use Editor mode for standalone Markdown files, mindmaps, outlines, notes, and
-                  general writing.
-                </p>
-                <button type="button" class="welcomeReferenceBtn" data-help-topic="mode-editor">
-                  Editor Reference
-                </button>
-              </div>
-            </article>
-
-            <article class="welcomeModeCard">
-              <div class="welcomeModeIcon" aria-hidden="true">📓</div>
-
-              <div class="welcomeModeContent">
-                <h3>Journal</h3>
-                <p>
-                  Use Journal mode for workspace-based writing with journals, concepts, search,
-                  backlinks, tags, open tasks, and archive.
-                </p>
-                <button type="button" class="welcomeReferenceBtn" data-help-topic="mode-journal">
-                  Journal Reference
-                </button>
-              </div>
-            </article>
-
-            <article class="welcomeModeCard" hidden>
-              <div class="welcomeModeIcon" aria-hidden="true">📊</div>
-
-              <div class="welcomeModeContent">
-                <h3>Pandoc / Slides</h3>
-                <p>
-                  Use Pandoc / Slides mode for presentation-oriented Markdown and export workflows.
-                </p>
-                <button type="button" class="welcomeReferenceBtn" data-help-topic="mode-slides">
-                  Slides Reference
-                </button>
-              </div>
-            </article>
+          <section id="welcomeRecent" class="mmeWelRecent" aria-label="Recent files" hidden>
+            <div class="mmeWelRecentTitle">Recent</div>
+            <div id="welcomeRecentList" class="mmeWelRecentList"></div>
           </section>
-
-          <div class="welcomeHint">
-            You can change modes anytime using the Mode selector in the toolbar.
-          </div>
         </div>
 
-        <div class="welcomeFooter">
-          <button
-            id="btnWelcomeContinue"
-            type="button"
-            class="welcomePrimary"
-            title="Start using Markmap Editor"
-            aria-label="Start using Markmap Editor"
-          >
-            Start
-          </button>
+        <div class="mmeWelFoot">
+          <label class="mmeWelCheck">
+            <input id="welcomeShowAtStartup" type="checkbox" />
+            <span>Show at startup</span>
+          </label>
+          <span class="mmeWelFootSpacer"></span>
+          <button id="btnWelcomeHelp" type="button" class="mmeWelLink">Help</button>
+          <button id="btnWelcomeWhatsNew" type="button" class="mmeWelLink">What's new</button>
+          <button id="btnWelcomeContinue" type="button" class="mmeWelPrimary" title="Start writing" aria-label="Start writing">Start writing</button>
         </div>
       </div>
     </div>
 
-    <!-- Update Ready card (0.6.1). Non-modal, application-level, never
+
+<!-- Update Ready card (0.6.1). Non-modal, application-level, never
          traps focus or blocks editing. Shown only by js/pwa/update-ready.js. -->
     <div
       id="updateReadyCard"

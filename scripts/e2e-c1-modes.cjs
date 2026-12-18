@@ -108,12 +108,11 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   const { browser: browserF, context: ctxF, page: pageF, errors: errorsF } = await openApp('?mme-fixture=projects-review');
   await pageF.waitForSelector('#workspaceReportPanel', { state: 'attached', timeout: 20000 });
   await pageF.waitForTimeout(1500);
-  const editorCardVisible = await pageF.locator('[data-help-topic="mode-editor"]').isVisible();
-  const slidesCardVisible = await pageF.locator('[data-help-topic="mode-slides"]').isVisible();
-  const journalCardVisible = await pageF.locator('[data-help-topic="mode-journal"]').isVisible();
-  check('f mode-editor card hidden', !editorCardVisible, editorCardVisible);
-  check('f mode-slides card hidden', !slidesCardVisible, slidesCardVisible);
-  check('f mode-journal card visible', journalCardVisible === true, journalCardVisible);
+  const welActions = await pageF.evaluate(() => ['btnWelcomeOpenWs', 'btnWelcomeNew', 'btnWelcomeOpenFile']
+    .map((id) => { const el = document.getElementById(id); return !!(el && el.offsetParent); }));
+  const oldModeCards = await pageF.locator('[data-help-topic^="mode-"]').count();
+  check('f Welcome shows Open workspace / New / Open file', welActions.every(Boolean), welActions);
+  check('f old mode cards removed', oldModeCards === 0, oldModeCards);
   await browserF.close();
   // — g. Sidebar Report panel: expand, select month → badge Last 1 month
   const { browser: browserG, context: ctxG, page: pageG, errors: errorsG } = await openApp('?mme-fixture=projects-review');
