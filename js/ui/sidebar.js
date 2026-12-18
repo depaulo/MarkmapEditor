@@ -216,15 +216,32 @@
         '<div class="mmeSbMeta">' + esc(projectValue(p)) + (projectWhen(p) ? ' · ' + esc(projectWhen(p)) : '') + '</div>' +
         '<button type="button" class="mmeSbLink" data-sb-project="' + esc(p.name || '') + '">Open in Projects ›</button></div>';
     }).join('');
+    const tOpen = isOpen('tasks');
+    const pOpen = isOpen('project');
+    const taskSummary = tasks.length ? openN + ' open · ' + doneN + ' done' : 'none';
     return '<div class="mmeSbDocName"><b class="mmeSbEllip" title="' + esc(st.name) + '">' + esc(st.name) + '</b>' +
         '<span class="mmeSbDot" data-state="' + (st.dirty ? 'dirty' : 'saved') + '" role="img" aria-label="' + (st.dirty ? 'Unsaved changes' : 'Saved') + '"></span></div>' +
-      '<div class="mmeSbStats"><div><b>' + openN + '</b><span>open</span></div><div><b>' + doneN + '</b><span>done</span></div></div>' +
-      '<div class="mmeSbSub">Tasks in this file</div>' +
-      '<div class="mmeSbTasks">' + docTasksHtml(tasks) + '</div>' + proj +
-      '<div class="mmeSbHint">Changes go to the editor; Save writes them.</div>';
+      section('tasks', 'check-square', 'Tasks', taskSummary, tOpen, tasks.length > 0,
+        '<div class="mmeSbTasks">' + docTasksHtml(tasks) + '</div><div class="mmeSbHint">Changes go to the editor; Save writes them.</div>') +
+      (projects.length ? section('project', 'layout', projects.length > 1 ? 'Projects' : 'Project', String(projects.length), pOpen, true, proj) : '');
+  }
+
+  // Collapsible sub-sections (closed by default; remembered per section).
+  const SEC_KEY = 'markmap:sidebar:docSections';
+  function secState() { try { return JSON.parse(localStorage.getItem(SEC_KEY) || '{}') || {}; } catch { return {}; } }
+  function isOpen(id) { return secState()[id] === true; }
+  function setOpen(id, v) { const st = secState(); st[id] = !!v; try { localStorage.setItem(SEC_KEY, JSON.stringify(st)); } catch {} }
+  function section(id, ic, label, summary, open, enabled, body) {
+    return '<div class="mmeSbSec' + (open ? ' is-open' : '') + '" data-sec="' + id + '">' +
+      '<button type="button" class="mmeSbSecHead" data-sb-sec="' + id + '" aria-expanded="' + open + '"' + (enabled ? '' : ' disabled') + '>' +
+        icon(ic) + '<span class="mmeSbSecLabel">' + esc(label) + '</span><span class="mmeSbSecSum">' + esc(summary) + '</span>' +
+        '<span class="mmeSbSecChev" aria-hidden="true"></span></button>' +
+      (open && enabled ? '<div class="mmeSbSecBody">' + body + '</div>' : '') + '</div>';
   }
 
   function onDocClick(e) {
+    const sec = e.target.closest('[data-sb-sec]');
+    if (sec) { setOpen(sec.dataset.sbSec, !isOpen(sec.dataset.sbSec)); renderDoc(true); return; }
     const pb = e.target.closest('[data-sb-project]');
     if (pb) { openProjects(pb.dataset.sbProject); return; }
     const b = e.target.closest('[data-sb-task]');

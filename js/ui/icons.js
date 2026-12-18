@@ -41,6 +41,13 @@
     check: 'M5 12l5 5 9-10',
     maximize: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
     file: 'M6 3h8l4 4v14H6zM14 3v4h4',
+    square: 'M5 5h14v14H5z',
+    'check-square': 'M5 5h14v14H5zM8.5 12l2.5 2.5 4.5-5',
+    'list-bullet': 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+    'list-number': 'M10 6h10M10 12h10M10 18h10M4 5h1.5v4M4 9h3M4 15.5c0-1 2.5-1.2 2.5 0S4 18 4 19h2.5',
+    indent: 'M4 6h16M10 10h10M10 14h10M4 18h16M4 9.5l3 2.5-3 2.5',
+    outdent: 'M4 6h16M10 10h10M10 14h10M4 18h16M7 9.5l-3 2.5 3 2.5',
+    'heading-remove': 'M4 12h10M4 6v12M14 6v12M17 9l4 6M21 9l-4 6',
   };
 
   function svg(name, size) {
@@ -56,10 +63,11 @@
 
   const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/u;
 
+  const GLYPH = /^[\s•·↦↤↩⟨⟩\/.0-9]+$/;
   function replaceEmoji(el, name) {
     if (!el || el.dataset.mmeIcon === name) return;
     Array.from(el.childNodes).forEach(function (n) {
-      if (n.nodeType === 3 && EMOJI.test(n.textContent)) n.remove();
+      if (n.nodeType === 3 && (EMOJI.test(n.textContent) || (el.hasAttribute('data-editor-command') || el.hasAttribute('data-heading-level')) && GLYPH.test(n.textContent) && n.textContent.trim())) n.remove();
     });
     el.insertAdjacentHTML('afterbegin', svg(name));
     el.dataset.mmeIcon = name;
@@ -89,6 +97,15 @@
     ['.workspaceTaskGroupTitleIcon', 'file'],
     ['.workspaceActiveName > span[aria-hidden="true"]', 'file'],
     ['.welcomeModeIcon', 'read'],
+    ['.wsIndexFileIcon', 'file'],
+    ['[data-editor-command="inlineCode"]', 'code'],
+    ['[data-editor-command="bullet"]', 'list-bullet'],
+    ['[data-editor-command="ordered"]', 'list-number'],
+    ['[data-editor-command="checkboxUnchecked"]', 'square'],
+    ['[data-editor-command="checkboxChecked"]', 'check-square'],
+    ['[data-editor-command="indent"]', 'indent'],
+    ['[data-editor-command="outdent"]', 'outdent'],
+    ['[data-heading-level="0"]', 'heading-remove'],
   ];
 
   function applyStatic() {

@@ -27,6 +27,7 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - CL1: Customer names replaced with Customer A/B/C in archived docs and self-tests
 - V2: Help/Welcome texts may still mention old toolbar icons — update in release 0.9.4.
 - U2: e2e:c1 redraw loop fixed (three edits to js/ui/sidebar.js); validate:quick, e2e:report, e2e:c1 all pass.
+- B1: Workspace Index filter buttons still use the old green accent — consistency pass (U4+).
 
 ## Known risks
 - Service worker serves precached files: during development use DevTools →
@@ -46,3 +47,6 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - U2: No workspace: sidebar shows New · Open file · Workspace and the Current document card; tick a task and set P2 → the editor line changes and the dot turns amber; Save writes it.
 - U2: Open the workspace: Today · New note · Open file; open a note → its tasks + project card in Current document; Tasks/Projects show 3 rows + "Open … ›"; a project row opens Projects.
 - U2: Light/dark look like _review/sidebar-light-dark.png; Edit/Read are only in the top bar.
+- B1: Current document: Tasks/Project closed by default with a chevron; open and they stay open after reload. Tick/P2 still write to the editor.
+- B1: Edit tools open as a bar above the text; icons match; nothing covers the text.
+- B1: Collapse the sidebar: icons stacked. Projects: − 100% + Reset works. Index: notes in columns.

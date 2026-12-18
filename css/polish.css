@@ -1,0 +1,208 @@
+/* MarkmapEditor — B1 polish (loaded after sidebar.css). Tokens only. */
+
+/* ===== Current document: collapsible sections ===== */
+.mmeSbSec { border: 1px solid var(--mme-border); border-radius: 8px; margin-top: 6px; overflow: hidden; background: var(--mme-surface); }
+.mmeSbSecHead {
+  display: flex; align-items: center; gap: 6px; width: 100%; padding: 6px 8px;
+  border: 0; background: transparent; color: var(--mme-text); cursor: pointer; font: inherit; text-align: left;
+}
+.mmeSbSecHead:hover:not([disabled]) { background: var(--mme-hover); }
+.mmeSbSecHead[disabled] { cursor: default; color: var(--mme-muted); }
+.mmeSbSecHead .mme-icon { width: 15px; height: 15px; color: var(--mme-muted); }
+.mmeSbSecLabel { font-size: var(--mme-fs-ui); font-weight: 600; }
+.mmeSbSecSum { margin-left: auto; font-size: var(--mme-fs-meta); color: var(--mme-muted); white-space: nowrap; }
+.mmeSbSecChev {
+  width: 6px; height: 6px; flex: none; margin: 0 2px 0 6px;
+  border-right: 1.6px solid var(--mme-muted); border-bottom: 1.6px solid var(--mme-muted);
+  transform: rotate(-45deg); transition: transform var(--mme-motion);
+}
+.mmeSbSec.is-open .mmeSbSecChev { transform: rotate(45deg); }
+.mmeSbSecHead[disabled] .mmeSbSecChev { opacity: 0.35; }
+.mmeSbSecBody { padding: 2px 8px 8px; border-top: 1px solid var(--mme-border); }
+.mmeSbSecBody .mmeSbProject { margin-top: 6px; }
+/* stats row replaced by the section summary */
+.mmeSbStats { display: none !important; }
+
+/* Workspace Current Document panel: compact header lines */
+html.mme-sb #workspaceActivePanel .workspaceActiveName { display: flex; align-items: center; gap: 6px; font-size: var(--mme-fs-ui); font-weight: 600; color: var(--mme-text); }
+html.mme-sb #workspaceActivePanel .workspaceActiveMeta { font-size: var(--mme-fs-meta); color: var(--mme-muted); }
+html.mme-sb #workspaceActivePanel .workspaceActiveCards { display: flex; gap: 4px; margin-top: 6px; }
+html.mme-sb #workspaceActivePanel .workspaceActiveCard {
+  flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 4px;
+  border: 1px solid var(--mme-border); background: var(--mme-surface); border-radius: var(--mme-radius-control);
+  padding: 4px 8px; font-size: var(--mme-fs-meta); color: var(--mme-text);
+}
+html.mme-sb #workspaceActivePanel .workspaceActiveCard--disabled { color: var(--mme-muted); opacity: 0.7; }
+html.mme-sb #workspaceActivePanel .workspaceActiveActions button,
+html.mme-sb #workspaceActivePanel .workspaceActiveNoteActions button {
+  border: 1px solid var(--mme-border); background: var(--mme-surface); color: var(--mme-text);
+  border-radius: var(--mme-radius-pill); padding: 1px 8px; font-size: 11px; cursor: pointer;
+}
+
+/* ===== Notes / Knowledge / Archive / Find-files rows: compact, like tasks ===== */
+html.mme-sb #workspaceSidebar .workspaceJournalGroupTitle {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--mme-muted); margin: 8px 2px 2px;
+}
+html.mme-sb #workspaceSidebar .workspaceJournalItem {
+  display: flex; align-items: flex-start; gap: 8px; width: 100%; text-align: left;
+  border: 0; border-left: 2px solid transparent; background: transparent;
+  border-radius: var(--mme-radius-control); padding: 5px 6px; margin: 0; cursor: pointer;
+  box-shadow: none; color: var(--mme-text);
+}
+html.mme-sb #workspaceSidebar .workspaceJournalItem:hover { background: var(--mme-hover); }
+html.mme-sb #workspaceSidebar .workspaceJournalItem.active,
+html.mme-sb #workspaceSidebar .workspaceJournalItem[aria-current='true'],
+html.mme-sb #workspaceSidebar .workspaceJournalItem.is-active {
+  background: var(--mme-accent-soft); border-left-color: var(--mme-accent);
+}
+html.mme-sb #workspaceSidebar .workspaceJournalIcon { color: var(--mme-muted); margin-top: 1px; flex: none; display: inline-flex; }
+html.mme-sb #workspaceSidebar .workspaceJournalBody { display: flex; flex-direction: column; min-width: 0; gap: 0; }
+html.mme-sb #workspaceSidebar .workspaceJournalTitle {
+  font-size: var(--mme-fs-ui); font-weight: 500; color: var(--mme-text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: none;
+}
+html.mme-sb #workspaceSidebar .workspaceNoteSecondary,
+html.mme-sb #workspaceSidebar .workspaceJournalDate {
+  font-size: 11px; color: var(--mme-muted); font-weight: 400;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html.mme-sb #workspaceSidebar .workspaceJournalDate:empty { display: none; }
+
+/* ===== Find files (search + tag chips + empty state) ===== */
+html.mme-sb #workspaceKnowledgeFindFilesSection { display: flex; flex-direction: column; gap: 6px; }
+html.mme-sb .workspaceKnowledgeSectionLabel {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mme-muted);
+}
+html.mme-sb .workspaceKnowledgeSectionDescription { display: none; }
+html.mme-sb #workspaceFindFilesSearchHost input,
+html.mme-sb #workspaceSidebar input[type='search'] {
+  width: 100%; box-sizing: border-box; height: 30px; padding: 0 10px;
+  border: 1px solid var(--mme-border); border-radius: 8px;
+  background: var(--mme-surface); color: var(--mme-text); font: inherit; font-size: var(--mme-fs-ui);
+}
+html.mme-sb #workspaceSidebar input[type='search']:focus { outline: 2px solid var(--mme-focus); outline-offset: 0; border-color: transparent; }
+html.mme-sb .workspaceFindFilesEmpty {
+  font-size: var(--mme-fs-meta); color: var(--mme-muted); padding: 2px 2px 0; border: 0; background: transparent;
+}
+html.mme-sb #workspaceFindFilesTagsHost,
+html.mme-sb #workspaceFindFilesSelectedTags { display: flex; flex-wrap: wrap; gap: 4px; }
+html.mme-sb #workspaceFindFilesTagsHost button,
+html.mme-sb #workspaceFindFilesSelectedTags button,
+html.mme-sb .workspaceTagItem {
+  border: 1px solid var(--mme-border); background: var(--mme-subtle); color: var(--mme-text);
+  border-radius: var(--mme-radius-pill); padding: 1px 8px; font-size: 11px; cursor: pointer; line-height: 18px;
+}
+html.mme-sb #workspaceFindFilesTagsHost button[aria-pressed='true'],
+html.mme-sb #workspaceFindFilesSelectedTags button {
+  border-color: var(--mme-accent); color: var(--mme-accent); background: var(--mme-accent-soft);
+}
+html.mme-sb .workspaceFindFilesTagsToggle {
+  align-self: flex-start; border: 0; background: transparent; color: var(--mme-accent);
+  font-size: var(--mme-fs-meta); font-weight: 600; padding: 2px 0; cursor: pointer;
+}
+
+/* ===== Projects panel rows ===== */
+html.mme-sb #workspaceProjectsPanel .workspaceProjectGroupHeader {
+  display: flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.06em;
+  font-size: 10px; font-weight: 700;
+}
+html.mme-sb #workspaceProjectsPanel .workspaceProjectGroupCount { margin-left: auto; font-weight: 600; }
+html.mme-sb #workspaceProjectsPanel .workspaceProjectItem { display: grid; grid-template-columns: 1fr; gap: 1px; }
+html.mme-sb #workspaceProjectsPanel .workspaceProjectItem > .workspaceProjectName { display: inline; }
+html.mme-sb #workspaceProjectsPanel .workspaceProjectName,
+html.mme-sb #workspaceProjectsPanel .mmeSbStage,
+html.mme-sb #workspaceProjectsPanel .mmeSbWarn { display: inline; vertical-align: middle; }
+html.mme-sb #workspaceProjectsPanel .mmeSbStage,
+html.mme-sb #workspaceProjectsPanel .mmeSbWarn { margin-left: 6px; }
+html.mme-sb #workspaceProjectsPanel .workspaceProjectMeta > span:empty,
+html.mme-sb #workspaceProjectsPanel .workspaceProjectOrder:only-child { display: none; }
+
+/* ===== Collapsed sidebar: icons stacked ===== */
+html.journal-sidebar-collapsed .mmeSbActions { grid-template-columns: 1fr; gap: 6px; }
+html.journal-sidebar-collapsed .mmeSbAct { padding: 6px 0; }
+html.journal-sidebar-collapsed .mmeSbAct span { display: none; }
+html.journal-sidebar-collapsed .workspaceHeaderTop { flex-direction: column; gap: 6px; }
+html.journal-sidebar-collapsed #mmeSbSwitchWs { display: inline-flex; }
+html.journal-sidebar-collapsed #mmeSbDocCard,
+html.journal-sidebar-collapsed #mmeSbNoWs { display: none !important; }
+
+/* ===== Editor tools: docked bar above the text (no longer covers it) ===== */
+#editor { display: flex; flex-direction: column; }
+#editor > #cmHost { flex: 1 1 auto; min-height: 0; height: auto; }
+#editorOverlayControls {
+  position: static; order: -2; flex: none; max-width: none; width: 100%; box-sizing: border-box;
+  display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 4px;
+  padding: 4px 8px; margin: 0; border: 0; border-bottom: 1px solid var(--mme-border);
+  border-radius: 0; background: var(--mme-surface); box-shadow: none; backdrop-filter: none;
+}
+html.dark #editorOverlayControls { background: var(--mme-surface); }
+#editorOverlayControls button,
+.editorOverlayToolsPanel button {
+  width: 30px; height: 28px; padding: 0; border: 0; border-radius: var(--mme-radius-control);
+  background: transparent; color: var(--mme-muted); display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--mme-font-sans); font-size: 12px; font-weight: 600; cursor: pointer;
+}
+html.dark #editorOverlayControls button,
+html.dark .editorOverlayToolsPanel button { background: transparent; border: 0; color: var(--mme-muted); }
+#editorOverlayControls button:hover,
+.editorOverlayToolsPanel button:hover,
+html.dark #editorOverlayControls button:hover,
+html.dark .editorOverlayToolsPanel button:hover { background: var(--mme-hover); color: var(--mme-text); }
+#editorBtnEditToggle[aria-expanded='true'] { background: var(--mme-accent-soft) !important; color: var(--mme-accent) !important; }
+#editorOverlayControls #editorBtnFullscreen { margin-left: auto; }
+.editorOverlayToolsPanel {
+  position: static; order: -1; flex: none; width: 100%; max-width: none; max-height: none; box-sizing: border-box;
+  display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 0;
+  padding: 3px 8px; margin: 0; border: 0; border-bottom: 1px solid var(--mme-border);
+  border-radius: 0; background: var(--mme-subtle); box-shadow: none; overflow: visible;
+}
+html.dark .editorOverlayToolsPanel { background: var(--mme-subtle); }
+.editorOverlayToolsPanel[hidden] { display: none !important; }
+.editorOverlayToolRow,
+.editorOverlayToolRow + .editorOverlayToolRow {
+  display: flex; flex-wrap: nowrap; gap: 2px; margin: 0 12px 0 0; padding: 0; border: 0; justify-content: flex-start;
+}
+.editorOverlayToolsPanel button[data-heading-level] { width: 28px; font-size: 11px; }
+#editorOverlayControls .mme-icon, .editorOverlayToolsPanel .mme-icon { width: 16px; height: 16px; }
+#editorOverlayControls button, #editorOverlayControls button:focus,
+#editorBtnEditToggle, #editorBtnEditToggle[aria-expanded='true'] { box-shadow: none !important; outline: none; border: 0 !important; }
+#editorOverlayControls button:focus-visible, .editorOverlayToolsPanel button:focus-visible { outline: 2px solid var(--mme-focus) !important; outline-offset: 1px; }
+
+/* ===== Projects view: text size control as a small segmented control ===== */
+.projectsViewFontSize {
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px; margin: 0 0 0 8px; vertical-align: middle;
+  border: 1px solid var(--mme-border); border-radius: 8px; background: var(--mme-subtle);
+  font-family: var(--mme-font-sans);
+}
+.projectsFontSizeBtn {
+  height: 24px; min-width: 26px; padding: 0 6px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--mme-muted); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.projectsFontSizeBtn:hover { background: var(--mme-surface); color: var(--mme-text); }
+.projectsFontSizeVal { min-width: 40px; text-align: center; font-size: 12px; color: var(--mme-text); font-variant-numeric: tabular-nums; }
+.projectsFontSizeReset { font-weight: 500; }
+
+/* ===== Workspace Index: notes as a 3-column grid ===== */
+#workspaceIndexNotesSection .wsIndexFileList {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px;
+}
+#workspaceIndexNotesSection .wsIndexFileAction { margin: 0; height: 100%; align-items: flex-start; }
+#workspaceIndexNotesSection .wsIndexFileIcon { color: var(--mme-muted); display: inline-flex; }
+#workspaceIndexNotesSection .wsIndexFileName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.projectsViewHead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 8px; }
+.projectsViewHead .projectsViewTitle { margin: 0; }
+.projectsViewHead .projectsViewCount { font-size: var(--mme-fs-ui); color: var(--mme-muted); }
+.projectsViewHead .projectsViewFontSize { margin-left: auto; }
+
+/* Tasks panel: lighter file group headers */
+html.mme-sb #workspaceTasksPanel .workspaceTaskGroupHeader {
+  display: flex; align-items: center; gap: 6px; width: 100%; border: 0; background: transparent;
+  padding: 6px 2px 2px; text-transform: uppercase; letter-spacing: 0.06em; font-size: 10px; font-weight: 700;
+}
+html.mme-sb #workspaceTasksPanel .workspaceTaskGroupCount { margin-left: auto; background: var(--mme-subtle); border-radius: var(--mme-radius-pill); padding: 0 7px; font-size: 11px; }
+html.mme-sb #workspaceTasksPanel .workspaceRelatedSummary { font-size: var(--mme-fs-meta); color: var(--mme-muted); }
+#editorOverlayControls.__expanded #editorBtnEditToggle,
+html.dark #editorOverlayControls.__expanded #editorBtnEditToggle {
+  outline: none; background: var(--mme-accent-soft); color: var(--mme-accent);
+}

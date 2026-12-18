@@ -919,11 +919,11 @@
       <div class="projectsViewHead">
         <h2 class="projectsViewTitle">Projects</h2>
         <div class="projectsViewCount">${all.length} Project${all.length === 1 ? '' : 's'}</div>
-        <div class="projectsViewFontSize" aria-label="Tamanho do texto">
-          <button type="button" class="projectsFontSizeBtn" data-action="projects-font-decrease" aria-label="Diminuir tamanho do texto">A−</button>
+        <div class="projectsViewFontSize" aria-label="Text size">
+          <button type="button" class="projectsFontSizeBtn" data-action="projects-font-decrease" aria-label="Smaller text">−</button>
           <span class="projectsFontSizeVal" aria-live="polite">${getProjectsFontSizePercent()}%</span>
-          <button type="button" class="projectsFontSizeBtn" data-action="projects-font-increase" aria-label="Aumentar tamanho do texto">A+</button>
-          <button type="button" class="projectsFontSizeBtn projectsFontSizeReset" data-action="projects-font-reset" aria-label="Restaurar tamanho padrão">Padrão</button>
+          <button type="button" class="projectsFontSizeBtn" data-action="projects-font-increase" aria-label="Larger text">+</button>
+          <button type="button" class="projectsFontSizeBtn projectsFontSizeReset" data-action="projects-font-reset" aria-label="Reset text size">Reset</button>
         </div>
       </div>
       ${filterHtml}
