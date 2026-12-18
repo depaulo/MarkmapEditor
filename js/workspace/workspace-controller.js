@@ -1199,6 +1199,7 @@ async function createNamedNote() {
 
   globalThis.MME_APP?.showToast?.(`Note created ✓ ${result.fileName}`, 'ok', 1800);
   globalThis.MME_APP?.log?.(`Named Note created: ${path}`);
+  globalThis.synchronizeDocumentModeSurface?.()?.catch?.(() => {});
 
   return { ok: true, path, fileName: result.fileName };
 }

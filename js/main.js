@@ -2415,6 +2415,8 @@ async function synchronizeDocumentModeSurface() {
   return true;
 }
 
+globalThis.synchronizeDocumentModeSurface = synchronizeDocumentModeSurface;
+
 let workspaceActiveDetail = null; // null or { path, mode } — ACT 4.2C-A local detail state
 
 function getWorkspacePanelCollapsedState() {
@@ -8903,6 +8905,7 @@ async function openFromRecent(item) {
   if (!restored) {
     hasAutoFitted = false;
     render('openRecent(writable) render()');
+    globalThis.synchronizeDocumentModeSurface?.()?.catch?.(() => {});
     showToast(`Opened ✓ ${currentFileName}`, 'ok');
   }
 
@@ -12593,6 +12596,7 @@ async function openSmart() {
       dirty = false;
       setStatus(modeLabel());
       log(`openSmart(): loaded WRITABLE "${currentFileName}" (${f.size} bytes)`);
+      globalThis.synchronizeDocumentModeSurface?.()?.catch?.(() => {});
 
       // ACT G2C: When a saved Report is reopened through the normal Open
       // workflow, classify it as a Report, clear stale workspace activeFile,
@@ -13178,6 +13182,7 @@ function newDocument() {
           contextId: getSelectedAppContextId(),
         })}`
       );
+      globalThis.synchronizeDocumentModeSurface?.()?.catch?.(() => {});
     }, 250);
   } catch (e) {
     log('❌ newDocument failed: ' + (e?.message || e));
@@ -13204,6 +13209,7 @@ fileInput.addEventListener('change', async (e) => {
     dirty = false;
     setStatus(modeLabel());
     log(`read-only open: loaded "${currentFileName}" (${f.size} bytes)`);
+    globalThis.synchronizeDocumentModeSurface?.()?.catch?.(() => {});
 
     // ACT G2C: A normal external document opened read-only must clear any
     // stale Report identity so the Report panel does not remain in
