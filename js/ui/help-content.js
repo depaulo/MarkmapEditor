@@ -161,8 +161,8 @@ archived: true
   </ul>
 </section>
 <section class="helpSection">
-  <h2>Mode selector</h2>
-  <p>Switch Editor / Journal / Slides from the toolbar at any time; each mode keeps its own unsaved state for the current session.</p>
+  <h2>Top bar</h2>
+  <p>Edit, Read and Map switch the main view. Save is on the right; the dot beside the document name turns amber while there are unsaved changes. ⋯ holds Templates, Theme, Help, Release notes and Welcome.</p>
 </section>`,
     },
     {
@@ -237,12 +237,15 @@ archived: true
   <ul>
     <li>A physical Save initializes lifecycle information for new Tasks it can safely recognize; draft autosave does not replace it.</li>
     <li>Pasting several new Tasks at once is supported within a conservative limit; Tasks above that limit, duplicates, or ambiguous Tasks are left untouched instead of being changed incorrectly.</li>
-    <li>The current session holds separate Editor and Journal text while you switch modes.</li>
   </ul>
 </section>
 <section class="helpSection">
-  <h2>Mode selector</h2>
-  <p>Return to Editor or Slides from the toolbar; each mode keeps its own unsaved text for the current session.</p>
+  <h2>Getting started</h2>
+  <ul>
+    <li>Welcome (⋯ → Welcome) offers Open workspace, New document, Open file and your recent files.</li>
+    <li>New document opens a short starter as <code>untitled.md</code>; the first Save asks where to keep it.</li>
+    <li>Edit, Read and Map in the top bar switch the main view of the same document.</li>
+  </ul>
 </section>`,
     },
     {
@@ -633,7 +636,7 @@ This period focused on:
   <h2>Read Mode</h2>
   <ol>
     <li>Read displays the current Markdown as a rendered document in the same Editor column. Unsaved Markdown is included.</li>
-    <li>Editor mutation tools are hidden during Read; the pencil and formatting controls are not visible.</li>
+    <li>Editor mutation tools are hidden during Read; the formatting tools are not visible.</li>
     <li>Returning to Edit restores the Editor selection and reading position.</li>
     <li>Current Document remains the mode-control owner.</li>
     <li>Read initially aligns to the Editor's logical reading position.</li>

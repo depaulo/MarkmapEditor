@@ -143,6 +143,7 @@
     { sep: true },
     { id: 'help', icon: 'help', label: 'Help', kb: 'F1', run: () => $('btnHelp')?.click() },
     { id: 'release-notes', icon: 'sparkle', label: 'Release notes', run: () => $('btnReleaseNotes')?.click() },
+    { id: 'welcome', icon: 'map', label: 'Welcome', run: () => globalThis.showWelcomeOverlay?.() },
     { sep: true },
     { sec: 'Developer' },
     { id: 'hot-reload', icon: 'refresh', label: 'Hot reload', kb: () => (hotOn() ? 'On' : 'Off'), run: () => $('hotEnabled')?.click(), keepOpen: true },

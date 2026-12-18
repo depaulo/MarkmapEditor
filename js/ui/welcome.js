@@ -16,7 +16,15 @@ function welcomeShowAtStartup() {
   }
 }
 
+let welcomeBootDecision = null;
+
 function shouldShowWelcome() {
+  if (welcomeBootDecision !== null) return welcomeBootDecision;
+  welcomeBootDecision = computeShouldShowWelcome();
+  return welcomeBootDecision;
+}
+
+function computeShouldShowWelcome() {
   try {
     const storedVersion = localStorage.getItem(WELCOME_VERSION_KEY);
     const dismissed = localStorage.getItem(WELCOME_STORAGE_KEY);
@@ -141,6 +149,7 @@ function showWelcomeOverlay() {
 }
 
 function hideWelcomeOverlay({ remember = true } = {}) {
+  welcomeBootDecision = false;
   const overlay = document.getElementById('welcomeOverlay');
   if (overlay) {
     overlay.hidden = true;
@@ -209,7 +218,7 @@ function wireWelcomeOverlay() {
   byId('btnWelcomeHelp')?.addEventListener(
     'click',
     thenRun(() => {
-      if (typeof globalThis.openHelpTopic === 'function') globalThis.openHelpTopic('mode-journal', { origin: 'welcome' });
+      if (typeof globalThis.openHelpTopic === 'function') globalThis.openHelpTopic('mode-journal', { origin: 'welcome', fromWelcome: true });
       else globalThis.showHelpForContext?.('journal', { origin: 'welcome' });
     })
   );
