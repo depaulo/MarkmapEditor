@@ -40,6 +40,7 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - U3: Reload: the new Welcome appears once. Open workspace / New document / Open file each close it and run.
 - U3: New document opens the 15-line starter as `untitled.md`; Map shows its headings as branches.
 - U3: After opening a file, reopen Welcome (Help → ← Welcome): Recent lists it and opens it. "Show at startup" is remembered.
+- FX1: Read mode: New document / New note / Open file / Recent → Read shows the new content.
 - C1c: Review/Presentation → close viewer → ⟨/⟩ appears and reopens; Work/Focus → never.
 - R1: real workspace → select a project, change period so it drops out → "outside this
   period" line, Generate works; period back → still checked; Clear drops it.
