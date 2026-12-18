@@ -4,7 +4,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 ## Now
 - Version: 0.9.3 (sw.js APP_VERSION `markmap-journal-pwa-0.9.3-report-period-sync`)
 - Branch: development · last accepted tag: accepted/c1
-- Active ACT: none — waiting for owner checks (U3, FX1), then Release 0.9.4
+- Active ACT: none — waiting for owner checks, then Release 0.9.4
 - Status: PLANNED
 
 ## Next ACTs (in order)
@@ -18,6 +18,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 ## Done ACTs
 - U3 — Welcome + starter document (commit 5d03337)
 - FX1 — Read view refresh after new/open/recent/new note (450d1df)
+- U3b — Welcome follow-ups: reopen Welcome from ⋯, Help return, single startup decision, Help wording (669c29f)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -40,7 +41,7 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 ## Owner checks pending
 - U3: Reload: the new Welcome appears once. Open workspace / New document / Open file each close it and run.
 - U3: New document opens the 15-line starter as `untitled.md`; Map shows its headings as branches.
-- U3: After opening a file, reopen Welcome (Help → ← Welcome): Recent lists it and opens it. "Show at startup" is remembered.
+- U3b: ⋯ → Welcome reopens it; Recent lists and opens files; Welcome → Help shows ← Welcome
 - FX1: Read mode: New document / New note / Open file / Recent → Read shows the new content.
 - C1c: Review/Presentation → close viewer → ⟨/⟩ appears and reopens; Work/Focus → never.
 - R1: real workspace → select a project, change period so it drops out → "outside this
