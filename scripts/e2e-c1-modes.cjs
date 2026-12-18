@@ -77,6 +77,8 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
     return el ? el.style.display === 'block' : null;
   });
   check('e #htmlPane visible after review preset', htmlVisible === true, htmlVisible);
+  // Dismiss fixture banner if present (intercepts clicks)
+  await pageE.evaluate(() => { const b = document.getElementById('mmeFixtureBanner'); if (b) b.remove(); });
   await pageE.click('#btnHtmlClose'); await pageE.waitForTimeout(400);
   const edgeVisibleAfterClose = await pageE.locator('#btnHtmlEdgeOpen').isVisible();
   check('e #btnHtmlEdgeOpen visible after close', edgeVisibleAfterClose === true, edgeVisibleAfterClose);
