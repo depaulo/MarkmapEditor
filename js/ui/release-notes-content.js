@@ -17,6 +17,42 @@
   //   limitations?, helpTopic? (links to a Help topic ID).
   const RELEASES = Object.freeze([
     {
+      version: '0.9.4',
+      title: 'MarkmapEditor 0.9.4: New Welcome, Short Starter, Read Refresh',
+      summary: t`Version 0.9.4 replaces the Welcome screen with one short card, opens new documents with a short starter, and keeps Read in sync when you switch documents.`,
+      expanded: true,
+      changes: [
+        {
+          group: 'Welcome',
+          items: [
+            'One card: Open workspace, New document, Open file.',
+            'Tasks, Links and Map tips on first use; your last files under Recent afterwards.',
+            'Reopen it any time from ⋯ → Welcome; Show at startup is remembered.',
+          ],
+        },
+        {
+          group: 'Starter document',
+          items: [
+            'New document opens a 15-line starter as untitled.md with a task, a link, a project and a map example.',
+          ],
+        },
+        {
+          group: 'Read view',
+          items: [
+            'In Read, New document, New note, Open file and Recent now show the new content immediately.',
+          ],
+        },
+        {
+          group: 'Help',
+          items: [
+            'Help no longer mentions the old Editor / Journal / Slides selector; it describes the top bar and Welcome.',
+          ],
+        },
+      ],
+      tryIt: t`Open ⋯ → Welcome, pick a file under Recent, then press Read — the new file is shown.`,
+      uiPath: '⋯ → Welcome',
+    },
+    {
       version: '0.9.3',
       title: 'MarkmapEditor 0.9.3: Report Period Sync, Content Zoom, Sidebar Badge',
       summary: t`Version 0.9.3 syncs the Report period presets between the Sidebar and Configure, shows clear messages for missing or reversed date ranges, scales the Report Configure and Reader content with zoom, and shows the active period in a badge with a Help button in the Report panel header.`,
