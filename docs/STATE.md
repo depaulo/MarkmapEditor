@@ -4,7 +4,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 ## Now
 - Version: 0.9.4 (sw.js APP_VERSION `markmap-journal-pwa-0.9.4-welcome-starter`)
 - Branch: development · last accepted tag: accepted/0.9.4
-- Active ACT: none — waiting for CD1 owner checks
+- Active ACT: none — waiting for next ACT
 - Status: PLANNED
 
 ## Next ACTs (in order)
@@ -42,9 +42,6 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - Do not touch untracked `re/` and `sys/` (owner decision pending).
 
 ## Owner checks pending
-- CD1b: Workspace: open several notes from Notes/Tasks/Projects → the card stays directly under the top actions.
-- CD1b: Card: tap a task name or project name → Edit view, cursor on that line. ⤢ on Tasks → Task Board; ⤢ on Projects → Projects.
-- CD1b: Workspace Projects panel: tap a project → its file opens at the Project: line; header ⤢ → Projects view. Tasks panel ⤢ → Task Board.
 - C1c: Review/Presentation → close viewer → ⟨/⟩ appears and reopens; Work/Focus → never.
 - R1: real workspace → select a project, change period so it drops out → "outside this
   period" line, Generate works; period back → still checked; Clear drops it.
