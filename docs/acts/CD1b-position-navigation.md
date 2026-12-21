@@ -17,12 +17,12 @@ Target version: 0.9.5 · Status: TODO
    - Workspace Tasks panel: rows already open file:line; "Board" button gets the ⤢ icon.
 
 ## Steps
-- [ ] 1. `git status -sb` — clean, not ahead.
-- [ ] 2. From the repo root: `node ~/mme-cd1b/apply-cd1b.cjs` → `CD1b apply: OK` (edits js/ui/sidebar.js, css/current-document.css; copies this file).
-- [ ] 3. `node --check js/ui/sidebar.js`
-- [ ] 4. `npm run check` (Termux: Chromium 9222 + server 8000; background + poll if the shell stops at 30 s).
-- [ ] 5. Commit `fix(cd1b): keep Current Document in place; name opens source, ⤢ opens expanded view` → push.
-- [ ] 6. docs/STATE.md: Done ACTs += CD1b (hash); CD1 owner checks → accepted by owner 2026-12-21 except position/navigation; add the owner checks below. Commit `docs: state after CD1b` → push.
+- [x] 1. `git status -sb` — clean, not ahead.
+- [x] 2. From the repo root: `node ~/mme-cd1b/apply-cd1b.cjs` → `CD1b apply: OK` (edits js/ui/sidebar.js, css/current-document.css; copies this file).
+- [x] 3. `node --check js/ui/sidebar.js`
+- [x] 4. `npm run check` (Termux: Chromium 9222 + server 8000; background + poll if the shell stops at 30 s).
+- [x] 5. Commit `fix(cd1b): keep Current Document in place; name opens source, ⤢ opens expanded view` → push.
+- [x] 6. docs/STATE.md: Done ACTs += CD1b (hash); CD1 owner checks → accepted by owner 2026-12-21 except position/navigation; add the owner checks below. Commit `docs: state after CD1b` → push.
 
 ## Do not touch
 Other files, APP_VERSION, release notes, main.js, task-review.js.
