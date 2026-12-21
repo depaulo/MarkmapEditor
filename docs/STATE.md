@@ -21,6 +21,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - U3b — Welcome follow-ups: reopen Welcome from ⋯, Help return, single startup decision, Help wording (669c29f)
 - Release 0.9.4 — Welcome, starter, Read refresh (commit 42ae309)
 - CD1 — Current Document card with grouped tasks, links and projects (commit 1fdf7eb)
+- CD1b — Current Document position + name/⤢ navigation (commit 90e614b)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -41,10 +42,9 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - Do not touch untracked `re/` and `sys/` (owner decision pending).
 
 ## Owner checks pending
-- CD1: No workspace: New document → card shows Tasks (To do group), Links (Links to, greyed) and Projects (Example project); ticking a task / P2 writes the editor line, dot turns amber.
-- CD1: Workspace: open a note with tasks and links → same card; "Linked from" lists notes and opens them; a project name opens Projects.
-- CD1: Workspace note: Pin, Knowledge and Archive toggle (button highlights, dot turns amber); after Save the note appears in Pinned / Knowledge / Archive.
-- CD1: Tasks with status=ongoing / backlog appear in their groups; Done shows "Show N ›". Light/dark, S22 width.
+- CD1b: Workspace: open several notes from Notes/Tasks/Projects → the card stays directly under the top actions.
+- CD1b: Card: tap a task name or project name → Edit view, cursor on that line. ⤢ on Tasks → Task Board; ⤢ on Projects → Projects.
+- CD1b: Workspace Projects panel: tap a project → its file opens at the Project: line; header ⤢ → Projects view. Tasks panel ⤢ → Task Board.
 - C1c: Review/Presentation → close viewer → ⟨/⟩ appears and reopens; Work/Focus → never.
 - R1: real workspace → select a project, change period so it drops out → "outside this
   period" line, Generate works; period back → still checked; Clear drops it.
