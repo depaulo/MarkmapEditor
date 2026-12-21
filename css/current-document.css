@@ -62,5 +62,18 @@ html.mme-cd1.mme-ws-open #mmeSbDocCard { display: block; }
 .mmeSbNoteAct.is-on { border-color: var(--mme-accent); background: var(--mme-accent-soft); color: var(--mme-accent); font-weight: 600; }
 #mmeSbNoWs[hidden] { display: none !important; }
 
+/* Section header: toggle + ⤢ (CD1b) */
+.mmeSbSecHeadRow { display: flex; align-items: stretch; }
+.mmeSbSecHeadRow .mmeSbSecHead { flex: 1; min-width: 0; }
+.mmeSbExpand, #workspaceProjectsOpenButton, #workspaceTaskBoardBtn {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 28px; min-height: 26px; padding: 0; border: 0; border-left: 1px solid var(--mme-border);
+  background: transparent; color: var(--mme-muted); cursor: pointer;
+}
+#workspaceProjectsOpenButton, #workspaceTaskBoardBtn { border-left: 0; border-radius: var(--mme-radius-control, 8px); }
+.mmeSbExpand:hover, #workspaceProjectsOpenButton:hover, #workspaceTaskBoardBtn:hover { background: var(--mme-hover); color: var(--mme-accent); }
+.mmeSbExpand svg, #workspaceProjectsOpenButton svg, #workspaceTaskBoardBtn svg { width: 14px; height: 14px; }
+#workspaceCurrentDocumentGroup > #mmeSbDocCard { margin-top: 0; }
+
 #mmeSbDocCard button:focus-visible { outline: 2px solid var(--mme-focus, var(--mme-accent)); outline-offset: 1px; }
 html.journal-sidebar-collapsed #mmeSbDocCard { display: none; }

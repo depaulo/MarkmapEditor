@@ -284,7 +284,7 @@
       const line = Number(p.sourceLine || p.line || 0);
       return '<div class="mmeSbProject">' +
         '<div class="mmeSbRowTitle">' +
-          '<button type="button" class="mmeSbNameLink mmeSbEllip" data-sb-project="' + esc(p.name || '') + '" data-line="' + line + '" title="' + (ws ? 'Open in Projects' : 'Go to line ' + line) + '">' + esc(p.name || 'Project') + '</button>' +
+          '<button type="button" class="mmeSbNameLink mmeSbEllip" data-sb-project="' + esc(p.name || '') + '" data-line="' + line + '" title="Go to line ' + line + '">' + esc(p.name || 'Project') + '</button>' +
           (p.stage ? '<span class="mmeSbStage">' + esc(p.stage) + '</span>' : '') +
           (warn ? '<span class="mmeSbWarn" title="Stage or value missing">!</span>' : '') +
         '</div>' +
@@ -335,9 +335,9 @@
     let h = '<div class="mmeSbDocName"><b class="mmeSbEllip" title="' + esc(st.name) + '">' + esc(st.name) + '</b>' +
       '<span class="mmeSbDot" data-state="' + (st.dirty ? 'dirty' : 'saved') + '" role="img" aria-label="' + (st.dirty ? 'Unsaved changes' : 'Saved') + '"></span></div>' + docMeta() + noteActionsHtml(text);
     let secs = '';
-    if (tasks.length) secs += section('tasks', 'check-square', 'Tasks', openN + ' open · ' + (tasks.length - openN) + ' done', tasksBody(tasks));
+    if (tasks.length) secs += section('tasks', 'check-square', 'Tasks', openN + ' open · ' + (tasks.length - openN) + ' done', tasksBody(tasks), ws ? { kind: 'tasks', title: 'Open Task Board' } : null);
     if (links.out.length || links.inn.length) secs += section('links', 'link', 'Links', links.out.length + ' out' + (ws ? ' · ' + links.inn.length + ' in' : ''), linksBody(links));
-    if (projects.length) secs += section('projects', 'layout', 'Projects', String(projects.length), projectsBody(projects, ws));
+    if (projects.length) secs += section('projects', 'layout', 'Projects', String(projects.length), projectsBody(projects, ws), ws ? { kind: 'projects', name: projects.length === 1 ? projects[0].name || '' : '', title: 'Open in Projects' } : null);
     h += secs || '<div class="mmeSbMuted mmeSbEmptyDoc">Nothing tracked yet. Type <code>- [ ]</code> for a task, <code>[[Note]]</code> for a link or <code>Project:</code> for a project.</div>';
     return h;
   }
@@ -349,21 +349,43 @@
   function secState() { try { return JSON.parse(localStorage.getItem(SEC_KEY) || '{}') || {}; } catch { return {}; } }
   function isOpen(id) { const s = secState(); return id in s ? s[id] === true : !!SEC_DEFAULT[id]; }
   function setOpen(id, v) { const st = secState(); st[id] = !!v; try { localStorage.setItem(SEC_KEY, JSON.stringify(st)); } catch {} }
-  function section(id, ic, label, summary, body) {
+  function section(id, ic, label, summary, body, expand) {
     const open = isOpen(id);
     return '<div class="mmeSbSec' + (open ? ' is-open' : '') + '" data-sec="' + id + '">' +
+      '<div class="mmeSbSecHeadRow">' +
       '<button type="button" class="mmeSbSecHead" data-sb-sec="' + id + '" aria-expanded="' + open + '">' +
         icon(ic) + '<span class="mmeSbSecLabel">' + esc(label) + '</span><span class="mmeSbSecSum">' + esc(summary) + '</span>' +
         '<span class="mmeSbSecChev" aria-hidden="true"></span></button>' +
+      (expand ? '<button type="button" class="mmeSbExpand" data-sb-expand="' + esc(expand.kind) + '" data-name="' + esc(expand.name || '') + '" title="' + esc(expand.title) + '" aria-label="' + esc(expand.title) + '">' + icon('maximize') + '</button>' : '') +
+      '</div>' +
       (open ? '<div class="mmeSbSecBody">' + body + '</div>' : '') + '</div>';
   }
 
   function gotoLine(line) {
     if (!line) return;
-    try { window.__cmScrollToLine?.(line); window.__cmFocus?.(); } catch {}
+    const go = () => {
+      try {
+        if (typeof window.__cmScrollToLine === 'function') { window.__cmScrollToLine(line - 1); window.__cmFocus?.(); return; }
+        const md = $('md');
+        if (!md) return;
+        const lines = md.value.split('\n');
+        let pos = 0;
+        for (let i = 0; i < Math.min(line - 1, lines.length); i++) pos += lines[i].length + 1;
+        md.focus();
+        md.setSelectionRange(pos, pos);
+      } catch {}
+    };
+    const edit = document.querySelector('#mmeTbView button[data-view="edit"]');
+    if (edit && edit.getAttribute('aria-pressed') !== 'true') { edit.click(); setTimeout(go, 120); } else go();
   }
 
   function onDocClick(e) {
+    const ex = e.target.closest('[data-sb-expand]');
+    if (ex) {
+      if (ex.dataset.sbExpand === 'tasks') { const b = $('workspaceTaskBoardBtn'); if (b) b.click(); else log('missing #workspaceTaskBoardBtn'); }
+      else openProjects(ex.dataset.name || '');
+      return;
+    }
     const sec = e.target.closest('[data-sb-sec]');
     if (sec) { setOpen(sec.dataset.sbSec, !isOpen(sec.dataset.sbSec)); renderDoc(true); return; }
     const na = e.target.closest('[data-sb-note]');
@@ -379,7 +401,7 @@
     const dn = e.target.closest('[data-sb-done]');
     if (dn) { showDone = dn.dataset.sbDone === 'show'; renderDoc(true); return; }
     const pb = e.target.closest('[data-sb-project]');
-    if (pb) { if (wsOpen()) openProjects(pb.dataset.sbProject); else gotoLine(Number(pb.dataset.line || 0)); return; }
+    if (pb) { gotoLine(Number(pb.dataset.line || 0)); return; }
     const lk = e.target.closest('[data-sb-link]');
     if (lk) {
       if (lk.getAttribute('aria-disabled') === 'true') { globalThis.showToast?.(lk.title, 'info', 2000); return; }
@@ -406,6 +428,20 @@
     setTimeout(renderDoc, 30);
   }
 
+  function placeDoc(cardEl, emptyEl) {
+    const card = cardEl || $('mmeSbDocCard');
+    const header = document.querySelector('#workspaceSidebar .workspaceHeader');
+    if (!card || !header) return;
+    const group = wsOpen() ? $('workspaceCurrentDocumentGroup') : null;
+    if (group) {
+      if (group.firstElementChild !== card) group.prepend(card);
+    } else if (card.previousElementSibling !== header) {
+      header.insertAdjacentElement('afterend', card);
+    }
+    const empty = emptyEl || $('mmeSbNoWs');
+    if (empty && card.nextElementSibling !== empty && !group) card.insertAdjacentElement('afterend', empty);
+  }
+
   let docKey = '';
   function renderDoc(force) {
     const open = wsOpen();
@@ -413,6 +449,7 @@
     const text = editorText();
     const idx = globalThis.WORKSPACE_INDEX_STATE;
     const key = (open ? 'w' : 'n') + '|' + st.name + '|' + st.dirty + '|' + text.length + '|' + hash(text) + '|' + activePath() + '|' + (idx?.projects?.length || 0) + '|' + (idx?.files?.length || 0) + '|' + (idx?.ready ? 1 : 0);
+    placeDoc();
     if (!force && key === docKey) return;
     docKey = key;
     document.documentElement.classList.add('mme-cd1');
@@ -427,7 +464,6 @@
       card.innerHTML = '<div class="mmeSbCardHead"><span>Current document</span></div><div class="mmeSbCardBody"></div>';
       card.addEventListener('click', onDocClick);
     }
-    if (card.previousElementSibling !== header) header.insertAdjacentElement('afterend', card);
     let empty = $('mmeSbNoWs');
     if (!empty) {
       empty = document.createElement('div');
@@ -435,8 +471,8 @@
       empty.className = 'mmeSbEmpty';
       empty.textContent = 'Open a workspace to see tasks, projects, notes and reports from all your files.';
     }
-    if (card.nextElementSibling !== empty) card.insertAdjacentElement('afterend', empty);
     empty.hidden = open;
+    placeDoc(card, empty);
     // Old in-panel host from U2/B1 is no longer used.
     document.querySelectorAll('.mmeSbDocTasksHost').forEach((n) => n.remove());
     const html = docCardInner();
@@ -515,11 +551,24 @@
         if (!p.stage || p.value == null) nameEl.insertAdjacentHTML('afterend', '<span class="mmeSbWarn" title="Stage or value missing">!</span>');
       }
       const src = it.querySelector('.workspaceProjectSource');
-      if (src) { it.title = src.textContent.trim(); }
+      if (src) { it.title = 'Go to ' + src.textContent.trim(); }
     });
     panel.querySelectorAll('.workspaceProjectGroup').forEach((g) => {
       g.hidden = ![...g.querySelectorAll('.workspaceProjectItem')].some((r) => !r.hidden);
     });
+    const ob = $('workspaceProjectsOpenButton');
+    if (ob && ob.dataset.mmeSb !== '1') {
+      ob.dataset.mmeSb = '1';
+      ob.title = 'Open Projects';
+      ob.setAttribute('aria-label', 'Open Projects');
+      if (globalThis.MME_ICONS?.svg) ob.innerHTML = globalThis.MME_ICONS.svg('maximize');
+    }
+    const tb = $('workspaceTaskBoardBtn');
+    if (tb && tb.dataset.mmeSb !== '1') {
+      tb.dataset.mmeSb = '1';
+      tb.title = 'Open Task Board';
+      if (globalThis.MME_ICONS?.svg) tb.innerHTML = globalThis.MME_ICONS.svg('maximize');
+    }
     const body = panel.querySelector('.workspacePanelBody') || panel;
     const rest = Math.max(0, items.length - MAX_ROWS);
     moreButton(body, 'mmeSbMoreProjects', rest ? 'Open Projects · ' + rest + ' more ›' : 'Open Projects ›', () => openProjects(''));
@@ -531,8 +580,11 @@
     if (!it) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    const name = it.querySelector('.workspaceProjectName')?.textContent.trim() || '';
-    openProjects(name);
+    const p = it.dataset.path || '';
+    const line = Number(it.dataset.line || 0);
+    const T = globalThis.MME_TASK_REVIEW;
+    if (p && T && typeof T.openTaskSource === 'function') T.openTaskSource(p, it.dataset.kind || '', line);
+    else openProjects(it.querySelector('.workspaceProjectName')?.textContent.trim() || '');
   }
 
   // ---------- scheduling ----------
