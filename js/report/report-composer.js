@@ -3500,17 +3500,24 @@ function r2EnhanceReader(contentDiv) {
     if (!src) return;
     a.classList.add('r2SrcLink');
     a.title = 'Open ' + src.path + (src.line ? ' · line ' + src.line : '');
-    a.addEventListener('click', function (ev) {
+    a.addEventListener('click', async function (ev) {
       ev.preventDefault();
       var host = getComposerHost();
       if (host && typeof host.switchTo === 'function') {
-        host.switchTo('journal', { reason: 'report source open' });
+        await host.switchTo('journal', { reason: 'report source open' });
       }
       var TR = globalThis.MME_TASK_REVIEW;
       if (TR && typeof TR.openTaskSource === 'function') {
-        TR.openTaskSource(src.path, '', src.line || 1);
+        await TR.openTaskSource(src.path, '', src.line || 1);
       } else {
         logComposer('R2: cannot open source (no workspace opener) ' + src.path);
+      }
+      // Re-show the Composer so the Reader stays accessible after the workspace
+      // switch (switchTo('journal') deactivates the report-composer workspace).
+      var container = document.getElementById('workspaceReportComposer');
+      if (container) {
+        container.hidden = false;
+        document.documentElement.classList.add('report-composer-active');
       }
     });
   });
@@ -3726,6 +3733,7 @@ if (typeof window !== 'undefined') {
 // =========================================================================
 
 function buildSectionRecordTable(domain, records, selectedIds, host) {
+  var L = globalThis.MME_REPORT_LAYOUT;
   var tableWrapper = document.createElement('div');
   tableWrapper.className = 'reportComposerTableWrapper';
   var table = document.createElement('table');

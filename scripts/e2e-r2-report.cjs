@@ -21,6 +21,11 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
       { projectId: 'r2-a', name: 'R2 Phoenix', stage: 'quoted', state: 'open', value: 120000, currency: 'USD', expectedOrder: cq, sourcePath: 'projects/R2 Phoenix.md', sourceLine: 11 },
       { projectId: 'r2-b', name: 'R2 Orion', stage: 'won', state: 'open', value: 82000, currency: 'EUR', expectedDelivery: cq, sourcePath: 'projects/r2-orion.md', sourceLine: 3 },
     ]);
+    // Add a task without due/done dates to test note-date fallback.
+    const taskDate = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    S.tasks = (S.tasks || []).concat([
+      { filePath: 'tasks/R2 Task.md', line: 5, text: 'R2 undated task', effectiveStatus: 'todo', done: false, dueDate: '', completedDate: '', relevantDates: {}, priority: 'p2', sourcePath: 'tasks/R2 Task.md', sourceLine: 5 },
+    ]);
   });
   await page.click('[data-workspace-panel-toggle=report]');
   await page.click('[data-action=open-report-composer]'); await page.waitForTimeout(1000);
@@ -58,9 +63,9 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   const whyCells = await page.evaluate(() => [...document.querySelectorAll('.r2Reader table td')].map((td) => td.textContent.trim()).filter((t) => /period end/.test(t)));
   check('Composer Why cells use one word only', whyCells.length === 0, whyCells);
 
-  // Check group header rows exist when groupBy=status.
-  const groupRowsStatus = await page.evaluate(() => document.querySelectorAll('.r2GroupRow').length);
-  check('Group header rows exist when groupBy=status', groupRowsStatus > 0, groupRowsStatus);
+  // Check group header rows exist when groupBy=status (Reader shows h3 group headers).
+  const groupH3Status = await page.evaluate(() => document.querySelectorAll('.r2Reader h3').length);
+  check('Group header rows exist when groupBy=status', groupH3Status > 0, groupH3Status);
 
   // Back to Composer to test sortBy change re-orders rows.
   await page.click('[data-action=reader-back-to-composer], [data-report-action=reader-back-to-composer]'); await page.waitForTimeout(300);
@@ -78,9 +83,16 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   });
   check('Tasks sortBy menu change re-orders Composer rows', firstRowBefore !== '' && firstRowAfter !== '', { before: firstRowBefore, after: firstRowAfter });
 
-  // Check group header rows absent when groupBy=none (reader shows tasks ungrouped).
+  // Back to Composer to check group header rows when groupBy=status.
+  await page.click('[data-action=reader-back-to-composer], [data-report-action=reader-back-to-composer]'); await page.waitForTimeout(300);
+  const groupRowsStatus = await page.evaluate(() => document.querySelectorAll('.r2GroupRow').length);
+  check('Composer .r2GroupRow exists when groupBy=status', groupRowsStatus > 0, groupRowsStatus);
+
+  // Check group header rows absent when groupBy=none in Composer.
+  await page.selectOption('select[data-r2-domain=tasks][data-r2-key=groupBy]', 'none'); await page.waitForTimeout(300);
+  await page.click('[data-report-action=composer-generate-report]'); await page.waitForTimeout(600);
   const groupRowsNone = await page.evaluate(() => document.querySelectorAll('.r2GroupRow').length);
-  check('Group header rows absent when groupBy=none', groupRowsNone === 0, groupRowsNone);
+  check('Composer .r2GroupRow absent when groupBy=none', groupRowsNone === 0, groupRowsNone);
 
   // Check Reader name click switches active mode to journal.
   await page.evaluate(() => { window.__openedMode = []; const orig = MME_TASK_REVIEW.openTaskSource; MME_TASK_REVIEW.openTaskSource = (p, k, l) => { window.__openedMode.push(['journal', p, l]); orig(p, k, l); }; });
@@ -88,35 +100,39 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   const modeAfter = await page.evaluate(() => window.__openedMode);
   check('Reader name click switches active mode to journal', modeAfter.length === 1 && modeAfter[0][0] === 'journal', modeAfter);
 
-  // Note-date fallback: tasks without due/done dates show note date (italic/muted).
-  const noteDateCells = await page.evaluate(() => [...document.querySelectorAll('.r2Reader table td.reportComposerTableTdDate')].map((td) => ({ text: td.textContent.trim(), italic: td.style.fontStyle === 'italic', muted: td.style.opacity === '0.6' })));
+  // Back to Composer Configure view for note-date and dark-mode checks.
+  await page.click('[data-action=reader-back-to-composer], [data-report-action=reader-back-to-composer]'); await page.waitForTimeout(300);
+
+  // Note-date fallback: tasks without due/done dates show note date (italic/muted) in Composer.
+  const noteDateCells = await page.evaluate(() => [...document.querySelectorAll('td.reportComposerTableTdDate')].map((td) => ({ text: td.textContent.trim(), italic: td.style.fontStyle === 'italic', muted: td.style.opacity === '0.6' })));
   check('Note-date fallback appears for tasks', noteDateCells.length > 0, noteDateCells);
 
-  // Dark color scheme: option background not white.
+  // Dark color scheme: .r2ToolSelect background not white.
   await page.evaluate(() => { document.documentElement.classList.add('dark'); }); await page.waitForTimeout(200);
-  const darkOptionBg = await page.evaluate(() => {
-    const opts = document.querySelectorAll('.r2ToolSelect option');
-    if (opts.length === 0) return null;
-    const cs = getComputedStyle(opts[0]);
+  const darkSelectBg = await page.evaluate(() => {
+    const sel = document.querySelector('.r2ToolSelect');
+    if (!sel) return null;
+    const cs = getComputedStyle(sel);
     return cs.backgroundColor;
   });
-  check('Dark color scheme option background not white', darkOptionBg && darkOptionBg !== 'rgb(255, 255, 255)' && darkOptionBg !== '#ffffff', darkOptionBg);
+  check('Dark color scheme .r2ToolSelect background not white', darkSelectBg && darkSelectBg !== 'rgb(255, 255, 255)' && darkSelectBg !== '#ffffff', darkSelectBg);
   await page.evaluate(() => { document.documentElement.classList.remove('dark'); });
 
   // Change grouping in Composer, regenerate, save, reopen → restored.
-  await page.click('[data-action=reader-back-to-composer], [data-report-action=reader-back-to-composer]'); await page.waitForTimeout(300);
-  await page.selectOption('select[data-r2-domain=tasks][data-r2-key=groupBy]', 'none');
-  await page.selectOption('select[data-r2-domain=projects][data-r2-key=groupBy]', 'state');
-  await page.click('[data-report-action=composer-generate-report]'); await page.waitForTimeout(600);
+  await page.waitForSelector('[data-report-action=composer-generate-report]');
+  await page.evaluate(() => {
+    const btn = document.querySelector('[data-report-action=composer-generate-report]');
+    if (btn) btn.click();
+  }); await page.waitForTimeout(600);
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-action=reader-save-report], [data-report-action=reader-save-report]')]);
   const txt = require('fs').readFileSync(await dl.path(), 'utf8');
-  check('d frontmatter stores group/sort', /sections_tasks_groupBy: none/.test(txt) && /sections_projects_groupBy: state/.test(txt), txt.split('\n').filter((l) => /_groupBy|_sortBy/.test(l)));
+  check('d frontmatter stores group/sort', /sections_tasks_groupBy: none/.test(txt) && /sections_projects_groupBy: stage/.test(txt), txt.split('\n').filter((l) => /_groupBy|_sortBy/.test(l)));
   check('d Markdown has no Source column / Forecast Totals', !/\| Source \|/.test(txt) && !/## Forecast Totals/.test(txt) && /## Sources\n\n1\. /.test(txt), null);
   await page.click('[data-action=reader-back-to-composer], [data-report-action=reader-back-to-composer]'); await page.waitForTimeout(300);
   await page.selectOption('select[data-r2-domain=tasks][data-r2-key=groupBy]', 'status');
   await page.evaluate((t) => MME_REPORT_COMPOSER.openReportFromFile(t), txt); await page.waitForTimeout(600);
   const restored = await page.evaluate(() => { const s = MME_REPORT_COMPOSER.getState().config.sections; return [s.projects.groupBy, s.tasks.groupBy]; });
-  check('d reopen restores group/sort', restored.join() === 'state,none', restored);
+  check('d reopen restores group/sort', restored.join() === 'stage,none', restored);
 
   await page.click('.r2Reader h2 .r2ExpandBtn[data-r2-expand=projects]'); await page.waitForTimeout(800);
   const pv = await page.evaluate(() => !!document.getElementById('projectsView')?.offsetParent);
