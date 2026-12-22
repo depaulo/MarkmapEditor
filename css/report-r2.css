@@ -1,0 +1,137 @@
+/* report-r2.css — R2 report tables, source links, superscripts, ⤢ buttons.
+   Presentation only. Scoped to the Report Composer and Reader. */
+.reportReaderContent.r2Reader .reportReaderTableWrap {
+  border: 0;
+  margin: 4px 0 10px;
+  padding: 0;
+}
+.reportReaderContent.r2Reader table {
+  margin: 0;
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.reportReaderContent.r2Reader table th,
+.reportReaderContent.r2Reader table td,
+html.dark .reportReaderContent.r2Reader table th,
+html.dark .reportReaderContent.r2Reader table td {
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 8%, transparent);
+  padding: 6px 10px 6px 0;
+  text-align: left;
+  vertical-align: top;
+}
+.reportReaderContent.r2Reader table th {
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  border-bottom-color: color-mix(in srgb, currentColor 14%, transparent);
+}
+.reportReaderContent.r2Reader table tr:last-child td { border-bottom: 0; }
+.reportReaderContent.r2Reader h3 {
+  font-size: 0.95em;
+  font-weight: 600;
+  color: inherit;
+  margin: 1.1em 0 0.3em;
+  opacity: 0.8;
+}
+.reportReaderContent.r2Reader table th,
+html.dark .reportReaderContent.r2Reader table th { background: transparent; }
+.r2Reader td em {
+  font-style: normal;
+  font-size: 0.82em;
+  opacity: 0.55;
+  margin-left: 4px;
+}
+.r2Reader a.r2SrcLink {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, currentColor 35%, transparent);
+}
+.r2Reader a.r2SrcLink:hover { border-bottom-style: solid; }
+.r2Reader a.r2SrcSup {
+  display: inline-block;
+  min-width: 1.1em;
+  padding: 0 2px;
+  margin-left: 2px;
+  font-size: 0.85em;
+  line-height: 1;
+  text-decoration: none;
+  color: var(--accent, #4f7cff);
+  border-radius: 4px;
+}
+.r2Reader a.r2SrcSup:hover,
+.r2Reader a.r2SrcSup:focus-visible { background: color-mix(in srgb, var(--accent, #4f7cff) 14%, transparent); outline: none; }
+.r2Reader ol.r2Sources {
+  list-style: decimal;
+  font-size: 0.86em;
+  opacity: 0.85;
+  padding-left: 1.8em;
+  margin: 6px 0;
+}
+.r2Reader .reportReaderSources ol.r2Sources li,
+.r2Reader ol.r2Sources li {
+  display: list-item;
+  margin: 0;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  overflow-wrap: anywhere;
+}
+.r2Reader ol.r2Sources li.r2Flash { animation: r2Flash 1.6s ease-out; }
+@keyframes r2Flash {
+  0%, 30% { background: color-mix(in srgb, var(--accent, #4f7cff) 22%, transparent); }
+  100% { background: transparent; }
+}
+
+/* ⤢ expanded-view button (Composer card title + Reader section titles) */
+.r2ExpandBtn {
+  margin-left: 8px;
+  padding: 0 6px;
+  height: 22px;
+  line-height: 20px;
+  font-size: 13px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.r2ExpandBtn:hover,
+.r2ExpandBtn:focus-visible { opacity: 1; border-color: var(--accent, #4f7cff); outline: none; }
+h2 > .r2ExpandBtn { font-size: 12px; font-weight: 400; }
+
+/* Composer: Group / Sort selectors (same row as the section title) */
+.reportComposerSectionCardTitle:has(.r2SectionTools) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.r2SectionTools {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.r2ToolLabel { display: inline-flex; align-items: center; gap: 4px; opacity: 0.8; }
+.r2ToolSelect {
+  font: inherit;
+  padding: 1px 4px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  background: transparent;
+  color: inherit;
+}
+
+@media print {
+  .r2ExpandBtn, .r2SectionTools { display: none !important; }
+  .r2Reader a.r2SrcSup { color: inherit; }
+  .r2Reader a.r2SrcLink { border-bottom: 0; }
+}

@@ -1,0 +1,78 @@
+// e2e-r2-report.cjs — R2 Reports checks (tables, source links, superscripts,
+// Sources list, ⤢ expanded views, group/sort persistence). Same browser helper
+// as the other e2e scripts (Codespaces launches Chromium; Termux uses CDP).
+const { openApp } = require('./lib/browser.cjs');
+let fails = 0;
+const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} — ${JSON.stringify(got)}`); if (!ok) fails++; };
+
+(async () => {
+  const { browser, context, page, errors } = await openApp('?mme-fixture=projects-review', { acceptDownloads: true });
+  await page.waitForSelector('#workspaceReportPanel', { state: 'attached', timeout: 20000 });
+  await page.waitForTimeout(1500);
+  for (const s of ['#btnWelcomeContinue', '#btnWelcomeClose']) {
+    if (await page.locator(s).isVisible()) await page.locator(s).click();
+  }
+  // Test data: three valued projects with quarters inside "Last 12 months".
+  await page.evaluate(() => {
+    const S = globalThis.WORKSPACE_INDEX_STATE;
+    const now = new Date(); const q = 'Q' + (Math.floor(now.getMonth() / 3) + 1);
+    const cq = { canonical: now.getFullYear() + '-' + q, display: q + ' ' + now.getFullYear() };
+    S.projects = (S.projects || []).concat([
+      { projectId: 'r2-a', name: 'R2 Phoenix', stage: 'quoted', state: 'open', value: 120000, currency: 'USD', expectedOrder: cq, sourcePath: 'projects/R2 Phoenix.md', sourceLine: 11 },
+      { projectId: 'r2-b', name: 'R2 Orion', stage: 'won', state: 'open', value: 82000, currency: 'EUR', expectedDelivery: cq, sourcePath: 'projects/r2-orion.md', sourceLine: 3 },
+    ]);
+  });
+  await page.click('[data-workspace-panel-toggle=report]');
+  await page.click('[data-action=open-report-composer]'); await page.waitForTimeout(300);
+  await page.evaluate(() => { const b = document.getElementById('mmeFixtureBanner'); if (b) b.remove(); });
+  await page.selectOption('#reportComposerPeriodPreset', 'year'); await page.waitForTimeout(200);
+
+  const tools = await page.evaluate(() => [...document.querySelectorAll('.r2SectionTools')].map((w) => ({
+    sel: [...w.querySelectorAll('select')].map((s) => s.dataset.r2Domain + '.' + s.dataset.r2Key + '=' + s.value),
+    exp: !!w.querySelector('.r2ExpandBtn') })));
+  check('a Composer group/sort defaults', JSON.stringify(tools.slice(0, 2).map((t) => t.sel)) === JSON.stringify([['projects.groupBy=stage', 'projects.sortBy=name'], ['tasks.groupBy=status', 'tasks.sortBy=priority']]), tools);
+  check('a Composer ⤢ on Projects + Tasks', tools.length >= 2 && tools[0].exp && tools[1].exp, tools.map((t) => t.exp));
+
+  await page.click('[data-report-action=composer-generate-report]'); await page.waitForTimeout(800);
+  const r = await page.evaluate(() => {
+    const c = document.querySelector('.r2Reader'); if (!c) return null;
+    const sups = [...c.querySelectorAll('a.r2SrcSup')].map((a) => a.getAttribute('href'));
+    return { links: c.querySelectorAll('a.r2SrcLink').length, sups, src: c.querySelectorAll('ol.r2Sources li').length,
+      exp: [...c.querySelectorAll('h2 .r2ExpandBtn')].map((b) => b.dataset.r2Expand),
+      total: (c.textContent.match(/Total:[^\n]*/) || [''])[0] };
+  });
+  check('b Reader renders R2', !!r, r);
+  check('b superscripts numbered 1..n and match Sources', r && r.sups.length > 0 && r.sups.every((h, i) => h === '#src-' + (i + 1)) && r.src === r.sups.length, r && { sups: r.sups.length, src: r.src });
+  check('b ⤢ on Projects + Tasks only', r && r.exp.join() === 'projects,tasks', r && r.exp);
+  check('b per-currency total', r && /EUR 82,000/.test(r.total) && /USD 120,000/.test(r.total), r && r.total);
+
+  await page.evaluate(() => { window.__opened = []; MME_TASK_REVIEW.openTaskSource = (p, k, l) => { window.__opened.push([p, l]); }; });
+  await page.click('.r2Reader a.r2SrcLink >> nth=0');
+  const opened = await page.evaluate(() => window.__opened);
+  check('c name link opens source at line', opened.length === 1 && opened[0][1] > 0, opened);
+  await page.click('.r2Reader a.r2SrcSup >> nth=0'); await page.waitForTimeout(300);
+  const flash = await page.evaluate(() => document.querySelector('.r2Flash')?.id || '');
+  check('c superscript jumps to Sources entry', flash === 'r2src-1', flash);
+
+  // Change grouping in Composer, regenerate, save, reopen → restored.
+  await page.click('[data-action=reader-back-to-composer], [data-report-action=reader-back-to-composer]'); await page.waitForTimeout(300);
+  await page.selectOption('select[data-r2-domain=tasks][data-r2-key=groupBy]', 'none');
+  await page.selectOption('select[data-r2-domain=projects][data-r2-key=groupBy]', 'state');
+  await page.click('[data-report-action=composer-generate-report]'); await page.waitForTimeout(600);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-action=reader-save-report], [data-report-action=reader-save-report]')]);
+  const txt = require('fs').readFileSync(await dl.path(), 'utf8');
+  check('d frontmatter stores group/sort', /sections_tasks_groupBy: none/.test(txt) && /sections_projects_groupBy: state/.test(txt), txt.split('\n').filter((l) => /_groupBy|_sortBy/.test(l)));
+  check('d Markdown has no Source column / Forecast Totals', !/\| Source \|/.test(txt) && !/## Forecast Totals/.test(txt) && /## Sources\n\n1\. /.test(txt), null);
+  await page.click('[data-action=reader-back-to-composer], [data-report-action=reader-back-to-composer]'); await page.waitForTimeout(300);
+  await page.selectOption('select[data-r2-domain=tasks][data-r2-key=groupBy]', 'status');
+  await page.evaluate((t) => MME_REPORT_COMPOSER.openReportFromFile(t), txt); await page.waitForTimeout(600);
+  const restored = await page.evaluate(() => { const s = MME_REPORT_COMPOSER.getState().config.sections; return [s.projects.groupBy, s.tasks.groupBy]; });
+  check('d reopen restores group/sort', restored.join() === 'state,none', restored);
+
+  await page.click('.r2Reader h2 .r2ExpandBtn[data-r2-expand=projects]'); await page.waitForTimeout(800);
+  const pv = await page.evaluate(() => !!document.getElementById('projectsView')?.offsetParent);
+  check('e ⤢ Projects opens Projects view', pv, pv);
+  check('no page errors', errors.length === 0, errors);
+  await browser.close();
+  process.exit(fails ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

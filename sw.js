@@ -59,6 +59,7 @@ const LOCAL_APP_SHELL = [
   './css/polish.css',
   './css/welcome.css',
   './css/current-document.css',
+  './css/report-r2.css',
   './js/navigation/navigation-history.js',
   './js/main.js',
   './js/app/script-loader.js',
@@ -148,6 +149,7 @@ const LOCAL_APP_SHELL = [
   './js/report/drawio-report-reconciler.js',
   './js/report/drawio-report-panel.js',
   './js/report/report-dictionary.js',
+  './js/report/report-layout.js',
   './js/report/quick-report-generator.js',
   './js/report/report-panel.js',
 ];

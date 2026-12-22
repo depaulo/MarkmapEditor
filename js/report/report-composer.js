@@ -307,9 +307,9 @@ const initialState = {
       notes: false,
     },
     sections: {
-      projects: { enabled: true, periodOverride: null, initialView: 'table' },
-      tasks: { enabled: true, periodOverride: null, initialView: 'grouped-list' },
-      notes: { enabled: false, periodOverride: null, initialView: 'text' }
+      projects: { enabled: true, periodOverride: null, initialView: 'table', groupBy: 'stage', sortBy: 'name' },
+      tasks: { enabled: true, periodOverride: null, initialView: 'grouped-list', groupBy: 'status', sortBy: 'priority' },
+      notes: { enabled: false, periodOverride: null, initialView: 'text', groupBy: 'reason', sortBy: 'date' }
     },
     sectionOrder: [...REPORT_SECTION_ORDER],
     narrative: {
@@ -531,7 +531,9 @@ function buildEligibilityProjection(indexSnapshot, composerState, periodOverride
             state: proj.state || '',
             periodValues: match.periodValues,
             matchReasons: match.matchReasons,
-            sourcePath: proj.sourcePath || ''
+            sourcePath: proj.sourcePath || '',
+            sourceLine: Number(proj.sourceLine) || 0,
+            created: proj.created || ''
           });
         }
       }
@@ -547,7 +549,9 @@ function buildEligibilityProjection(indexSnapshot, composerState, periodOverride
             status: task.effectiveStatus || (task.done ? 'done' : 'open'),
             relevantDates: classification.relevantDates,
             matchReasons: classification.matchReasons,
-            sourcePath: task.filePath || ''
+            sourcePath: task.filePath || '',
+            sourceLine: Number(task.line) || 0,
+            priority: r2TaskPriority(task)
           });
         }
       }
@@ -655,7 +659,13 @@ function applyDefaultSelection(projection, composerState) {
       .map(function (t) { return t.id; });
   }
 
-  selection.notePaths = [];
+  if (composerState.config.includedDomains.notes) {
+    selection.notePaths = projection.notes
+      .filter(function (n) { return n.matchReasons.indexOf('dated-in-period') >= 0; })
+      .map(function (n) { return n.path; });
+  } else {
+    selection.notePaths = [];
+  }
 
   defaultSelectionApplied = true;
   lastDefaultPeriodKey = periodKey;
@@ -1521,6 +1531,7 @@ function renderComposerView(host) {
         cardTitle.appendChild(badge);
       }
 
+      r2AppendSectionTools(cardTitle, domain, host);
       sectionCard.appendChild(cardTitle);
 
       // Parked count line + Clear button (only when parked count > 0)
@@ -1933,6 +1944,8 @@ function getState() {
             ? Object.assign({}, state.config.sections.projects.periodOverride)
             : null,
           initialView: state.config.sections.projects.initialView,
+          groupBy: state.config.sections.projects.groupBy,
+          sortBy: state.config.sections.projects.sortBy,
         },
         tasks: {
           enabled: state.config.sections.tasks.enabled,
@@ -1940,6 +1953,8 @@ function getState() {
             ? Object.assign({}, state.config.sections.tasks.periodOverride)
             : null,
           initialView: state.config.sections.tasks.initialView,
+          groupBy: state.config.sections.tasks.groupBy,
+          sortBy: state.config.sections.tasks.sortBy,
         },
         notes: {
           enabled: state.config.sections.notes.enabled,
@@ -1947,6 +1962,8 @@ function getState() {
             ? Object.assign({}, state.config.sections.notes.periodOverride)
             : null,
           initialView: state.config.sections.notes.initialView,
+          groupBy: state.config.sections.notes.groupBy,
+          sortBy: state.config.sections.notes.sortBy,
         },
       },
       sectionOrder: [...state.config.sectionOrder],
@@ -2396,6 +2413,9 @@ function generateReport() {
         value: raw.value != null ? raw.value : null,
         currency: raw.currency || '',
         sourcePath: proj.sourcePath,
+        sourceLine: proj.sourceLine || Number(raw.sourceLine) || 0,
+        state: proj.state || raw.state || '',
+        created: proj.created || raw.created || '',
         matchingMilestones: milestones
       });
     });
@@ -2419,7 +2439,9 @@ function generateReport() {
         status: task.status,
         relevantDates: task.relevantDates,
         matchReasons: task.matchReasons,
-        sourcePath: task.sourcePath
+        sourcePath: task.sourcePath,
+        sourceLine: task.sourceLine || 0,
+        priority: task.priority || null
       });
     });
   }
@@ -2466,134 +2488,27 @@ function generateReport() {
     sectionBody.summary.push('');
   }
 
-  // Projects table + Forecast Totals (same block, never a sixth item).
-  if (projectRows.length > 0) {
-    sectionBody.projects = [];
-    sectionBody.projects.push('## Projects');
-    sectionBody.projects.push('');
-    sectionBody.projects.push('| Project | Stage | Matching forecast milestone | Value |');
-    sectionBody.projects.push('|---|---|---|---|');
-    projectRows.forEach(function (p) {
-      sectionBody.projects.push(
-        '| ' + escapeMdCell(p.name) +
-        ' | ' + escapeMdCell(p.stage) +
-        ' | ' + escapeMdCell(p.matchingMilestones.join(' · ')) +
-        ' | ' + formatProjectValue(p) + ' |'
-      );
-    });
-    sectionBody.projects.push('');
-    sectionBody.projects.push('## Forecast Totals');
-    sectionBody.projects.push('');
-    if (totalsResult.totals.length > 0) {
-      totalsResult.totals.forEach(function (tot) {
-        sectionBody.projects.push('- ' + tot.currency + ' ' + tot.totalValue.toLocaleString('en-US') + ' (' + tot.projectCount + ' project' + (tot.projectCount !== 1 ? 's' : '') + ')');
-      });
-    }
-    if (totalsResult.valuedWithoutCurrencyCount > 0) {
-      sectionBody.projects.push('- Valued Projects without currency: ' + totalsResult.valuedWithoutCurrencyCount);
-    }
-    if (missingValueCount > 0) {
-      sectionBody.projects.push('- Projects without a value: ' + missingValueCount);
-    }
-    if (totalsResult.totals.length === 0 && totalsResult.valuedWithoutCurrencyCount === 0 && missingValueCount === 0) {
-      sectionBody.projects.push('_No named currency totals are available for the selected Projects._');
-    }
-    sectionBody.projects.push('');
-  }
-
-  // Tasks table grouped by status.
-  if (taskRows.length > 0) {
-    sectionBody.tasks = [];
-    sectionBody.tasks.push('## Tasks');
-    sectionBody.tasks.push('');
-    var statusOrder = ['backlog', 'todo', 'ongoing', 'done'];
-    var statusLabels = {
-      backlog: 'Backlog',
-      todo: 'To do',
-      ongoing: 'Ongoing',
-      done: 'Done'
-    };
-    statusOrder.forEach(function (status) {
-      var group = taskRows.filter(function (t) {
-        return (t.status || '').toLowerCase() === status;
-      });
-      if (group.length === 0) return;
-      sectionBody.tasks.push('### ' + statusLabels[status]);
-      sectionBody.tasks.push('');
-      sectionBody.tasks.push('| Task | Status | Due / Completed | Included because |');
-      sectionBody.tasks.push('|---|---|---|---|');
-      group.forEach(function (t) {
-        var datePart = '';
-        if (t.relevantDates && t.relevantDates.dueDate) datePart += 'due: ' + t.relevantDates.dueDate;
-        if (t.relevantDates && t.relevantDates.completedDate) {
-          if (datePart) datePart += ' · ';
-          datePart += 'completed: ' + t.relevantDates.completedDate;
-        }
-        if (!datePart) datePart = '—';
-        var statusLabel = statusLabels[t.status] || taskStatusFallback(t.status);
-        sectionBody.tasks.push(
-          '| ' + escapeMdCell(t.text) +
-          ' | ' + escapeMdCell(statusLabel) +
-          ' | ' + escapeMdCell(datePart) +
-          ' | ' + escapeMdCell(taskInclusionReason(t)) + ' |'
-        );
-      });
-      sectionBody.tasks.push('');
-    });
-    var known = new Set(statusOrder);
-    var fallbackGroup = taskRows.filter(function (t) {
-      return !known.has((t.status || '').toLowerCase());
-    });
-    if (fallbackGroup.length > 0) {
-      sectionBody.tasks.push('### Other statuses');
-      sectionBody.tasks.push('');
-      sectionBody.tasks.push('| Task | Status | Due / Completed | Included because |');
-      sectionBody.tasks.push('|---|---|---|---|');
-      fallbackGroup.forEach(function (t) {
-        var datePart = '';
-        if (t.relevantDates && t.relevantDates.dueDate) datePart += 'due: ' + t.relevantDates.dueDate;
-        if (t.relevantDates && t.relevantDates.completedDate) {
-          if (datePart) datePart += ' · ';
-          datePart += 'completed: ' + t.relevantDates.completedDate;
-        }
-        if (!datePart) datePart = '—';
-        var statusLabel = taskStatusFallback(t.status);
-        sectionBody.tasks.push(
-          '| ' + escapeMdCell(t.text) +
-          ' | ' + escapeMdCell(statusLabel) +
-          ' | ' + escapeMdCell(datePart) +
-          ' | ' + escapeMdCell(taskInclusionReason(t)) + ' |'
-        );
-      });
-      sectionBody.tasks.push('');
-    }
-  }
-
-  // Notes list.
-  if (noteRows.length > 0) {
-    sectionBody.notes = [];
-    sectionBody.notes.push('## Notes');
-    sectionBody.notes.push('');
-    noteRows.forEach(function (n) {
-      var noteTitle = n.title || '';
-      var notePath = n.path || '';
-      var lastSlash = notePath.lastIndexOf('/');
-      var noteFilename = lastSlash >= 0 ? notePath.slice(lastSlash + 1) : notePath;
-      var displayTitle = noteTitle || noteFilename;
-      var metaParts = [];
-      if (noteTitle && noteFilename !== noteTitle) {
-        metaParts.push(noteFilename);
+  // R2: Projects / Tasks / Notes tables + numbered Sources come from the
+  // single layout owner (js/report/report-layout.js). Numbers follow the
+  // order in which items appear in the report.
+  var r2Layout = globalThis.MME_REPORT_LAYOUT;
+  var r2Sources = [];
+  if (r2Layout && typeof r2Layout.buildSections === 'function') {
+    var r2 = r2Layout.buildSections({
+      order: normalizeReportOrder(state.config.sectionOrder || REPORT_SECTION_ORDER),
+      projects: projectRows,
+      tasks: taskRows,
+      notes: noteRows,
+      layouts: {
+        projects: state.config.sections.projects,
+        tasks: state.config.sections.tasks,
+        notes: state.config.sections.notes
       }
-      if (n.documentDate) {
-        metaParts.push(n.documentDate);
-      }
-      var line = '- ' + escapeMdCell(displayTitle);
-      if (metaParts.length > 0) {
-        line += '\n  ' + escapeMdCell(metaParts.join(' · '));
-      }
-      sectionBody.notes.push(line);
     });
-    sectionBody.notes.push('');
+    Object.keys(r2.blocks).forEach(function (k) { sectionBody[k] = r2.blocks[k]; });
+    r2Sources = r2.sources;
+  } else {
+    logComposer('report-layout.js missing; report body sections skipped');
   }
 
   // Closing narrative block.
@@ -2614,25 +2529,8 @@ function generateReport() {
     }
   });
 
-  // Sources: secondary, stable references. Always last, outside sectionOrder.
-  var sources = [];
-  projectRows.forEach(function (p) {
-    if (p.sourcePath) sources.push({ kind: 'Project', name: p.name, source: p.sourcePath });
-  });
-  taskRows.forEach(function (t) {
-    if (t.sourcePath) sources.push({ kind: 'Task', name: t.text, source: t.sourcePath });
-  });
-  noteRows.forEach(function (n) {
-    sources.push({ kind: 'Note', name: n.title || n.path, source: n.path });
-  });
-  if (sources.length > 0) {
-    lines.push('## Sources');
-    lines.push('');
-    sources.forEach(function (s) {
-      lines.push('- ' + s.kind + ': ' + escapeMdCell(s.name) + ' — ' + escapeMdCell(s.source));
-    });
-    lines.push('');
-  }
+  // Sources: numbered, always last, outside sectionOrder (R2).
+  if (r2Sources.length > 0) lines.push.apply(lines, r2Sources);
 
   var markdown = lines.join('\n').replace(/\n{3,}/g, '\n\n');
   if (!markdown.endsWith('\n')) markdown += '\n';
@@ -2839,6 +2737,8 @@ function renderReaderView(host) {
   simplifyTaskReasons(contentDiv);
   // ACT 1: wrap sections
   wrapReaderSections(contentDiv);
+  // R2: source links, superscript numbers, expanded-view buttons
+  r2EnhanceReader(contentDiv);
 
   // Enhance Notes section: replace list with structured table (Note | Filename | Date)
   var notesSection = contentDiv.querySelector('.reportReaderSection-notes');
@@ -3079,6 +2979,10 @@ function buildReportFrontmatter(overrideSelection) {
   lines.push('sections_notes_initialView: ' + (cfg.sections.notes.initialView || ''));
   lines.push('sections_notes_periodOverride_start: ' + (cfg.sections.notes.periodOverride && cfg.sections.notes.periodOverride.startDate ? cfg.sections.notes.periodOverride.startDate : ''));
   lines.push('sections_notes_periodOverride_end: ' + (cfg.sections.notes.periodOverride && cfg.sections.notes.periodOverride.endDate ? cfg.sections.notes.periodOverride.endDate : ''));
+  ['projects', 'tasks', 'notes'].forEach(function (d) {
+    lines.push('sections_' + d + '_groupBy: ' + (cfg.sections[d].groupBy || ''));
+    lines.push('sections_' + d + '_sortBy: ' + (cfg.sections[d].sortBy || ''));
+  });
   lines.push('included_projects: ' + (sel.projectIds ? sel.projectIds.join(',') : ''));
   lines.push('included_tasks: ' + (sel.taskIds ? sel.taskIds.join(',') : ''));
   lines.push('included_notes: ' + (sel.notePaths ? sel.notePaths.join(',') : ''));
@@ -3383,6 +3287,15 @@ function restoreReportConfig(meta) {
   if (meta.sections_notes_initialView) {
     sections.notes.initialView = meta.sections_notes_initialView;
   }
+  // R2: grouping / sorting (old reports without these keys keep defaults).
+  ['projects', 'tasks', 'notes'].forEach(function (d) {
+    var L = globalThis.MME_REPORT_LAYOUT;
+    // The frontmatter parser lowercases keys, so read the lowercase form.
+    var raw = { groupBy: meta['sections_' + d + '_groupby'] || sections[d].groupBy, sortBy: meta['sections_' + d + '_sortby'] || sections[d].sortBy };
+    var norm = L ? L.normalizeSectionLayout(d, raw) : raw;
+    sections[d].groupBy = norm.groupBy;
+    sections[d].sortBy = norm.sortBy;
+  });
   if (meta.sections_notes_periodOverride_start !== undefined && meta.sections_notes_periodOverride_start !== '') {
     if (!sections.notes.periodOverride) sections.notes.periodOverride = {};
     sections.notes.periodOverride.startDate = meta.sections_notes_periodOverride_start;
@@ -3455,6 +3368,140 @@ function recomputeProjection() {
 // Workspace Host integration — dedicated Composer route
 // Reuses MME_WORKSPACE_HOST (same owner as Projects and Workspace Index)
 // =========================================================================
+
+// =========================================================================
+// R2 helpers — section layout tools, reader links, expanded views
+// =========================================================================
+
+function r2TaskPriority(task) {
+  try {
+    var LC = globalThis.MME_TASK_LIFECYCLE;
+    if (LC && typeof LC.normalizeTask === 'function') {
+      var n = LC.normalizeTask(task);
+      if (n && n.priority) return n.priority;
+    }
+  } catch (e) { /* fall through */ }
+  return task && task.priority ? task.priority : null;
+}
+
+async function r2OpenExpanded(domain) {
+  try {
+    if (domain === 'projects') {
+      var H = getComposerHost();
+      if (H && typeof H.switchTo === 'function') { await H.switchTo('projects', { reason: 'report expanded projects' }); return; }
+      var pb = document.getElementById('workspaceProjectsOpenButton');
+      if (pb) pb.click();
+    } else if (domain === 'tasks') {
+      var tb = document.getElementById('workspaceTaskBoardBtn');
+      if (tb) tb.click();
+    }
+  } catch (e) { logComposer('R2 expanded view failed: ' + (e && e.message ? e.message : e)); }
+}
+
+function r2ExpandButton(domain) {
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'r2ExpandBtn';
+  b.dataset.r2Expand = domain;
+  b.textContent = '⤢';
+  var label = domain === 'projects' ? 'Open Projects view' : 'Open Task Board';
+  b.title = label;
+  b.setAttribute('aria-label', label);
+  b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); r2OpenExpanded(domain); });
+  return b;
+}
+
+function r2AppendSectionTools(cardTitle, domain, host) {
+  var L = globalThis.MME_REPORT_LAYOUT;
+  if (!L || !L.OPTIONS[domain]) return;
+  var cfg = state.config.sections[domain];
+  var norm = L.normalizeSectionLayout(domain, cfg);
+  cfg.groupBy = norm.groupBy;
+  cfg.sortBy = norm.sortBy;
+  var wrap = document.createElement('span');
+  wrap.className = 'r2SectionTools';
+  [['groupBy', 'Group'], ['sortBy', 'Sort']].forEach(function (pair) {
+    var key = pair[0];
+    var lab = document.createElement('label');
+    lab.className = 'r2ToolLabel';
+    var t = document.createElement('span');
+    t.textContent = pair[1];
+    var sel = document.createElement('select');
+    sel.className = 'r2ToolSelect';
+    sel.dataset.r2Domain = domain;
+    sel.dataset.r2Key = key;
+    L.OPTIONS[domain][key].forEach(function (v) {
+      var o = document.createElement('option');
+      o.value = v;
+      o.textContent = L.LABELS[v] || v;
+      if (v === cfg[key]) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', function () {
+      state.config.sections[domain][key] = sel.value;
+      logComposer('R2 ' + domain + ' ' + key + ' = ' + sel.value);
+    });
+    lab.appendChild(t);
+    lab.appendChild(sel);
+    wrap.appendChild(lab);
+  });
+  if (domain === 'projects' || domain === 'tasks') wrap.appendChild(r2ExpandButton(domain));
+  cardTitle.appendChild(wrap);
+}
+
+function r2EnhanceReader(contentDiv) {
+  if (!contentDiv) return;
+  var L = globalThis.MME_REPORT_LAYOUT;
+  contentDiv.classList.add('r2Reader');
+  // Expanded-view buttons beside the Projects / Tasks titles (screen only).
+  ['projects', 'tasks'].forEach(function (d) {
+    var h = contentDiv.querySelector('.reportReaderSection-' + d + ' > h2');
+    if (h && !h.querySelector('.r2ExpandBtn')) h.appendChild(r2ExpandButton(d));
+  });
+  // Numbered Sources entries get ids so superscripts can jump to them.
+  var sourcesH = Array.prototype.find.call(contentDiv.querySelectorAll('h2'), function (h) { return h.textContent.trim() === 'Sources'; });
+  var sourceItems = [];
+  if (sourcesH) {
+    var n = sourcesH.nextElementSibling;
+    while (n && n.tagName !== 'OL' && n.tagName !== 'H2') n = n.nextElementSibling;
+    if (n && n.tagName === 'OL') {
+      sourceItems = Array.prototype.slice.call(n.children);
+      n.classList.add('r2Sources');
+      sourceItems.forEach(function (li, i) { li.id = 'r2src-' + (i + 1); });
+    }
+  }
+  contentDiv.querySelectorAll('a[href]').forEach(function (a) {
+    var h = a.getAttribute('href') || '';
+    var m = h.match(/^#src-(\d+)$/);
+    if (m) {
+      a.classList.add('r2SrcSup');
+      a.title = 'Source ' + m[1];
+      a.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var target = contentDiv.querySelector('#r2src-' + m[1]);
+        if (!target) return;
+        target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        target.classList.remove('r2Flash');
+        void target.offsetWidth;
+        target.classList.add('r2Flash');
+      });
+      return;
+    }
+    var src = L ? L.parseSourceHref(h) : null;
+    if (!src) return;
+    a.classList.add('r2SrcLink');
+    a.title = 'Open ' + src.path + (src.line ? ' · line ' + src.line : '');
+    a.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var TR = globalThis.MME_TASK_REVIEW;
+      if (TR && typeof TR.openTaskSource === 'function') {
+        TR.openTaskSource(src.path, '', src.line || 1);
+      } else {
+        logComposer('R2: cannot open source (no workspace opener) ' + src.path);
+      }
+    });
+  });
+}
 
 function getComposerHost() {
   return typeof globalThis.MME_WORKSPACE_HOST === 'object'

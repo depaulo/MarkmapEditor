@@ -6,7 +6,8 @@
     "e2e:report": "node scripts/e2e-report-sidebar.cjs",
     "e2e:c1": "node scripts/e2e-c1-modes.cjs",
     "e2e:visual": "node scripts/e2e-visual.cjs",
-    "e2e": "npm run e2e:report && npm run e2e:c1",
+    "e2e:r2": "node scripts/e2e-r2-report.cjs",
+    "e2e": "npm run e2e:report && npm run e2e:c1 && npm run e2e:r2",
     "check": "node --check sw.js && npm run validate:quick && npm run e2e"
   },
   "devDependencies": {
