@@ -539,6 +539,13 @@ function buildEligibilityProjection(indexSnapshot, composerState, periodOverride
       }
     }
     if (includedDomains.tasks && indexSnapshot.tasks) {
+      var noteDateByPath = {};
+      if (indexSnapshot.files) {
+        for (var _f = 0; _f < indexSnapshot.files.length; _f += 1) {
+          var _nf = indexSnapshot.files[_f];
+          if (_nf.path && _nf.date) noteDateByPath[_nf.path] = _nf.date;
+        }
+      }
       for (var j = 0; j < indexSnapshot.tasks.length; j += 1) {
         var task = indexSnapshot.tasks[j];
         var classification = classifyTaskForPeriod(task, periodNorm.status === 'complete' ? periodNorm : { startDate: '', endDate: '' });
@@ -551,7 +558,8 @@ function buildEligibilityProjection(indexSnapshot, composerState, periodOverride
             matchReasons: classification.matchReasons,
             sourcePath: task.filePath || '',
             sourceLine: Number(task.line) || 0,
-            priority: r2TaskPriority(task)
+            priority: r2TaskPriority(task),
+            sourceNoteDate: noteDateByPath[task.filePath] || ''
           });
         }
       }
@@ -3440,6 +3448,7 @@ function r2AppendSectionTools(cardTitle, domain, host) {
     sel.addEventListener('change', function () {
       state.config.sections[domain][key] = sel.value;
       logComposer('R2 ' + domain + ' ' + key + ' = ' + sel.value);
+      renderComposerView(host);
     });
     lab.appendChild(t);
     lab.appendChild(sel);
@@ -3493,6 +3502,10 @@ function r2EnhanceReader(contentDiv) {
     a.title = 'Open ' + src.path + (src.line ? ' · line ' + src.line : '');
     a.addEventListener('click', function (ev) {
       ev.preventDefault();
+      var host = getComposerHost();
+      if (host && typeof host.switchTo === 'function') {
+        host.switchTo('journal', { reason: 'report source open' });
+      }
       var TR = globalThis.MME_TASK_REVIEW;
       if (TR && typeof TR.openTaskSource === 'function') {
         TR.openTaskSource(src.path, '', src.line || 1);
@@ -3719,31 +3732,32 @@ function buildSectionRecordTable(domain, records, selectedIds, host) {
   table.className = 'reportComposerRecordTable';
   table.id = 'reportComposer' + domain.charAt(0).toUpperCase() + domain.slice(1) + 'List';
 
+  var cfg = state.config.sections[domain];
+  var norm = L ? L.normalizeSectionLayout(domain, cfg) : { groupBy: 'none', sortBy: 'name' };
+  var groups = L ? L.arrange(domain, records, norm) : [{ key: '', label: '', rows: records }];
+
   // Table header
   var thead = document.createElement('thead');
   var headerRow = document.createElement('tr');
-  // Include column
   var thInclude = document.createElement('th');
   thInclude.className = 'reportComposerTableThInclude';
   thInclude.style.width = '48px';
   thInclude.textContent = 'Include';
   headerRow.appendChild(thInclude);
-  // Title column
   var thTitle = document.createElement('th');
   thTitle.className = 'reportComposerTableThTitle';
   thTitle.textContent = domain.charAt(0).toUpperCase() + domain.slice(1);
   headerRow.appendChild(thTitle);
-  // Domain-specific columns
   if (domain === 'projects') {
     var thStage = document.createElement('th');
     thStage.className = 'reportComposerTableThStage';
     thStage.style.width = '120px';
     thStage.textContent = 'Stage/Status';
     headerRow.appendChild(thStage);
-    var thMatch = document.createElement('th');
-    thMatch.className = 'reportComposerTableThMatch';
-    thMatch.textContent = 'Match';
-    headerRow.appendChild(thMatch);
+    var thWhy = document.createElement('th');
+    thWhy.className = 'reportComposerTableThWhy';
+    thWhy.textContent = 'Why';
+    headerRow.appendChild(thWhy);
     var thSource = document.createElement('th');
     thSource.className = 'reportComposerTableThSource';
     thSource.style.width = '180px';
@@ -3758,8 +3772,12 @@ function buildSectionRecordTable(domain, records, selectedIds, host) {
     var thDate = document.createElement('th');
     thDate.className = 'reportComposerTableThDate';
     thDate.style.width = '120px';
-    thDate.textContent = 'Date / Match';
+    thDate.textContent = 'Date';
     headerRow.appendChild(thDate);
+    var thWhy = document.createElement('th');
+    thWhy.className = 'reportComposerTableThWhy';
+    thWhy.textContent = 'Why';
+    headerRow.appendChild(thWhy);
     var thSource = document.createElement('th');
     thSource.className = 'reportComposerTableThSource';
     thSource.style.width = '180px';
@@ -3769,8 +3787,12 @@ function buildSectionRecordTable(domain, records, selectedIds, host) {
     var thDate = document.createElement('th');
     thDate.className = 'reportComposerTableThDate';
     thDate.style.width = '120px';
-    thDate.textContent = 'Date / Match';
+    thDate.textContent = 'Date';
     headerRow.appendChild(thDate);
+    var thWhy = document.createElement('th');
+    thWhy.className = 'reportComposerTableThWhy';
+    thWhy.textContent = 'Why';
+    headerRow.appendChild(thWhy);
     var thSource = document.createElement('th');
     thSource.className = 'reportComposerTableThSource';
     thSource.style.width = '180px';
@@ -3792,119 +3814,128 @@ function buildSectionRecordTable(domain, records, selectedIds, host) {
     emptyRow.appendChild(emptyCell);
     tbody.appendChild(emptyRow);
   } else {
-    records.forEach(function (record) {
-      var row = document.createElement('tr');
-      row.className = 'reportComposerRecordRow';
-      var recordId = domain === 'projects' ? record.id :
-                     domain === 'tasks' ? record.id :
-                     record.path;
-      var isChecked = selectedIds.includes(recordId);
-
-      // Include checkbox cell
-      var tdInclude = document.createElement('td');
-      tdInclude.className = 'reportComposerTableTdInclude';
-      var checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
-      checkbox.className = 'reportComposerRecordCheckbox';
-      checkbox.id = 'reportComposerRecordCb-' + recordId;
-      checkbox.value = recordId;
-      checkbox.checked = isChecked;
-      checkbox.addEventListener('change', function () {
-        if (checkbox.checked) {
-          if (!selectedIds.includes(recordId)) selectedIds.push(recordId);
-        } else {
-          var idx = selectedIds.indexOf(recordId);
-          if (idx >= 0) selectedIds.splice(idx, 1);
-        }
-        renderComposerView(host);
-      });
-      tdInclude.appendChild(checkbox);
-      row.appendChild(tdInclude);
-
-      // Title cell
-      var tdTitle = document.createElement('td');
-      tdTitle.className = 'reportComposerTableTdTitle';
-      var titleLabel = document.createElement('label');
-      titleLabel.className = 'reportComposerRecordTitleLabel';
-      titleLabel.htmlFor = checkbox.id;
-      var titleText = domain === 'projects' ? record.name :
-                      domain === 'tasks' ? record.text :
-                      (record.title || (record.sourcePath ? record.sourcePath.split('/').pop() : ''));
-      titleLabel.textContent = titleText || '—';
-      tdTitle.appendChild(titleLabel);
-      row.appendChild(tdTitle);
-
-      // Domain-specific cells
-      if (domain === 'projects') {
-        var tdStage = document.createElement('td');
-        tdStage.className = 'reportComposerTableTdStage';
-        var stageParts = [];
-        if (record.stage) stageParts.push(record.stage);
-        if (record.state) stageParts.push(record.state);
-        tdStage.textContent = stageParts.join(' / ') || '—';
-        row.appendChild(tdStage);
-
-        var tdMatch = document.createElement('td');
-        tdMatch.className = 'reportComposerTableTdMatch';
-        if (record.matchReasons && record.matchReasons.length) {
-          var reasons = record.matchReasons.map(function (r) { return readableMatchReason(r, 'projects'); });
-          tdMatch.textContent = reasons.join(', ');
-        } else {
-          tdMatch.textContent = '—';
-        }
-        row.appendChild(tdMatch);
-
-        var tdSource = document.createElement('td');
-        tdSource.className = 'reportComposerTableTdSource';
-        tdSource.textContent = record.sourcePath || '—';
-        row.appendChild(tdSource);
-      } else if (domain === 'tasks') {
-        var tdStatus = document.createElement('td');
-        tdStatus.className = 'reportComposerTableTdStatus';
-        tdStatus.textContent = record.status || '—';
-        row.appendChild(tdStatus);
-
-        var tdDate = document.createElement('td');
-        tdDate.className = 'reportComposerTableTdDate';
-        var dateParts = [];
-        if (record.relevantDates && record.relevantDates.dueDate) dateParts.push('Due: ' + record.relevantDates.dueDate);
-        if (record.matchReasons && record.matchReasons.length) {
-          var reasons = record.matchReasons.map(function (r) { return readableMatchReason(r, 'tasks'); });
-          dateParts.push(reasons.join(', '));
-        }
-        tdDate.textContent = dateParts.join(' | ') || '—';
-        row.appendChild(tdDate);
-
-        var tdSource = document.createElement('td');
-        tdSource.className = 'reportComposerTableTdSource';
-        tdSource.textContent = record.sourcePath || '—';
-        row.appendChild(tdSource);
-      } else if (domain === 'notes') {
-        var tdDate = document.createElement('td');
-        tdDate.className = 'reportComposerTableTdDate';
-        var dateParts = [];
-        if (record.dateKind) dateParts.push(record.dateKind.charAt(0).toUpperCase() + record.dateKind.slice(1));
-        if (record.documentDate) dateParts.push('Date: ' + record.documentDate);
-        if (record.matchReasons && record.matchReasons.length) {
-          var reasons = record.matchReasons.map(function (r) { return readableMatchReason(r, 'notes'); });
-          dateParts.push(reasons.join(', '));
-        }
-        tdDate.textContent = dateParts.join(' | ') || '—';
-        row.appendChild(tdDate);
-
-        var tdSource = document.createElement('td');
-        tdSource.className = 'reportComposerTableTdSource';
-        // Show filename; retain relative path as title for duplicate disambiguation
-        var sourcePath = record.sourcePath || '';
-        var filename = sourcePath ? sourcePath.split('/').pop() : '';
-        tdSource.textContent = filename || '—';
-        if (sourcePath) {
-          tdSource.title = sourcePath;
-        }
-        row.appendChild(tdSource);
+    var totalCols = domain === 'projects' ? 6 : domain === 'tasks' ? 6 : 5;
+    groups.forEach(function(group) {
+      if (group.key && norm.groupBy !== 'none') {
+        var groupRow = document.createElement('tr');
+        groupRow.className = 'r2GroupRow';
+        var groupCell = document.createElement('td');
+        groupCell.colSpan = totalCols;
+        groupCell.textContent = group.label + ' (' + group.rows.length + ')';
+        groupRow.appendChild(groupCell);
+        tbody.appendChild(groupRow);
       }
+      group.rows.forEach(function(record) {
+        var row = document.createElement('tr');
+        row.className = 'reportComposerRecordRow';
+        var recordId = domain === 'projects' ? record.id :
+                       domain === 'tasks' ? record.id :
+                       record.path;
+        var isChecked = selectedIds.includes(recordId);
 
-      tbody.appendChild(row);
+        // Include checkbox cell
+        var tdInclude = document.createElement('td');
+        tdInclude.className = 'reportComposerTableTdInclude';
+        var checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'reportComposerRecordCheckbox';
+        checkbox.id = 'reportComposerRecordCb-' + recordId;
+        checkbox.value = recordId;
+        checkbox.checked = isChecked;
+        checkbox.addEventListener('change', function () {
+          if (checkbox.checked) {
+            if (!selectedIds.includes(recordId)) selectedIds.push(recordId);
+          } else {
+            var idx = selectedIds.indexOf(recordId);
+            if (idx >= 0) selectedIds.splice(idx, 1);
+          }
+          renderComposerView(host);
+        });
+        tdInclude.appendChild(checkbox);
+        row.appendChild(tdInclude);
+
+        // Title cell
+        var tdTitle = document.createElement('td');
+        tdTitle.className = 'reportComposerTableTdTitle';
+        var titleLabel = document.createElement('label');
+        titleLabel.className = 'reportComposerRecordTitleLabel';
+        titleLabel.htmlFor = checkbox.id;
+        var titleText = domain === 'projects' ? record.name :
+                        domain === 'tasks' ? record.text :
+                        (record.title || (record.sourcePath ? record.sourcePath.split('/').pop() : ''));
+        titleLabel.textContent = titleText || '—';
+        tdTitle.appendChild(titleLabel);
+        row.appendChild(tdTitle);
+
+        // Domain-specific cells
+        if (domain === 'projects') {
+          var tdStage = document.createElement('td');
+          tdStage.className = 'reportComposerTableTdStage';
+          var stageParts = [];
+          if (record.stage) stageParts.push(capitalize(record.stage));
+          if (record.state) stageParts.push(capitalize(record.state));
+          tdStage.textContent = stageParts.join(' / ') || '—';
+          row.appendChild(tdStage);
+
+          var tdWhy = document.createElement('td');
+          tdWhy.className = 'reportComposerTableTdWhy';
+          tdWhy.textContent = L ? L.whyWord('projects', record) : '—';
+          row.appendChild(tdWhy);
+
+          var tdSource = document.createElement('td');
+          tdSource.className = 'reportComposerTableTdSource';
+          tdSource.textContent = record.sourcePath || '—';
+          row.appendChild(tdSource);
+        } else if (domain === 'tasks') {
+          var tdStatus = document.createElement('td');
+          tdStatus.className = 'reportComposerTableTdStatus';
+          tdStatus.textContent = capitalize(record.status) || '—';
+          row.appendChild(tdStatus);
+
+          var tdDate = document.createElement('td');
+          tdDate.className = 'reportComposerTableTdDate';
+          var tdInfo = L ? taskDateInfo(L, record) : { date: '', source: '' };
+          var dateCell = tdInfo.date || '—';
+          if (tdInfo.source === 'note') {
+            tdDate.style.opacity = '0.6';
+            tdDate.style.fontStyle = 'italic';
+          }
+          tdDate.textContent = dateCell;
+          row.appendChild(tdDate);
+
+          var tdWhy = document.createElement('td');
+          tdWhy.className = 'reportComposerTableTdWhy';
+          tdWhy.textContent = L ? L.whyWord('tasks', record) : '—';
+          row.appendChild(tdWhy);
+
+          var tdSource = document.createElement('td');
+          tdSource.className = 'reportComposerTableTdSource';
+          tdSource.textContent = record.sourcePath || '—';
+          row.appendChild(tdSource);
+        } else if (domain === 'notes') {
+          var tdDate = document.createElement('td');
+          tdDate.className = 'reportComposerTableTdDate';
+          tdDate.textContent = record.documentDate || '—';
+          row.appendChild(tdDate);
+
+          var tdWhy = document.createElement('td');
+          tdWhy.className = 'reportComposerTableTdWhy';
+          tdWhy.textContent = L ? L.whyWord('notes', record) : '—';
+          row.appendChild(tdWhy);
+
+          var tdSource = document.createElement('td');
+          tdSource.className = 'reportComposerTableTdSource';
+          var sourcePath = record.sourcePath || '';
+          var filename = sourcePath ? sourcePath.split('/').pop() : '';
+          tdSource.textContent = filename || '—';
+          if (sourcePath) {
+            tdSource.title = sourcePath;
+          }
+          row.appendChild(tdSource);
+        }
+
+        tbody.appendChild(row);
+      });
     });
   }
   table.appendChild(tbody);
@@ -3913,5 +3944,16 @@ function buildSectionRecordTable(domain, records, selectedIds, host) {
   tableWrapper.className = 'reportComposerTableWrapper';
   tableWrapper.appendChild(table);
   return tableWrapper;
+}
+
+function capitalize(s) { s = String(s || ''); return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+
+function taskDateInfo(L, record) {
+  var d = record.relevantDates || {};
+  if (d.completedDate) return { date: d.completedDate, source: 'done' };
+  if (d.dueDate) return { date: d.dueDate, source: 'due' };
+  var nd = record.sourceNoteDate || '';
+  if (nd) return { date: nd, source: 'note' };
+  return { date: '', source: 'note' };
 }
 })()

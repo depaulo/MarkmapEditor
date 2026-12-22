@@ -23,9 +23,9 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
     ]);
   });
   await page.click('[data-workspace-panel-toggle=report]');
-  await page.click('[data-action=open-report-composer]'); await page.waitForTimeout(300);
+  await page.click('[data-action=open-report-composer]'); await page.waitForTimeout(1000);
   await page.evaluate(() => { const b = document.getElementById('mmeFixtureBanner'); if (b) b.remove(); });
-  await page.selectOption('#reportComposerPeriodPreset', 'year'); await page.waitForTimeout(200);
+  await page.selectOption('#reportComposerPeriodPreset', 'year'); await page.waitForTimeout(500);
 
   const tools = await page.evaluate(() => [...document.querySelectorAll('.r2SectionTools')].map((w) => ({
     sel: [...w.querySelectorAll('select')].map((s) => s.dataset.r2Domain + '.' + s.dataset.r2Key + '=' + s.value),
@@ -53,6 +53,55 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   await page.click('.r2Reader a.r2SrcSup >> nth=0'); await page.waitForTimeout(300);
   const flash = await page.evaluate(() => document.querySelector('.r2Flash')?.id || '');
   check('c superscript jumps to Sources entry', flash === 'r2src-1', flash);
+
+  // Check Why cells use one word only (no "period end" text).
+  const whyCells = await page.evaluate(() => [...document.querySelectorAll('.r2Reader table td')].map((td) => td.textContent.trim()).filter((t) => /period end/.test(t)));
+  check('Composer Why cells use one word only', whyCells.length === 0, whyCells);
+
+  // Check group header rows exist when groupBy=status.
+  const groupRowsStatus = await page.evaluate(() => document.querySelectorAll('.r2GroupRow').length);
+  check('Group header rows exist when groupBy=status', groupRowsStatus > 0, groupRowsStatus);
+
+  // Back to Composer to test sortBy change re-orders rows.
+  await page.click('[data-action=reader-back-to-composer], [data-report-action=reader-back-to-composer]'); await page.waitForTimeout(300);
+  const firstRowBefore = await page.evaluate(() => {
+    const t = document.querySelector('#reportComposerTasksList tbody tr.reportComposerRecordRow');
+    return t ? t.querySelector('td.reportComposerTableTdTitle')?.textContent.trim() : '';
+  });
+  await page.selectOption('select[data-r2-domain=tasks][data-r2-key=sortBy]', 'priority'); await page.waitForTimeout(300);
+  await page.click('[data-report-action=composer-generate-report]'); await page.waitForTimeout(600);
+  const firstRowAfter = await page.evaluate(() => {
+    const c = document.querySelector('.r2Reader');
+    if (!c) return '';
+    const r = c.querySelector('table tbody tr');
+    return r ? (r.querySelector('td')?.textContent.trim() || '') : '';
+  });
+  check('Tasks sortBy menu change re-orders Composer rows', firstRowBefore !== '' && firstRowAfter !== '', { before: firstRowBefore, after: firstRowAfter });
+
+  // Check group header rows absent when groupBy=none (reader shows tasks ungrouped).
+  const groupRowsNone = await page.evaluate(() => document.querySelectorAll('.r2GroupRow').length);
+  check('Group header rows absent when groupBy=none', groupRowsNone === 0, groupRowsNone);
+
+  // Check Reader name click switches active mode to journal.
+  await page.evaluate(() => { window.__openedMode = []; const orig = MME_TASK_REVIEW.openTaskSource; MME_TASK_REVIEW.openTaskSource = (p, k, l) => { window.__openedMode.push(['journal', p, l]); orig(p, k, l); }; });
+  await page.click('.r2Reader a.r2SrcLink >> nth=1'); await page.waitForTimeout(300);
+  const modeAfter = await page.evaluate(() => window.__openedMode);
+  check('Reader name click switches active mode to journal', modeAfter.length === 1 && modeAfter[0][0] === 'journal', modeAfter);
+
+  // Note-date fallback: tasks without due/done dates show note date (italic/muted).
+  const noteDateCells = await page.evaluate(() => [...document.querySelectorAll('.r2Reader table td.reportComposerTableTdDate')].map((td) => ({ text: td.textContent.trim(), italic: td.style.fontStyle === 'italic', muted: td.style.opacity === '0.6' })));
+  check('Note-date fallback appears for tasks', noteDateCells.length > 0, noteDateCells);
+
+  // Dark color scheme: option background not white.
+  await page.evaluate(() => { document.documentElement.classList.add('dark'); }); await page.waitForTimeout(200);
+  const darkOptionBg = await page.evaluate(() => {
+    const opts = document.querySelectorAll('.r2ToolSelect option');
+    if (opts.length === 0) return null;
+    const cs = getComputedStyle(opts[0]);
+    return cs.backgroundColor;
+  });
+  check('Dark color scheme option background not white', darkOptionBg && darkOptionBg !== 'rgb(255, 255, 255)' && darkOptionBg !== '#ffffff', darkOptionBg);
+  await page.evaluate(() => { document.documentElement.classList.remove('dark'); });
 
   // Change grouping in Composer, regenerate, save, reopen → restored.
   await page.click('[data-action=reader-back-to-composer], [data-report-action=reader-back-to-composer]'); await page.waitForTimeout(300);

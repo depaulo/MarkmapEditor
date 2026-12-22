@@ -86,6 +86,12 @@
     for (var k in NOTE_WHY) if (r.indexOf(k) >= 0) return NOTE_WHY[k];
     return '';
   }
+  function whyWord(domain, record) {
+    if (domain === 'projects') return projectWhy(record) || '—';
+    if (domain === 'tasks') return taskWhy(record) || '—';
+    if (domain === 'notes') return noteWhy(record) || '—';
+    return '—';
+  }
 
   // ---- Totals ----
   function totalsOf(rows) {
@@ -125,11 +131,18 @@
       return cmpText(a.name, b.name);
     });
   }
-  function taskDate(t) { var d = t.relevantDates || {}; return d.completedDate || d.dueDate || ''; }
+  function taskDate(t) {
+    var d = t.relevantDates || {};
+    if (d.completedDate) return { date: d.completedDate, source: 'done' };
+    if (d.dueDate) return { date: d.dueDate, source: 'due' };
+    var nd = t.sourceNoteDate || '';
+    if (nd) return { date: nd, source: 'note' };
+    return { date: '', source: 'note' };
+  }
   function sortTasks(rows, sortBy) {
     return rows.slice().sort(function (a, b) {
       var pa = rankIn(['p1', 'p2', 'p3'], a.priority), pb = rankIn(['p1', 'p2', 'p3'], b.priority);
-      var da = taskDate(a) || '9999-99-99', db = taskDate(b) || '9999-99-99';
+      var da = taskDate(a).date || '9999-99-99', db = taskDate(b).date || '9999-99-99';
       if (sortBy === 'priority') { if (pa !== pb) return pa - pb; if (da !== db) return da < db ? -1 : 1; }
       else if (sortBy === 'date') { if (da !== db) return da < db ? -1 : 1; }
       return cmpText(a.text, b.text);
@@ -155,6 +168,34 @@
     });
     keys.sort(function (a, b) { var d = rankFn(a) - rankFn(b); return d || cmpText(a, b); });
     return keys.map(function (k) { return { key: k, rows: map[k] }; });
+  }
+
+  // ---- Arrange: sort + group, returns [{ key, label, rows }] ----
+  function arrange(domain, records, layout) {
+    var sorted, g;
+    if (layout) {
+      sorted = domain === 'projects' ? sortProjects(records.slice(), layout.sortBy) :
+               domain === 'tasks' ? sortTasks(records.slice(), layout.sortBy) :
+               sortNotes(records.slice(), layout.sortBy);
+      g = layout.groupBy;
+    } else {
+      sorted = records.slice();
+      g = 'none';
+    }
+    if (g === 'none') return [{ key: '', label: '', rows: sorted }];
+    var keyFn, rankFn;
+    if (domain === 'projects') {
+      keyFn = function(p) { return cap(g === 'stage' ? p.stage : p.state); };
+      rankFn = function(k) { return rankIn(STAGE_ORDER, k); };
+    } else if (domain === 'tasks') {
+      keyFn = function(t) { return STATUS_LABEL[String(t.status || '').toLowerCase()] || cap(t.status) || 'Other'; };
+      rankFn = function(k) { var i = STATUS_ORDER.map(function(s) { return STATUS_LABEL[s]; }).indexOf(k); return i < 0 ? 99 : i; };
+    } else {
+      keyFn = function(n) { return noteWhy(n) || '—'; };
+      rankFn = function(k) { var i = NOTE_WHY_ORDER.indexOf(k); return i < 0 ? 99 : i; };
+    }
+    var groups = groupRows(sorted, keyFn, rankFn);
+    return groups.map(function(gr) { return { key: gr.key, label: gr.key, rows: gr.rows }; });
   }
 
   // ---- Sources registry ----
@@ -216,6 +257,10 @@
     }
     var t = totalsOf(rows);
     var tt = totalsText(t, true);
+    if (t.list.length === 0) {
+      lines.push('**Total:** no values · ' + rows.length + ' project' + (rows.length !== 1 ? 's' : '') + ' without value', '');
+      return lines;
+    }
     var extra = [];
     if (t.noCurrency) extra.push(t.noCurrency + ' without currency');
     if (t.noValue) extra.push(t.noValue + ' without value');
@@ -227,6 +272,7 @@
     var lines = ['## Tasks', ''];
     var sorted = sortTasks(rows, layout.sortBy);
     var g = layout.groupBy;
+    var hasNoteDate = false;
     function rowsFor(list) {
       var head = ['Task'];
       if (g !== 'status') head.push('Status');
@@ -236,7 +282,10 @@
         var r = [nameCell(reg, 'Task', t.text, t.sourcePath, t.sourceLine, false)];
         if (g !== 'status') r.push(STATUS_LABEL[String(t.status || '').toLowerCase()] || cell(cap(t.status)) || '—');
         if (g !== 'priority') r.push(PRIORITY_LABEL[t.priority] || '—');
-        r.push(taskDate(t) || '—', taskWhy(t) || '—');
+        var td = taskDate(t);
+        var dateCell = td.date || '—';
+        if (td.source === 'note') { dateCell = '_' + dateCell + '_'; hasNoteDate = true; }
+        r.push(dateCell, taskWhy(t) || '—');
         return r;
       }));
     }
@@ -253,6 +302,7 @@
         lines.push.apply(lines, rowsFor(gr.rows));
       });
     }
+    if (hasNoteDate) lines.push('_Italic dates = note date (no due date)._', '');
     return lines;
   }
 
@@ -324,8 +374,10 @@
     DEFAULTS: DEFAULTS, OPTIONS: OPTIONS, LABELS: LABELS,
     normalizeSectionLayout: normalizeSectionLayout,
     buildSections: buildSections,
+    arrange: arrange,
+    whyWord: whyWord,
     parseSourceHref: parseSourceHref,
-    _test: { sup: sup, href: href, totalsOf: totalsOf, projectWhy: projectWhy, taskWhy: taskWhy, noteWhy: noteWhy }
+    _test: { sup: sup, href: href, totalsOf: totalsOf, projectWhy: projectWhy, taskWhy: taskWhy, noteWhy: noteWhy, whyWord: whyWord, arrange: arrange }
   };
   root.MME_REPORT_LAYOUT = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
