@@ -23,6 +23,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - CD1 — Current Document card with grouped tasks, links and projects (commit 1fdf7eb)
 - CD1b — Current Document position + name/⤢ navigation (commit 90e614b)
 - R2 — Reports: tables, source links, superscripts, group/sort, expanded views (commit 2fe442a)
+- R2b — Report fixes: composer group/sort, one-word why, note-date fallback, reader opens source, dark menus (commit 0899b2e)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -43,13 +44,11 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - Do not touch untracked `re/` and `sys/` (owner decision pending).
 
 ## Owner checks pending
-- R2: Generate a report: Projects grouped by Stage with subtotals; Total line shows each currency separately.
-- R2: Click a project, task, or note name → editor opens that file at the correct line.
-- R2: Click the superscript → Reader scrolls to matching Sources entry, highlights briefly.
-- R2: ⤢ next to Projects/Tasks (Composer and Reader) → Projects view / Task Board.
-- R2: Change Group/Sort in Composer → Generate → Save → reopen → selectors and layout same.
-- R2: Print/export: no ⤢ or selectors; Sources numbers match superscripts.
-- R2: Phone width: no page-level horizontal scroll; wide tables scroll inside their box.
+- R2b: Dark mode: the Group/Sort open list is dark.
+- R2b: Composer: changing Group/Sort immediately regroups and re-orders the rows, matching the generated report.
+- R2b: Composer and report use one-word Why. Tasks without due dates show a muted note date.
+- R2b: Clicking a name in the Reader shows the file at the line. Reopening the Report Composer returns to the report.
+- R2b: Superscripts and ⤢ are clearly visible in dark mode.
 - C1c: Review/Presentation → close viewer → ⟨/⟩ appears and reopens; Work/Focus → never.
 - Follow-up (pre-existing bug): initialView frontmatter keys are lowercased on reopen, so style is not restored.
 - R1: real workspace → select a project, change period so it drops out → "outside this
