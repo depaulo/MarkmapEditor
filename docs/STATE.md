@@ -22,6 +22,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - Release 0.9.4 — Welcome, starter, Read refresh (commit 42ae309)
 - CD1 — Current Document card with grouped tasks, links and projects (commit 1fdf7eb)
 - CD1b — Current Document position + name/⤢ navigation (commit 90e614b)
+- R2 — Reports: tables, source links, superscripts, group/sort, expanded views (commit 2fe442a)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -42,7 +43,15 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - Do not touch untracked `re/` and `sys/` (owner decision pending).
 
 ## Owner checks pending
+- R2: Generate a report: Projects grouped by Stage with subtotals; Total line shows each currency separately.
+- R2: Click a project, task, or note name → editor opens that file at the correct line.
+- R2: Click the superscript → Reader scrolls to matching Sources entry, highlights briefly.
+- R2: ⤢ next to Projects/Tasks (Composer and Reader) → Projects view / Task Board.
+- R2: Change Group/Sort in Composer → Generate → Save → reopen → selectors and layout same.
+- R2: Print/export: no ⤢ or selectors; Sources numbers match superscripts.
+- R2: Phone width: no page-level horizontal scroll; wide tables scroll inside their box.
 - C1c: Review/Presentation → close viewer → ⟨/⟩ appears and reopens; Work/Focus → never.
+- Follow-up (pre-existing bug): initialView frontmatter keys are lowercased on reopen, so style is not restored.
 - R1: real workspace → select a project, change period so it drops out → "outside this
   period" line, Generate works; period back → still checked; Clear drops it.
 - V2: Bar matches _review/desktop-light-dark.png; ⋯ matches _review/more-menu-dark.png.
