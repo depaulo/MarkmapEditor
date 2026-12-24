@@ -238,6 +238,28 @@
     return restore('forward');
   }
 
+  // ---- Return target (mode navigation back-target) ----
+  // Carries a single "return to" target for non-file navigation (e.g. report-composer).
+  // Set when leaving the Report via Open in editor, ⤢ Projects, or ⤢ Task Board.
+  // Cleared after use.
+  let returnTarget = null;
+
+  function setReturnTarget(target) {
+    returnTarget = Object.freeze({ ...target });
+    notify();
+  }
+
+  function getReturnTarget() {
+    return returnTarget ? { ...returnTarget } : null;
+  }
+
+  function clearReturnTarget() {
+    const prev = returnTarget;
+    returnTarget = null;
+    notify();
+    return prev;
+  }
+
   const api = Object.freeze({
     TYPE_WORKSPACE_FILE,
     TYPE_VIRTUAL_WORKSPACE_INDEX,
@@ -255,6 +277,9 @@
     getCurrent: () => cloneLocation(currentLocation),
     getSnapshot: snapshot,
     isNavigationInProgress: () => navigationInProgress,
+    setReturnTarget,
+    getReturnTarget,
+    clearReturnTarget,
   });
 
   global.MME_NAVIGATION = api;

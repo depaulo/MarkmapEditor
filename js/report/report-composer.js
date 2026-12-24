@@ -3394,6 +3394,13 @@ function r2TaskPriority(task) {
 
 async function r2OpenExpanded(domain) {
   try {
+    // Set return target so "← Back to Report" works from Projects/Task Board.
+    var NH = globalThis.MME_NAVIGATION;
+    if (NH && typeof NH.setReturnTarget === 'function') {
+      NH.setReturnTarget({ mode: 'report-composer', label: 'Report' });
+    }
+    var TB = globalThis.MME_TOPBAR;
+    if (TB && typeof TB.refresh === 'function') TB.refresh();
     if (domain === 'projects') {
       var H = getComposerHost();
       if (H && typeof H.switchTo === 'function') { await H.switchTo('projects', { reason: 'report expanded projects' }); return; }
@@ -3500,24 +3507,14 @@ function r2EnhanceReader(contentDiv) {
     if (!src) return;
     a.classList.add('r2SrcLink');
     a.title = 'Open ' + src.path + (src.line ? ' · line ' + src.line : '');
-    a.addEventListener('click', async function (ev) {
+    a.addEventListener('click', function (ev) {
       ev.preventDefault();
-      var host = getComposerHost();
-      if (host && typeof host.switchTo === 'function') {
-        await host.switchTo('journal', { reason: 'report source open' });
-      }
-      var TR = globalThis.MME_TASK_REVIEW;
-      if (TR && typeof TR.openTaskSource === 'function') {
-        await TR.openTaskSource(src.path, '', src.line || 1);
+      ev.stopPropagation();
+      var P = globalThis.MME_REPORT_PEEK;
+      if (P && typeof P.open === 'function') {
+        P.open({ path: src.path, line: src.line || 1, title: a.textContent.trim() || src.path });
       } else {
-        logComposer('R2: cannot open source (no workspace opener) ' + src.path);
-      }
-      // Re-show the Composer so the Reader stays accessible after the workspace
-      // switch (switchTo('journal') deactivates the report-composer workspace).
-      var container = document.getElementById('workspaceReportComposer');
-      if (container) {
-        container.hidden = false;
-        document.documentElement.classList.add('report-composer-active');
+        logComposer('R2: peek unavailable for ' + src.path);
       }
     });
   });
@@ -3862,17 +3859,27 @@ function buildSectionRecordTable(domain, records, selectedIds, host) {
         tdInclude.appendChild(checkbox);
         row.appendChild(tdInclude);
 
-        // Title cell
+        // Title cell — name is a peek button (does NOT toggle inclusion)
         var tdTitle = document.createElement('td');
         tdTitle.className = 'reportComposerTableTdTitle';
-        var titleLabel = document.createElement('label');
-        titleLabel.className = 'reportComposerRecordTitleLabel';
-        titleLabel.htmlFor = checkbox.id;
-        var titleText = domain === 'projects' ? record.name :
+        var titleBtn = document.createElement('button');
+        titleBtn.type = 'button';
+        titleBtn.className = 'r2PeekName';
+        titleBtn.textContent = domain === 'projects' ? record.name :
                         domain === 'tasks' ? record.text :
-                        (record.title || (record.sourcePath ? record.sourcePath.split('/').pop() : ''));
-        titleLabel.textContent = titleText || '—';
-        tdTitle.appendChild(titleLabel);
+                        (record.title || (record.sourcePath ? record.sourcePath.split('/').pop() : '')) || '—';
+        titleBtn.title = titleBtn.textContent;
+        titleBtn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          var P = globalThis.MME_REPORT_PEEK;
+          if (P && typeof P.open === 'function') {
+            P.open({ path: record.sourcePath || '', line: Number(record.sourceLine || 0) || 1, title: titleBtn.textContent });
+          } else {
+            logComposer('R2: peek unavailable for ' + (record.sourcePath || ''));
+          }
+        });
+        tdTitle.appendChild(titleBtn);
         row.appendChild(tdTitle);
 
         // Domain-specific cells

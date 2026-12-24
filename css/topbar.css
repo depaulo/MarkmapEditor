@@ -159,3 +159,27 @@ html.compact #toolbar.mmeTopbar #btnSave.mmeTbSave,
 html.compact #toolbar.mmeTopbar #mmeLayoutBtn,
 html.compact #toolbar.mmeTopbar #btnExportMenu,
 html.compact #toolbar.mmeTopbar .mmeIconBtn { height: 28px; }
+
+/* Back-to-Report pill (R2c) */
+#toolbar.mmeTopbar .mmeTbBackToReport {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: var(--mme-fs-ui);
+  font-weight: 500;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--mme-accent, #4f7cff) 12%, transparent);
+  color: var(--mme-accent, #4f7cff);
+  cursor: pointer;
+  margin-left: 8px;
+  flex: none;
+}
+#toolbar.mmeTopbar .mmeTbBackToReport:hover {
+  background: color-mix(in srgb, var(--mme-accent, #4f7cff) 20%, transparent);
+}
+html.dark #toolbar.mmeTopbar .mmeTbBackToReport {
+  background: color-mix(in srgb, var(--mme-accent, #4f7cff) 18%, transparent);
+  color: var(--mme-accent-light, #7aa2ff);
+}

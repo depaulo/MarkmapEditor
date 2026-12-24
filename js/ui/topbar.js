@@ -213,7 +213,34 @@
     if (m && anchor && m.style.display !== 'none') positionUnder(m, anchor, true);
   }
 
-  // ---------- Build ----------
+  // ---------- Return-to-Report pill (R2c) ----------
+  let returnTargetTimer = null;
+
+  function syncReturnPill() {
+    const pill = $('mmeTbBackToReport');
+    if (!pill) return;
+    const NH = globalThis.MME_NAVIGATION;
+    const target = NH && typeof NH.getReturnTarget === 'function' ? NH.getReturnTarget() : null;
+    const show = Boolean(target && target.mode === 'report-composer');
+    pill.hidden = !show;
+    if (show) {
+      pill.textContent = '← ' + (target.label || 'Report');
+    }
+    // Auto-clear after 1 more file navigation: handled by clearReturnTarget callers.
+  }
+
+  function onBackToReportClick() {
+    const NH = globalThis.MME_NAVIGATION;
+    const target = NH && typeof NH.getReturnTarget === 'function' ? NH.getReturnTarget() : null;
+    if (target && target.mode === 'report-composer') {
+      NH.clearReturnTarget();
+      syncReturnPill();
+      const host = globalThis.MME_WORKSPACE_HOST;
+      if (host && typeof host.switchTo === 'function') {
+        host.switchTo('report-composer', { reason: 'back to report' });
+      }
+    }
+  }
   function build() {
     if (built) return true;
     const tb = $('toolbar');
@@ -238,7 +265,7 @@
         '<span id="mmeTbWs" class="mmeTbWs" hidden></span>' +
         '<span id="mmeTbName" class="mmeTbName">markmap.md</span>' +
         '<span id="mmeTbDot" class="mmeTbDot" role="img" aria-label="Saved" data-state="saved"></span>' +
-        '<span id="mmeTbFlash" class="mmeTbFlash" aria-live="polite" hidden></span>' +
+        '<span id="mmeTbFlash" class="mmeTbFlash" aria-live="polite" hidden></span>' +        '<button type="button" id="mmeTbBackToReport" class="mmeTbBackToReport" data-action="back-to-report" title="Back to Report" hidden>← Report</button>' +
       '</div>');
     if (status) left.appendChild(status);
 
@@ -286,6 +313,11 @@
       if (!e.isTrusted) return; // programmatic proxy clicks never close the menu
       const m = $('mmeMoreMenu');
       if (m && !m.hidden && !m.contains(e.target) && e.target !== $('mmeMoreBtn')) closeMore();
+      // Back-to-Report pill
+      if (e.target && e.target.closest && e.target.closest('#mmeTbBackToReport')) {
+        e.preventDefault(); e.stopPropagation();
+        onBackToReportClick();
+      }
     });
     document.addEventListener('keydown', (e) => {
       const m = $('mmeMoreMenu');
@@ -330,6 +362,6 @@
     }).observe(document.body, { childList: true, subtree: true });
   }
 
-  globalThis.MME_TOPBAR = Object.freeze({ refresh: () => { refreshDoc(); syncSegment(); syncThemeButtons(); }, openMore, closeMore, setView, setTheme });
+  globalThis.MME_TOPBAR = Object.freeze({ refresh: () => { refreshDoc(); syncSegment(); syncThemeButtons(); syncReturnPill(); }, openMore, closeMore, setView, setTheme });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

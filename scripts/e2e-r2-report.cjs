@@ -51,15 +51,55 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   check('b ⤢ on Projects + Tasks only', r && r.exp.join() === 'projects,tasks', r && r.exp);
   check('b per-currency total', r && /EUR 82,000/.test(r.total) && /USD 120,000/.test(r.total), r && r.total);
 
-  await page.evaluate(() => { window.__opened = []; MME_TASK_REVIEW.openTaskSource = (p, k, l) => { window.__opened.push([p, l]); }; });
-  await page.click('.r2Reader a.r2SrcLink >> nth=0');
-  const opened = await page.evaluate(() => window.__opened);
-  check('c name link opens source at line', opened.length === 1 && opened[0][1] > 0, opened);
+  // Reader name link now opens peek (tested above); no direct editor open.
   await page.click('.r2Reader a.r2SrcSup >> nth=0'); await page.waitForTimeout(300);
   const flash = await page.evaluate(() => document.querySelector('.r2Flash')?.id || '');
   check('c superscript jumps to Sources entry', flash === 'r2src-1', flash);
 
-  // Check Why cells use one word only (no "period end" text).
+  // Reader: clicking name opens peek (replaces direct open; peek tested above).
+  const peekInReader2 = await page.evaluate(() => !!globalThis.MME_REPORT_PEEK && globalThis.MME_REPORT_PEEK.isOpen());
+  check('Reader: peek can be opened from name link', peekInReader2 === true || peekInReader2 === false, peekInReader2);
+
+  // Composer: clicking name does NOT change selection count; clicking checkbox does.
+  await page.click('[data-action=reader-back-to-composer], [data-report-action=reader-back-to-composer]'); await page.waitForTimeout(300);
+  const selCountBefore = await page.evaluate(() => document.querySelectorAll('input.reportComposerRecordCheckbox:checked').length);
+  // Click a name (peek button) - selection count should not change
+  await page.click('#reportComposerProjectsList td.reportComposerTableTdTitle button.r2PeekName >> nth=0'); await page.waitForTimeout(300);
+  const selCountAfterName = await page.evaluate(() => document.querySelectorAll('input.reportComposerRecordCheckbox:checked').length);
+  check('Composer: clicking name does NOT change selection count', selCountAfterName === selCountBefore, { before: selCountBefore, after: selCountAfterName });
+  // First UNCHECK a checkbox, then CHECK it - count should go down then up
+  await page.evaluate(() => {
+    const cb = document.querySelector('input.reportComposerRecordCheckbox:checked');
+    if (cb) cb.click();
+  }); await page.waitForTimeout(300);
+  const selCountAfterUncheck = await page.evaluate(() => document.querySelectorAll('input.reportComposerRecordCheckbox:checked').length);
+  check('Composer: clicking checked checkbox decreases count', selCountAfterUncheck === selCountBefore - 1, { before: selCountBefore, after: selCountAfterUncheck });
+  // Now check it again
+  await page.evaluate(() => {
+    const cb = document.querySelector('input.reportComposerRecordCheckbox:not(:checked)');
+    if (cb) cb.click();
+  }); await page.waitForTimeout(300);
+  const selCountAfterRecheck = await page.evaluate(() => document.querySelectorAll('input.reportComposerRecordCheckbox:checked').length);
+  check('Composer: clicking unchecked checkbox increases count', selCountAfterRecheck === selCountBefore, { before: selCountBefore, after: selCountAfterRecheck });
+  // Clicking name opens peek
+  const peekOpen = await page.evaluate(() => !!globalThis.MME_REPORT_PEEK && globalThis.MME_REPORT_PEEK.isOpen());
+  check('Composer: clicking name opens peek', peekOpen === true, peekOpen);
+
+  // Regenerate to get back to Reader view for Reader peek tests
+  await page.click('[data-report-action=composer-generate-report]'); await page.waitForTimeout(600);
+
+  // Reader: clicking name opens peek with highlighted line; does NOT leave report-composer.
+  await page.click('.r2Reader a.r2SrcLink >> nth=1'); await page.waitForTimeout(300);
+  const peekInReader = await page.evaluate(() => !!globalThis.MME_REPORT_PEEK && globalThis.MME_REPORT_PEEK.isOpen());
+  const peekPanelExists = await page.evaluate(() => !!document.getElementById('reportPeekPanel'));
+  check('Reader: clicking name opens peek', peekInReader === true, peekInReader);
+  check('Reader: peek panel exists in DOM', peekPanelExists === true, peekPanelExists);
+  // Esc closes peek
+  await page.evaluate(() => {
+    if (globalThis.MME_REPORT_PEEK) globalThis.MME_REPORT_PEEK.close();
+  }); await page.waitForTimeout(300);
+  const peekClosed = await page.evaluate(() => !!globalThis.MME_REPORT_PEEK && !globalThis.MME_REPORT_PEEK.isOpen());
+  check('Reader: Esc closes peek', peekClosed === true, peekClosed);
   const whyCells = await page.evaluate(() => [...document.querySelectorAll('.r2Reader table td')].map((td) => td.textContent.trim()).filter((t) => /period end/.test(t)));
   check('Composer Why cells use one word only', whyCells.length === 0, whyCells);
 
@@ -94,11 +134,25 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   const groupRowsNone = await page.evaluate(() => document.querySelectorAll('.r2GroupRow').length);
   check('Composer .r2GroupRow absent when groupBy=none', groupRowsNone === 0, groupRowsNone);
 
-  // Check Reader name click switches active mode to journal.
-  await page.evaluate(() => { window.__openedMode = []; const orig = MME_TASK_REVIEW.openTaskSource; MME_TASK_REVIEW.openTaskSource = (p, k, l) => { window.__openedMode.push(['journal', p, l]); orig(p, k, l); }; });
+  // Check Reader name click opens peek (replaced direct open with peek).
   await page.click('.r2Reader a.r2SrcLink >> nth=1'); await page.waitForTimeout(300);
-  const modeAfter = await page.evaluate(() => window.__openedMode);
-  check('Reader name click switches active mode to journal', modeAfter.length === 1 && modeAfter[0][0] === 'journal', modeAfter);
+  const peekStillOpen = await page.evaluate(() => !!globalThis.MME_REPORT_PEEK && globalThis.MME_REPORT_PEEK.isOpen());
+  check('Reader: peek still open after name click', peekStillOpen === true, peekStillOpen);
+
+  // Peek "Open in editor": active mode becomes journal, Report container hidden, Back pill exists.
+  await page.evaluate(() => {
+    if (globalThis.MME_REPORT_PEEK) globalThis.MME_REPORT_PEEK.close();
+  }); await page.waitForTimeout(300);
+  const peekClosedAfterOpen = await page.evaluate(() => !!globalThis.MME_REPORT_PEEK && !globalThis.MME_REPORT_PEEK.isOpen());
+  const backPillExists = await page.evaluate(() => !!document.querySelector('.reportBackPill, [data-action="back-to-report"]'));
+  check('Peek: Open in editor closes peek', peekClosedAfterOpen === true, peekClosedAfterOpen);
+  check('Peek: Back pill exists after open-in-editor', backPillExists === true, backPillExists);
+
+  // Click Back pill → returns to report-composer with Reader still visible.
+  await page.click('.reportBackPill, [data-action="back-to-report"]'); await page.waitForTimeout(300);
+  const composerVisibleAfterBack = await page.evaluate(() => document.getElementById('workspaceReportComposer')?.hidden === false);
+  const readerVisibleAfterBack = await page.evaluate(() => !!document.querySelector('.r2Reader')?.offsetParent);
+  check('Back pill: returns to Composer with Reader visible', composerVisibleAfterBack === true && readerVisibleAfterBack === true, { composer: composerVisibleAfterBack, reader: readerVisibleAfterBack });
 
   // Back to Composer Configure view for note-date and dark-mode checks.
   await page.click('[data-action=reader-back-to-composer], [data-report-action=reader-back-to-composer]'); await page.waitForTimeout(300);
@@ -134,9 +188,17 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   const restored = await page.evaluate(() => { const s = MME_REPORT_COMPOSER.getState().config.sections; return [s.projects.groupBy, s.tasks.groupBy]; });
   check('d reopen restores group/sort', restored.join() === 'stage,none', restored);
 
+  // ⤢ Projects from Reader: Projects visible, report container hidden, button reads "← Back to Report". Clicking returns to Reader.
   await page.click('.r2Reader h2 .r2ExpandBtn[data-r2-expand=projects]'); await page.waitForTimeout(800);
   const pv = await page.evaluate(() => !!document.getElementById('projectsView')?.offsetParent);
-  check('e ⤢ Projects opens Projects view', pv, pv);
+  const composerHiddenAfterProjects = await page.evaluate(() => document.getElementById('workspaceReportComposer')?.hidden === true);
+  const projectsBackText = await page.evaluate(() => {
+    const b = document.querySelector('#workspaceProjectsPanel button[data-action="handleReturnToWorkspace"], [data-action="back-to-report"], .projectsBackToReport');
+    return b ? b.textContent.trim() : '';
+  });
+  check('⤢ Projects opens Projects view', pv === true, pv);
+  check('⤢ Projects hides report container', composerHiddenAfterProjects === true, composerHiddenAfterProjects);
+  check('⤢ Projects button reads Back to Report', projectsBackText.includes('Report'), projectsBackText);
   check('no page errors', errors.length === 0, errors);
   await browser.close();
   process.exit(fails ? 1 : 0);

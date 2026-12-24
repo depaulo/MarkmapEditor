@@ -1012,6 +1012,15 @@
     };
   }
 
+  function getProjectsBackLabel() {
+    const NH = globalThis.MME_NAVIGATION;
+    if (NH && typeof NH.getReturnTarget === 'function') {
+      const t = NH.getReturnTarget();
+      if (t && t.mode === 'report-composer') return t.label || 'Report';
+    }
+    return 'Workspace';
+  }
+
   function renderInto(container) {
     const p = buildProjection();
     // Bounded diagnostic only: counts and lifecycle state, never content.
@@ -1020,7 +1029,7 @@
     container.innerHTML = p.html;
     applyProjectsFontSizeToBody();
     container.insertAdjacentHTML('afterbegin',
-      `<div class="projectsReturnRow"><button type="button" data-action="return-to-workspace" class="projectsReturnAction" aria-label="Back to Workspace">← Back to Workspace</button></div>`);
+      `<div class="projectsReturnRow"><button type="button" data-action="return-to-workspace" class="projectsReturnAction" aria-label="Back to Workspace">← getProjectsBackLabel()</button></div>`);
     restoreScroll();
     return p;
   }
@@ -1341,6 +1350,19 @@
   // real DOM state, never against context ids or log messages alone.
   async function handleReturnToWorkspace() {
     const hostApi = getHost();
+    const NH = globalThis.MME_NAVIGATION;
+    const target = NH && typeof NH.getReturnTarget === 'function' ? NH.getReturnTarget() : null;
+    // If returning to Report, clear target and switch to report-composer instead of journal.
+    if (target && target.mode === 'report-composer') {
+      NH.clearReturnTarget();
+      var TB = globalThis.MME_TOPBAR;
+      if (TB && typeof TB.refresh === 'function') TB.refresh();
+      if (hostApi && typeof hostApi.switchTo === 'function') {
+        try { await hostApi.switchTo('report-composer', { reason: 'projects return to report' }); } catch {}
+      }
+      const closed = closeProjectsPresentation();
+      return Object.freeze({ ok: true, reason: 'return-to-report' });
+    }
     // 1. Accepted restoration through the Host owner. NOOP-safe: in the
     //    stranded case the route is already Journal, so this may legitimately
     //    do nothing - step 2 still closes the presentation.
