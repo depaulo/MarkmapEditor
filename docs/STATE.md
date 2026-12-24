@@ -23,7 +23,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - CD1 — Current Document card with grouped tasks, links and projects (commit 1fdf7eb)
 - CD1b — Current Document position + name/⤢ navigation (commit 90e614b)
 - R2 — Reports: tables, source links, superscripts, group/sort, expanded views (commit 2fe442a)
-- R2b — Report fixes: composer group/sort, one-word why, note-date fallback, reader opens source, dark menus (commit 0899b2e)
+- R2b — Report fixes: composer group/sort, one-word why, note-date fallback, reader opens source, dark menus (commit aa67019)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -36,6 +36,7 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - CL1: Customer names replaced with Customer A/B/C in archived docs and self-tests
 - V2: Help/Welcome texts may still mention old toolbar icons — update in release 0.9.4.
 - U2: e2e:c1 redraw loop fixed (three edits to js/ui/sidebar.js); validate:quick, e2e:report, e2e:c1 all pass.
+- R2b-verify: baseline bde2811 passes all e2e; current 0899b2e regressed e2e:report/e2e:c1 badge checks and e2e:r2 timeout — root cause was missing `var L = globalThis.MME_REPORT_LAYOUT` declaration in `buildSectionRecordTable` plus Reader source click hiding the Composer via `host.switchTo('journal')` without re-showing it. Fixed in aa67019; `npm run check` passes all (validate:quick 3/3 + e2e:report + e2e:c1 + e2e:r2).
 - B1: Workspace Index filter buttons still use the old green accent — consistency pass (U4+).
 
 ## Known risks
