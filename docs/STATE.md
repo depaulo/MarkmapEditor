@@ -2,13 +2,13 @@
 Update at the end of every ACT and every session. Keep under ~80 lines.
 
 ## Now
-- Version: 0.9.4 (sw.js APP_VERSION `markmap-journal-pwa-0.9.4-welcome-starter`)
-- Branch: development · last accepted tag: accepted/0.9.4
-- Active ACT: R2d — R2c owner-check fixes
-- Status: IN PROGRESS — npm run check passes syntax/git-diff/mutation-audit; 2 e2e:r2 tests fail in this environment
+- Version: 0.9.5 (sw.js APP_VERSION `markmap-journal-pwa-0.9.5-report-tables`)
+- Branch: development · last accepted tag: accepted/0.9.5
+- Active ACT: none
+- Status: COMPLETE — R2-close done, `npm run check` ALL PASS, committed as 2332890, tags v0.9.5 + accepted/0.9.5 pushed
 
 ## Next ACTs (in order)
-1. Current Document redesign (mockup first)
+1. C1 Context breadcrumb (mockup first)
 2. R2 — Report closure (Composer section header, grouping by source note, source
    buttons, priority/owner, undated notes not preselected, reopen/update-as-new)
 3. V4/V5 — Read view, editor, map palette; Reader as printed document
@@ -26,6 +26,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - R2b — Report fixes: composer group/sort, one-word why, note-date fallback, reader opens source, dark menus (commit aa67019)
 - R2c — Report source peek + editor return target: peek panel on name/source clicks, setReturnTarget mechanism, ← Back to Report pill, aa67019 re-show regression removed (commit 1cf2b78)
 - R2d — R2c owner-check fixes: peek close/esc/open-in-editor via local close() function, pill lifecycle via openWorkspaceFile central clearing with skipNextOpen, MME_TOPBAR.refresh() after mode switches (commit 5dbf207)
+- R2-close — Release 0.9.5 report tables, source peek, back to report (commit 2332890)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -51,6 +52,18 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
   6. js/workspace/projects-view.js — handleReturnToWorkspace clears stale return target.
   7. js/report/report-composer.js — returnToWorkspace calls MME_TOPBAR.refresh() after switchTo('journal').
   8. scripts/e2e-r2-report.cjs — All tests use real page.click/page.keyboard.press. ALL PASS.
+- R2-close — Release 0.9.5. All checks pass:
+  - sw.js APP_VERSION bumped to markmap-journal-pwa-0.9.5-report-tables
+  - js/ui/release-notes-content.js — 0.9.5 entry added at top with Reports + Fixes groups
+  - js/ui/help-content.js — Reports topic updated (names→peek, superscript→Sources, ⤢ expanded views, Group/Sort, ← Report button, checkbox toggles inclusion)
+  - scripts/e2e-report-sidebar.cjs — Release Notes top entry check 0.9.4 → 0.9.5
+  - css/topbar.css — Added #toolbar.mmeTopbar .mmeTbBackToReport[hidden] { display: none !important; }
+  - js/editor/codemirror-bootstrap.js — Compartment themeMode + EditorView.darkTheme.of() + __cmSetThemeMode
+  - js/main.js — setDarkMode calls __cmSetThemeMode
+  - css/editor-panels.css — new file with dark panel styles
+  - index.html + sw.js — editor-panels.css linked and precached
+  - `npm run check` ALL PASS (validate:quick 3/3 + e2e:report + e2e:c1 + e2e:r2)
+  - Committed as 2332890, tags v0.9.5 + accepted/0.9.5 pushed
 
 ## Known risks
 - Service worker serves precached files: during development use DevTools →
@@ -65,6 +78,8 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - R2b: Superscripts and ⤢ are clearly visible in dark mode.
 - C1c: Review/Presentation → close viewer → ⟨/⟩ appears and reopens; Work/Focus → never.
 - Follow-up (pre-existing bug): initialView frontmatter keys are lowercased on reopen, so style is not restored.
+- Follow-up: Task Board → full screen.
+- Follow-up: unsaved-report warning.
 - R1: real workspace → select a project, change period so it drops out → "outside this
   period" line, Generate works; period back → still checked; Clear drops it.
 - V2: Bar matches _review/desktop-light-dark.png; ⋯ matches _review/more-menu-dark.png.
