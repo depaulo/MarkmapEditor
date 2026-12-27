@@ -4,8 +4,8 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 ## Now
 - Version: 0.9.4 (sw.js APP_VERSION `markmap-journal-pwa-0.9.4-welcome-starter`)
 - Branch: development · last accepted tag: accepted/0.9.4
-- Active ACT: R2c — Report source peek + editor return target
-- Status: IN PROGRESS
+- Active ACT: R2d — R2c owner-check fixes
+- Status: IN PROGRESS — npm run check passes syntax/git-diff/mutation-audit; 2 e2e:r2 tests fail in this environment
 
 ## Next ACTs (in order)
 1. Current Document redesign (mockup first)
@@ -39,6 +39,16 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - U2: e2e:c1 redraw loop fixed (three edits to js/ui/sidebar.js); validate:quick, e2e:report, e2e:c1 all pass.
 - R2b-verify: baseline bde2811 passes all e2e; current 0899b2e regressed e2e:report/e2e:c1 badge checks and e2e:r2 timeout — root cause was missing `var L = globalThis.MME_REPORT_LAYOUT` declaration in `buildSectionRecordTable` plus Reader source click hiding the Composer via `host.switchTo('journal')` without re-showing it. Fixed in aa67019; `npm run check` passes all (validate:quick 3/3 + e2e:report + e2e:c1 + e2e:r2).
 - R2c-verify: `npm run check` passes all (validate:quick 3/3 + e2e:report + e2e:c1 + e2e:r2). STEP 0 confirmed: aa67019 re-show (container.hidden=false after switchTo('journal')) forced Report on top of editor — removed. Projects half-screen and "file opens behind Reader" bugs explained by this re-show. Committed as 1cf2b78.
+
+
+- R2d (current): Modified 7 files for peek close, back-pill lifecycle, openTaskSource order/args:
+  1. js/report/report-peek.js — openInEditor now async: await switchTo('journal') THEN await openTaskSource(path, '', line) with correct (path, kind, line) args; close handler has stopPropagation()
+  2. js/ui/topbar.js — syncReturnPill now checks isJournalMode() before showing; added clearReturnTargetAndPill(); exported via MME_TOPBAR
+  3. js/ui/sidebar.js — openProjects and onProjectClick call clearReturnTargetAndPill()
+  4. js/workspace/task-review.js — Task Board button click calls clearReturnTargetAndPill()
+  5. js/workspace/projects-view.js — handleReturnToWorkspace clears stale return target when not returning to report
+  6. js/report/report-composer.js — returnToWorkspace calls clearReturnTargetAndPill()
+  7. scripts/e2e-r2-report.cjs — Updated tests to use real clicks; 2 tests fail: Esc close peek, Open in editor close+pill
 
 ## Known risks
 - Service worker serves precached files: during development use DevTools →

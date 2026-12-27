@@ -216,12 +216,17 @@
   // ---------- Return-to-Report pill (R2c) ----------
   let returnTargetTimer = null;
 
+  function isJournalMode() {
+    const host = globalThis.MME_WORKSPACE_HOST;
+    return Boolean(host && typeof host.getActiveId === 'function' && host.getActiveId() === 'journal');
+  }
+
   function syncReturnPill() {
     const pill = $('mmeTbBackToReport');
     if (!pill) return;
     const NH = globalThis.MME_NAVIGATION;
     const target = NH && typeof NH.getReturnTarget === 'function' ? NH.getReturnTarget() : null;
-    const show = Boolean(target && target.mode === 'report-composer');
+    const show = Boolean(target && target.mode === 'report-composer' && isJournalMode());
     pill.hidden = !show;
     if (show) {
       pill.textContent = '← ' + (target.label || 'Report');
@@ -240,6 +245,12 @@
         host.switchTo('report-composer', { reason: 'back to report' });
       }
     }
+  }
+
+  function clearReturnTargetAndPill() {
+    const NH = globalThis.MME_NAVIGATION;
+    if (NH && typeof NH.clearReturnTarget === 'function') NH.clearReturnTarget();
+    syncReturnPill();
   }
   function build() {
     if (built) return true;
@@ -362,6 +373,6 @@
     }).observe(document.body, { childList: true, subtree: true });
   }
 
-  globalThis.MME_TOPBAR = Object.freeze({ refresh: () => { refreshDoc(); syncSegment(); syncThemeButtons(); syncReturnPill(); }, openMore, closeMore, setView, setTheme });
+  globalThis.MME_TOPBAR = Object.freeze({ refresh: () => { refreshDoc(); syncSegment(); syncThemeButtons(); syncReturnPill(); }, openMore, closeMore, setView, setTheme, clearReturnTargetAndPill });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

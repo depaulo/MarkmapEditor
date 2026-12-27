@@ -485,6 +485,7 @@
   // ---------- Region 3: compact workspace panels ----------
   async function openProjects(name) {
     try {
+      if (globalThis.MME_TOPBAR?.clearReturnTargetAndPill) globalThis.MME_TOPBAR.clearReturnTargetAndPill();
       const V = globalThis.MME_PROJECTS_VIEW;
       if (V && name) { V.clearFilters?.(); V.setFilter?.('search', name); }
       const H = globalThis.MME_WORKSPACE_HOST;
@@ -583,7 +584,7 @@
     const p = it.dataset.path || '';
     const line = Number(it.dataset.line || 0);
     const T = globalThis.MME_TASK_REVIEW;
-    if (p && T && typeof T.openTaskSource === 'function') T.openTaskSource(p, it.dataset.kind || '', line);
+    if (p && T && typeof T.openTaskSource === 'function') { if (globalThis.MME_TOPBAR?.clearReturnTargetAndPill) globalThis.MME_TOPBAR.clearReturnTargetAndPill(); T.openTaskSource(p, it.dataset.kind || '', line); }
     else openProjects(it.querySelector('.workspaceProjectName')?.textContent.trim() || '');
   }
 

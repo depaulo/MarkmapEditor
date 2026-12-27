@@ -1058,6 +1058,7 @@
       boardBtn.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
+        if (globalThis.MME_TOPBAR?.clearReturnTargetAndPill) globalThis.MME_TOPBAR.clearReturnTargetAndPill();
         globalThis.MME_TASK_BOARD?.open?.(boardBtn);
       });
     }

@@ -1889,6 +1889,7 @@ function returnToWorkspace() {
   // explicitly hidden because its visibility is controlled by the
   // report-composer-active class, not by the workspace state alone.
   composerDeactivate();
+  if (globalThis.MME_TOPBAR?.clearReturnTargetAndPill) globalThis.MME_TOPBAR.clearReturnTargetAndPill();
 
   const host = getComposerHost();
   if (host && typeof host.switchTo === 'function') {
@@ -1897,6 +1898,8 @@ function returnToWorkspace() {
       if (result && typeof result.then === 'function') {
         result.then(function (r) {
           logComposer('Expanded Report closed, switch result: ' + (r && r.status ? r.status : 'unknown'));
+          var TB = globalThis.MME_TOPBAR;
+          if (TB && typeof TB.refresh === 'function') TB.refresh();
         }).catch(function (e) {
           logComposer('Expanded Report close failed: ' + (e && e.message ? e.message : e));
         });

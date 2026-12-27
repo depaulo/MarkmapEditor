@@ -50,8 +50,8 @@
       '  <pre class="reportPeekText"></pre>' +
       '</div>';
     composerContainer.appendChild(panel);
-    panel.querySelector('[data-peek-action="close"]').addEventListener('click', function () {
-      close();
+    panel.querySelector('[data-peek-action="close"]').addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation(); close();
     });
     panel.querySelector('[data-peek-action="open-in-editor"]').addEventListener('click', function (ev) {
       ev.preventDefault(); ev.stopPropagation(); openInEditor();
@@ -106,27 +106,34 @@
     }
   }
 
-  function openInEditor() {
+  function close() {
+    if (!panel) return;
+    panel.hidden = true;
+    document.documentElement.classList.remove('report-peek-open');
+    currentOpen = null;
+  }
+
+  async function openInEditor() {
     if (!currentOpen) return;
     const path = currentOpen.path;
     const line = currentOpen.line || 1;
     close();
     var NH = globalThis.MME_NAVIGATION;
     if (NH && typeof NH.setReturnTarget === 'function') {
-      NH.setReturnTarget({ mode: 'report-composer', label: 'Report' });
+      NH.setReturnTarget({ mode: 'report-composer', label: 'Report', skipNextOpen: true });
     }
-    var TB = globalThis.MME_TOPBAR;
-    if (TB && typeof TB.refresh === 'function') TB.refresh();
     var host = globalThis.MME_WORKSPACE_HOST;
     if (host && typeof host.switchTo === 'function') {
-      host.switchTo('journal', { reason: 'peek open in editor' });
+      await host.switchTo('journal', { reason: 'peek open in editor' });
     }
     var TR = globalThis.MME_TASK_REVIEW;
     if (TR && typeof TR.openTaskSource === 'function') {
-      TR.openTaskSource(path, line);
+      await TR.openTaskSource(path, '', line);
     } else {
       logPeek('Cannot open source: MME_TASK_REVIEW.openTaskSource not available');
     }
+    var TB = globalThis.MME_TOPBAR;
+    if (TB && typeof TB.refresh === 'function') TB.refresh();
   }
 
   var API = Object.freeze({
@@ -142,14 +149,8 @@
       document.documentElement.classList.add('report-peek-open');
       loadContent(currentOpen.path);
     },
-    close: function () {
-      if (!panel) return;
-      panel.hidden = true;
-      document.documentElement.classList.remove('report-peek-open');
-      currentOpen = null;
-      var NH = globalThis.MME_NAVIGATION;
-      if (NH && typeof NH.clearReturnTarget === 'function') NH.clearReturnTarget();
-    },
+    close: close,
+    openInEditor: openInEditor,
     isOpen: function () { return Boolean(panel && !panel.hidden); },
   });
 

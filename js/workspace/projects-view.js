@@ -1369,6 +1369,11 @@
     if (hostApi && typeof hostApi.switchTo === 'function') {
       try { await hostApi.switchTo('journal', { reason: 'projects return' }); } catch {}
     }
+    // Clear any stale return target when Projects closes without returning to Report.
+    const NH2 = globalThis.MME_NAVIGATION;
+    if (NH2 && typeof NH2.clearReturnTarget === 'function') NH2.clearReturnTarget();
+    var TB2 = globalThis.MME_TOPBAR;
+    if (TB2 && typeof TB2.refresh === 'function') TB2.refresh();
     // 2. Explicit close, independent of the Host result (stranded-proof).
     const closed = closeProjectsPresentation();
     // 3. The inspection recovery action leaves with the presentation.

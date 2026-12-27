@@ -1470,6 +1470,21 @@ async function openWorkspaceFile(fileRecord) {
   renderWorkspaceActivePanel?.();
   window.scheduleWorkspaceIndexRebuild?.('workspace file opened');
   globalThis.MME_APP?.showToast?.(`Opened ✓ ${file.name}`, 'ok');
+
+  // R2d/e: central return target clearing after any successful file open.
+  // Sidebar notes list, Search, wiki links, Today, New Note all flow here.
+  const NH = globalThis.MME_NAVIGATION;
+  const target = NH && typeof NH.getReturnTarget === 'function' ? NH.getReturnTarget() : null;
+  if (target) {
+    if (target.skipNextOpen) {
+      // Consume the skipNextOpen flag (set by Peek "Open in editor");
+      // keep the target so the Back pill stays visible after this open.
+      NH.setReturnTarget({ ...target, skipNextOpen: false });
+    } else {
+      NH.clearReturnTarget();
+    }
+    if (globalThis.MME_TOPBAR?.refresh) globalThis.MME_TOPBAR.refresh();
+  }
 }
 
 function handleSidebarClick(event) {

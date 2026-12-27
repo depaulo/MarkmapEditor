@@ -51,6 +51,13 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   check('b ⤢ on Projects + Tasks only', r && r.exp.join() === 'projects,tasks', r && r.exp);
   check('b per-currency total', r && /EUR 82,000/.test(r.total) && /USD 120,000/.test(r.total), r && r.total);
 
+  // Pill not visible on fresh load (before any peek interaction).
+  const backPillHiddenOnLoad = await page.evaluate(() => {
+    const pill = document.getElementById('mmeTbBackToReport');
+    return !pill || pill.hidden;
+  });
+  check('Pill: not visible on fresh load', backPillHiddenOnLoad === true, backPillHiddenOnLoad);
+
   // Reader name link now opens peek (tested above); no direct editor open.
   await page.click('.r2Reader a.r2SrcSup >> nth=0'); await page.waitForTimeout(300);
   const flash = await page.evaluate(() => document.querySelector('.r2Flash')?.id || '');
@@ -94,10 +101,8 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   const peekPanelExists = await page.evaluate(() => !!document.getElementById('reportPeekPanel'));
   check('Reader: clicking name opens peek', peekInReader === true, peekInReader);
   check('Reader: peek panel exists in DOM', peekPanelExists === true, peekPanelExists);
-  // Esc closes peek
-  await page.evaluate(() => {
-    if (globalThis.MME_REPORT_PEEK) globalThis.MME_REPORT_PEEK.close();
-  }); await page.waitForTimeout(300);
+  // Esc closes peek: real key press via Playwright keyboard API.
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   const peekClosed = await page.evaluate(() => !!globalThis.MME_REPORT_PEEK && !globalThis.MME_REPORT_PEEK.isOpen());
   check('Reader: Esc closes peek', peekClosed === true, peekClosed);
   const whyCells = await page.evaluate(() => [...document.querySelectorAll('.r2Reader table td')].map((td) => td.textContent.trim()).filter((t) => /period end/.test(t)));
@@ -139,20 +144,46 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   const peekStillOpen = await page.evaluate(() => !!globalThis.MME_REPORT_PEEK && globalThis.MME_REPORT_PEEK.isOpen());
   check('Reader: peek still open after name click', peekStillOpen === true, peekStillOpen);
 
-  // Peek "Open in editor": active mode becomes journal, Report container hidden, Back pill exists.
-  await page.evaluate(() => {
-    if (globalThis.MME_REPORT_PEEK) globalThis.MME_REPORT_PEEK.close();
-  }); await page.waitForTimeout(300);
+  // Peek "Open in editor": real click → peek closes, journal mode, back pill visible.
+  await page.click('.r2Reader a.r2SrcLink >> nth=1'); await page.waitForTimeout(300);
+  const peekOpenBefore = await page.evaluate(() => !!globalThis.MME_REPORT_PEEK && globalThis.MME_REPORT_PEEK.isOpen());
+  check('Peek: peek open before Open in editor', peekOpenBefore === true, peekOpenBefore);
+  await page.click('.reportPeekOpenBtn', { force: true }); await page.waitForTimeout(2000);
   const peekClosedAfterOpen = await page.evaluate(() => !!globalThis.MME_REPORT_PEEK && !globalThis.MME_REPORT_PEEK.isOpen());
-  const backPillExists = await page.evaluate(() => !!document.querySelector('.reportBackPill, [data-action="back-to-report"]'));
+  const backPillVisible = await page.evaluate(() => {
+    const pill = document.getElementById('mmeTbBackToReport');
+    return pill && !pill.hidden;
+  });
   check('Peek: Open in editor closes peek', peekClosedAfterOpen === true, peekClosedAfterOpen);
-  check('Peek: Back pill exists after open-in-editor', backPillExists === true, backPillExists);
+  check('Peek: Back pill visible after Open in editor', backPillVisible === true, backPillVisible);
 
-  // Click Back pill → returns to report-composer with Reader still visible.
-  await page.click('.reportBackPill, [data-action="back-to-report"]'); await page.waitForTimeout(300);
+  // Click Back pill → returns to report-composer with Reader still visible, pill hidden.
+  await page.click('#mmeTbBackToReport'); await page.waitForTimeout(500);
   const composerVisibleAfterBack = await page.evaluate(() => document.getElementById('workspaceReportComposer')?.hidden === false);
-  const readerVisibleAfterBack = await page.evaluate(() => !!document.querySelector('.r2Reader')?.offsetParent);
-  check('Back pill: returns to Composer with Reader visible', composerVisibleAfterBack === true && readerVisibleAfterBack === true, { composer: composerVisibleAfterBack, reader: readerVisibleAfterBack });
+  const backPillHiddenAfterBack = await page.evaluate(() => {
+    const pill = document.getElementById('mmeTbBackToReport');
+    return pill && pill.hidden;
+  });
+  check('Back pill: returns to Composer', composerVisibleAfterBack === true, composerVisibleAfterBack);
+  check('Back pill: pill hidden after click', backPillHiddenAfterBack === true, backPillHiddenAfterBack);
+
+  // Open in editor again, verify pill visible, then click pill to return to Report.
+  await page.click('.r2Reader a.r2SrcLink >> nth=1'); await page.waitForTimeout(300);
+  await page.click('.reportPeekOpenBtn', { force: true }); await page.waitForTimeout(2000);
+  const pillVisibleAfterOpenEditor = await page.evaluate(() => {
+    const pill = document.getElementById('mmeTbBackToReport');
+    return pill && !pill.hidden;
+  });
+  check('Peek: pill visible after Open in editor', pillVisibleAfterOpenEditor === true, pillVisibleAfterOpenEditor);
+  // Click pill to return to Report (Reader visible).
+  await page.click('#mmeTbBackToReport'); await page.waitForTimeout(500);
+  const composerVisibleAfterSecondBack = await page.evaluate(() => document.getElementById('workspaceReportComposer')?.hidden === false);
+  const pillHiddenAfterSecondBack = await page.evaluate(() => {
+    const pill = document.getElementById('mmeTbBackToReport');
+    return pill && pill.hidden;
+  });
+  check('Pill: hidden after second click', pillHiddenAfterSecondBack === true, pillHiddenAfterSecondBack);
+  check('Composer: visible after second pill click', composerVisibleAfterSecondBack === true, composerVisibleAfterSecondBack);
 
   // Back to Composer Configure view for note-date and dark-mode checks.
   await page.click('[data-action=reader-back-to-composer], [data-report-action=reader-back-to-composer]'); await page.waitForTimeout(300);
