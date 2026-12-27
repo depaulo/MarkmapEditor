@@ -1,0 +1,26 @@
+/* CodeMirror panels dark theme (R2f) */
+html.dark .cm-panels {
+  background: var(--surface-raised, #1f2430);
+  color: inherit;
+  border-color: color-mix(in srgb, currentColor 15%, transparent);
+}
+html.dark .cm-textfield {
+  background: #151922;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+html.dark .cm-button {
+  background-image: none;
+  background: #2a3040;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+html.dark .cm-panel.cm-search label {
+  color: inherit;
+}
+html.dark .cm-searchMatch {
+  background: rgba(255, 200, 0, 0.25);
+}
+html.dark .cm-searchMatch-selected {
+  background: rgba(255, 200, 0, 0.45);
+}

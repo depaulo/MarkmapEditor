@@ -348,6 +348,7 @@ function slugifyHeading(text) {
 
   window.setDarkMode = async function setDarkMode(enabled) {
     applyDarkMode(!!enabled);
+    window.__cmSetThemeMode?.(!!enabled);
     await refreshHtmlForTheme();
   };
 

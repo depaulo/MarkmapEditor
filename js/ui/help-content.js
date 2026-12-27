@@ -336,6 +336,26 @@ archived: true
   <p>Enable and reorder sections: Summary &amp; Highlights, Completed Tasks, Project Forecast, Forecast Totals, Risks and Attention Points, Next Steps, Completed Tasks Without Date (off by default).</p>
 </section>
 <section class="helpSection">
+  <h2>Group and Sort</h2>
+  <p>Each Report section has Group and Sort settings saved with the report. Projects group by Stage and sort by Name by default; Tasks group by Status and sort by Priority by default. The Composer shows the same order as the generated report.</p>
+</section>
+<section class="helpSection">
+  <h2>Names open a peek</h2>
+  <p>Clicking any name in the Composer or the Report opens a read-only peek of its source file at the source line. Only the checkbox toggles inclusion; the name opens the peek.</p>
+</section>
+<section class="helpSection">
+  <h2>Open in editor</h2>
+  <p>From a peek, "Open in editor" opens the source file at the line. "← Report" brings you back to the Report with the Reader visible.</p>
+</section>
+<section class="helpSection">
+  <h2>Sources</h2>
+  <p>The Sources list is numbered 1..n. Clicking a superscript ¹..n beside a name jumps to the matching Sources entry.</p>
+</section>
+<section class="helpSection">
+  <h2>Expanded views</h2>
+  <p>⤢ beside Projects or Tasks opens Projects (full screen) or the Task Board. Clicking Back returns to the Report.</p>
+</section>
+<section class="helpSection">
   <h2>Inline Notes</h2>
   <p>A single-line field uses one token line.</p>
   <code class="helpCode">{{summary}}: Supplier qualification progressed.</code>

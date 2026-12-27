@@ -52,10 +52,7 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   check('b per-currency total', r && /EUR 82,000/.test(r.total) && /USD 120,000/.test(r.total), r && r.total);
 
   // Pill not visible on fresh load (before any peek interaction).
-  const backPillHiddenOnLoad = await page.evaluate(() => {
-    const pill = document.getElementById('mmeTbBackToReport');
-    return !pill || pill.hidden;
-  });
+  const backPillHiddenOnLoad = await page.locator('#mmeTbBackToReport').isVisible() === false;
   check('Pill: not visible on fresh load', backPillHiddenOnLoad === true, backPillHiddenOnLoad);
 
   // Reader name link now opens peek (tested above); no direct editor open.
@@ -150,38 +147,26 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   check('Peek: peek open before Open in editor', peekOpenBefore === true, peekOpenBefore);
   await page.click('.reportPeekOpenBtn', { force: true }); await page.waitForTimeout(2000);
   const peekClosedAfterOpen = await page.evaluate(() => !!globalThis.MME_REPORT_PEEK && !globalThis.MME_REPORT_PEEK.isOpen());
-  const backPillVisible = await page.evaluate(() => {
-    const pill = document.getElementById('mmeTbBackToReport');
-    return pill && !pill.hidden;
-  });
+  const backPillVisible = await page.locator('#mmeTbBackToReport').isVisible();
   check('Peek: Open in editor closes peek', peekClosedAfterOpen === true, peekClosedAfterOpen);
   check('Peek: Back pill visible after Open in editor', backPillVisible === true, backPillVisible);
 
   // Click Back pill → returns to report-composer with Reader still visible, pill hidden.
   await page.click('#mmeTbBackToReport'); await page.waitForTimeout(500);
   const composerVisibleAfterBack = await page.evaluate(() => document.getElementById('workspaceReportComposer')?.hidden === false);
-  const backPillHiddenAfterBack = await page.evaluate(() => {
-    const pill = document.getElementById('mmeTbBackToReport');
-    return pill && pill.hidden;
-  });
+  const backPillHiddenAfterBack = await page.locator('#mmeTbBackToReport').isVisible() === false;
   check('Back pill: returns to Composer', composerVisibleAfterBack === true, composerVisibleAfterBack);
   check('Back pill: pill hidden after click', backPillHiddenAfterBack === true, backPillHiddenAfterBack);
 
   // Open in editor again, verify pill visible, then click pill to return to Report.
   await page.click('.r2Reader a.r2SrcLink >> nth=1'); await page.waitForTimeout(300);
   await page.click('.reportPeekOpenBtn', { force: true }); await page.waitForTimeout(2000);
-  const pillVisibleAfterOpenEditor = await page.evaluate(() => {
-    const pill = document.getElementById('mmeTbBackToReport');
-    return pill && !pill.hidden;
-  });
+  const pillVisibleAfterOpenEditor = await page.locator('#mmeTbBackToReport').isVisible();
   check('Peek: pill visible after Open in editor', pillVisibleAfterOpenEditor === true, pillVisibleAfterOpenEditor);
   // Click pill to return to Report (Reader visible).
   await page.click('#mmeTbBackToReport'); await page.waitForTimeout(500);
   const composerVisibleAfterSecondBack = await page.evaluate(() => document.getElementById('workspaceReportComposer')?.hidden === false);
-  const pillHiddenAfterSecondBack = await page.evaluate(() => {
-    const pill = document.getElementById('mmeTbBackToReport');
-    return pill && pill.hidden;
-  });
+  const pillHiddenAfterSecondBack = await page.locator('#mmeTbBackToReport').isVisible() === false;
   check('Pill: hidden after second click', pillHiddenAfterSecondBack === true, pillHiddenAfterSecondBack);
   check('Composer: visible after second pill click', composerVisibleAfterSecondBack === true, composerVisibleAfterSecondBack);
 

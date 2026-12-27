@@ -7,7 +7,7 @@
 // Uses defaultHighlightStyle always; dark/light differences via CSS (html.dark ...)
 // ============================================================
 
-import { EditorState, StateField, StateEffect } from 'codemirror/state/dist/index.js';
+import { EditorState, StateField, StateEffect, Compartment } from 'codemirror/state/dist/index.js';
 import {
   EditorView,
   keymap,
@@ -43,6 +43,9 @@ import { closeBrackets, closeBracketsKeymap } from 'codemirror/autocomplete/dist
 const md = document.getElementById('md');
 const host = document.getElementById('cmHost');
 let view = null;
+
+// CodeMirror dark/light theme compartment — reconfigured by main.js setDarkMode().
+const themeMode = new Compartment();
 
 function fallbackToTextarea(err) {
   console.error('CodeMirror init failed:', err);
@@ -109,6 +112,7 @@ try {
         if (md.value !== text) md.value = text;
         md.dispatchEvent(new Event('input', { bubbles: true }));
       }),
+      themeMode.of(EditorView.darkTheme.of(document.documentElement.classList.contains('dark'))),
       EditorView.domEventHandlers({
         blur: () => md.dispatchEvent(new Event('blur', { bubbles: true })),
       }),
@@ -233,6 +237,11 @@ try {
 
   // expose helpers used by your main script
   window.__cmGetText = () => view.state.doc.toString();
+  window.__cmSetThemeMode = (isDark) => {
+    try {
+      view.dispatch({ effects: themeMode.reconfigure(EditorView.darkTheme.of(isDark)) });
+    } catch { log?.('setThemeMode failed:', isDark); }
+  };
   window.__cmSetText = (text) => {
     const cur = view.state.doc.toString();
     if (text === cur) return;

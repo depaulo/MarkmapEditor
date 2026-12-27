@@ -183,3 +183,7 @@ html.dark #toolbar.mmeTopbar .mmeTbBackToReport {
   background: color-mix(in srgb, var(--mme-accent, #4f7cff) 18%, transparent);
   color: var(--mme-accent-light, #7aa2ff);
 }
+/* Back-to-Report pill hidden state must actually hide (CSS display overrides [hidden]) */
+#toolbar.mmeTopbar .mmeTbBackToReport[hidden] {
+  display: none !important;
+}

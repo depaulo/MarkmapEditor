@@ -17,7 +17,7 @@ const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self
 // follow the existing user-controlled Update Ready contract. All changed assets
 // are deterministic precache entries, so a new identity ensures installed clients
 // receive the complete accepted package.
-const APP_VERSION = 'markmap-journal-pwa-0.9.4-welcome-starter';
+const APP_VERSION = 'markmap-journal-pwa-0.9.5-report-tables';
 // Stable base prefix for every cache this application owns. Activation cleanup
 // deletes only caches matching this prefix so unrelated origin caches are
 // never touched.
@@ -53,6 +53,8 @@ const LOCAL_APP_SHELL = [
   './css/view-layout.css',
   // V2 — top bar stylesheet.
   './css/topbar.css',
+  // R2f — CodeMirror panels dark theme stylesheet.
+  './css/editor-panels.css',
   // U2 — Sidebar stylesheet.
   './css/sidebar.css',
   // B1 — Polish stylesheet.

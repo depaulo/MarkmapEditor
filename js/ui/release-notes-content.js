@@ -17,6 +17,39 @@
   //   limitations?, helpTopic? (links to a Help topic ID).
   const RELEASES = Object.freeze([
     {
+      version: '0.9.5',
+      title: 'MarkmapEditor 0.9.5: Report Tables, Source Peek, Back to Report',
+      summary: t`Version 0.9.5 completes the Reports workflow. Generate a Report and click any name to peek at its source at the line; "Open in editor" opens the file, and "← Report" brings you back. The superscript ¹ jumps to the numbered Sources list, and ⤢ opens Projects or the Task Board and they return to the report. In the Composer, only the checkbox toggles inclusion; the name opens the peek. Dark menus, the CodeMirror search panel in dark mode, and the Report hiding correctly when you leave it are fixed.`,
+      expanded: true,
+      changes: [
+        {
+          group: 'Reports',
+          items: [
+            'Projects are grouped by Stage, with per-currency subtotals and totals.',
+            'Tasks are grouped by Status and sorted by priority.',
+            'Notes are grouped by reason.',
+            'One-word reasons (Order, Due, Open, Done, Dated…) in the Composer and the report.',
+            'Group and Sort for each section, saved with the report. The Composer shows the same order as the report.',
+            'Tasks without a due date show their note date (italic).',
+            'Click any name to peek at its source at the line. "Open in editor" opens the file, and "← Report" brings you back.',
+            'The superscript ¹ jumps to the numbered Sources list.',
+            '⤢ opens Projects (full screen) or the Task Board, and they return to the report.',
+            'In the Composer, only the checkbox toggles inclusion; the name opens the peek.',
+          ],
+        },
+        {
+          group: 'Fixes',
+          items: [
+            'Dark menus.',
+            'The CodeMirror search panel in dark mode.',
+            'The report hides correctly when you leave it.',
+          ],
+        },
+      ],
+      tryIt: t`Generate a report → click a task name → the peek shows the line → Open in editor → ← Report.`,
+      uiPath: 'Journal → Reports → Generate Report → click a task name → Open in editor → ← Report',
+    },
+    {
       version: '0.9.4',
       title: 'MarkmapEditor 0.9.4: New Welcome, Short Starter, Read Refresh',
       summary: t`Version 0.9.4 replaces the Welcome screen with one short card, opens new documents with a short starter, and keeps Read in sync when you switch documents.`,
