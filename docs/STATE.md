@@ -25,6 +25,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - R2 — Reports: tables, source links, superscripts, group/sort, expanded views (commit 2fe442a)
 - R2b — Report fixes: composer group/sort, one-word why, note-date fallback, reader opens source, dark menus (commit aa67019)
 - R2c — Report source peek + editor return target: peek panel on name/source clicks, setReturnTarget mechanism, ← Back to Report pill, aa67019 re-show regression removed (commit 1cf2b78)
+- R2d — R2c owner-check fixes: peek close/esc/open-in-editor via local close() function, pill lifecycle via openWorkspaceFile central clearing with skipNextOpen, MME_TOPBAR.refresh() after mode switches (commit 5dbf207)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -41,14 +42,15 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - R2c-verify: `npm run check` passes all (validate:quick 3/3 + e2e:report + e2e:c1 + e2e:r2). STEP 0 confirmed: aa67019 re-show (container.hidden=false after switchTo('journal')) forced Report on top of editor — removed. Projects half-screen and "file opens behind Reader" bugs explained by this re-show. Committed as 1cf2b78.
 
 
-- R2d (current): Modified 7 files for peek close, back-pill lifecycle, openTaskSource order/args:
-  1. js/report/report-peek.js — openInEditor now async: await switchTo('journal') THEN await openTaskSource(path, '', line) with correct (path, kind, line) args; close handler has stopPropagation()
-  2. js/ui/topbar.js — syncReturnPill now checks isJournalMode() before showing; added clearReturnTargetAndPill(); exported via MME_TOPBAR
-  3. js/ui/sidebar.js — openProjects and onProjectClick call clearReturnTargetAndPill()
-  4. js/workspace/task-review.js — Task Board button click calls clearReturnTargetAndPill()
-  5. js/workspace/projects-view.js — handleReturnToWorkspace clears stale return target when not returning to report
-  6. js/report/report-composer.js — returnToWorkspace calls clearReturnTargetAndPill()
-  7. scripts/e2e-r2-report.cjs — Updated tests to use real clicks; 2 tests fail: Esc close peek, Open in editor close+pill
+- R2d/e — All fixes complete and verified:
+  1. js/report/report-peek.js — Added local close() and openInEditor() in IIFE scope (close() was resolving to window.close()). close() only hides peek, does NOT clear return target. openInEditor() sets skipNextOpen:true, awaits switchTo('journal') THEN awaits openTaskSource(path,'',line), then MME_TOPBAR.refresh(). API.close=close, API.openInEditor=openInEditor.
+  2. js/workspace/workspace-controller.js — Central return target clearing in openWorkspaceFile: if skipNextOpen, consume it (set false); else clearReturnTarget(). Then MME_TOPBAR.refresh().
+  3. js/ui/topbar.js — syncReturnPill checks isJournalMode() before showing pill.
+  4. js/ui/sidebar.js — openProjects and onProjectClick call clearReturnTargetAndPill().
+  5. js/workspace/task-review.js — Task Board button click calls clearReturnTargetAndPill().
+  6. js/workspace/projects-view.js — handleReturnToWorkspace clears stale return target.
+  7. js/report/report-composer.js — returnToWorkspace calls MME_TOPBAR.refresh() after switchTo('journal').
+  8. scripts/e2e-r2-report.cjs — All tests use real page.click/page.keyboard.press. ALL PASS.
 
 ## Known risks
 - Service worker serves precached files: during development use DevTools →
