@@ -1114,12 +1114,14 @@ async function buildWorkspaceIndex() {
 
     // Task ordering contract (source-proven, unchanged): tasks appear in
     // record order × in-file line order, with no re-sorting here.
+    const ctx = globalThis.MME_TASK_CONTEXT?.compute(parsed.headings || [], parsed.tasks || []);
     for (const task of parsed.tasks) {
       tasks.push({
         ...task,
         filePath: parsed.path,
         fileName: parsed.name,
         fileKind: parsed.kind,
+        context: ctx?.get(task.line) || { headings: [], parentTask: '', breadcrumb: '' },
       });
     }
 

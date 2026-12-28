@@ -8,12 +8,14 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - Status: COMPLETE — R2-close done, `npm run check` ALL PASS, committed as 2332890, tags v0.9.5 + accepted/0.9.5 pushed
 
 ## Next ACTs (in order)
-1. C1 Context breadcrumb (mockup first)
-2. R2 — Report closure (Composer section header, grouping by source note, source
-   buttons, priority/owner, undated notes not preselected, reopen/update-as-new)
-3. V4/V5 — Read view, editor, map palette; Reader as printed document
-4. H1 — Hardening: pin + vendor CDN libraries, error logging, shared escape helper
-5. 0.9.5 RC → 1.0 on main
+1. C1 Context breadcrumb — pin CDN versions + report style restore + docs
+2. Task Board → full-screen expanded view
+3. H1b Vendor libraries (offline, deterministic tests)
+4. H2 Source cleanup — legacy controls/paths, dead validators, shared escape helper
+5. H3 Split big files (move-only, no behavior change): main.js (3–4 ACTs), report-composer.js (1–2)
+6. Images rule — one portable rule for workspace and standalone
+7. Templates system — `.md` templates with `{{date}}`/`{{title}}`; built-ins + workspace `templates/`
+8. 1.0 UI revision
 
 ## Done ACTs
 - U3 — Welcome + starter document (commit 5d03337)
@@ -82,6 +84,8 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - Follow-up: unsaved-report warning.
 - R1: real workspace → select a project, change period so it drops out → "outside this
   period" line, Generate works; period back → still checked; Clear drops it.
+- Follow-up: Links In line info (C1 step 2f was skipped: show headingPathAt for link
+  occurrences that store a line; do not add parsing when no line is stored).
 - V2: Bar matches _review/desktop-light-dark.png; ⋯ matches _review/more-menu-dark.png.
 - V2: Edit / Read / Map switch the main area; Read shows the rendered document; Map goes
   fullscreen; Edit returns. Ctrl+S saves; the dot turns amber while unsaved.

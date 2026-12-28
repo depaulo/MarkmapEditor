@@ -104,6 +104,7 @@ const LOCAL_APP_SHELL = [
   './js/workspace/workspace-actions.js',
   './js/workspace/workspace-highlight.js',
   './js/workspace/workspace-controller.js',
+  './js/workspace/task-context.js',
   './js/workspace/workspace-parser.js',
   './js/workspace/workspace-host.js',
   './js/workspace/workspace-capabilities.js',
@@ -165,9 +166,9 @@ const LOCAL_APP_SHELL = [
 // cache-first, so online and offline share one identity.
 const DETERMINISTIC_CDN_SHELL = [
   // Engine globals (index.html classic script tags).
-  'https://cdn.jsdelivr.net/npm/d3@7',
-  'https://cdn.jsdelivr.net/npm/markmap-lib',
-  'https://cdn.jsdelivr.net/npm/markmap-view',
+  'https://cdn.jsdelivr.net/npm/d3@7.9.2',
+  'https://cdn.jsdelivr.net/npm/markmap-lib@0.18.13',
+  'https://cdn.jsdelivr.net/npm/markmap-view@0.18.13',
   'https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js',
   // markmap-lib 0.18.12 per-feature assets, resolved at runtime by
   // Transformer.getUsedAssets(features) through the default jsDelivr provider:

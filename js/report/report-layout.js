@@ -203,18 +203,19 @@
     var list = [];
     return {
       list: list,
-      add: function (kind, name, path, line) {
-        list.push({ n: list.length + 1, kind: kind, name: name, path: path || '', line: line > 0 ? line : 0 });
+      add: function (kind, name, path, line, breadcrumb) {
+        list.push({ n: list.length + 1, kind: kind, name: name, path: path || '', line: line > 0 ? line : 0, breadcrumb: breadcrumb || '' });
         return list.length;
       }
     };
   }
   // "[Name](path#L11) [¹](#src-1) _file.md_" — name and number are separate links.
-  function nameCell(reg, kind, name, path, line, showFile) {
+  function nameCell(reg, kind, name, path, line, showFile, breadcrumb) {
     var label = name || baseName(path) || '(untitled)';
-    var n = reg.add(kind, label, path, line);
+    var n = reg.add(kind, label, path, line, breadcrumb);
     var out = path ? '[' + linkText(label) + '](' + href(path, line) + ')' : linkText(label);
     out += ' [' + sup(n) + '](#src-' + n + ')';
+    if (breadcrumb) out += ' <br>_' + breadcrumb + '_';
     if (showFile && path && baseName(path) !== label) out += ' _' + cell(baseName(path)) + '_';
     return out;
   }
@@ -279,7 +280,7 @@
       if (g !== 'priority') head.push('Priority');
       head.push('Date', 'Why');
       return table(head, list.map(function (t) {
-        var r = [nameCell(reg, 'Task', t.text, t.sourcePath, t.sourceLine, false)];
+        var r = [nameCell(reg, 'Task', t.text, t.sourcePath, t.sourceLine, false, t.context && t.context.breadcrumb)];
         if (g !== 'status') r.push(STATUS_LABEL[String(t.status || '').toLowerCase()] || cell(cap(t.status)) || '—');
         if (g !== 'priority') r.push(PRIORITY_LABEL[t.priority] || '—');
         var td = taskDate(t);
@@ -336,7 +337,8 @@
     var lines = ['## Sources', ''];
     reg.list.forEach(function (s) {
       var name = s.path ? '[' + linkText(s.name) + '](' + href(s.path, s.line) + ')' : linkText(s.name);
-      lines.push(s.n + '. ' + s.kind + ' · ' + name + ' — ' + cell(s.path || '—') + (s.line ? ' · line ' + s.line : ''));
+      var breadcrumbHtml = s.breadcrumb ? ' _' + cell(s.breadcrumb) + '_' : '';
+      lines.push(s.n + '. ' + s.kind + ' · ' + name + ' — ' + cell(s.path || '—') + (s.line ? ' · line ' + s.line : '') + breadcrumbHtml);
     });
     lines.push('');
     return lines;

@@ -559,7 +559,8 @@ function buildEligibilityProjection(indexSnapshot, composerState, periodOverride
             sourcePath: task.filePath || '',
             sourceLine: Number(task.line) || 0,
             priority: r2TaskPriority(task),
-            sourceNoteDate: noteDateByPath[task.filePath] || ''
+            sourceNoteDate: noteDateByPath[task.filePath] || '',
+            context: task.context || null
           });
         }
       }
@@ -2452,7 +2453,8 @@ function generateReport() {
         matchReasons: task.matchReasons,
         sourcePath: task.sourcePath,
         sourceLine: task.sourceLine || 0,
-        priority: task.priority || null
+        priority: task.priority || null,
+        context: task.context || null
       });
     });
   }
@@ -3265,9 +3267,8 @@ function restoreReportConfig(meta) {
   if (meta.sections_projects_enabled !== undefined) {
     sections.projects.enabled = meta.sections_projects_enabled === 'true';
   }
-  if (meta.sections_projects_initialView) {
-    sections.projects.initialView = meta.sections_projects_initialView;
-  }
+  var pv = meta['sections_projects_initialview'];
+  if (pv !== undefined) sections.projects.initialView = pv;
   if (meta.sections_projects_periodOverride_start !== undefined && meta.sections_projects_periodOverride_start !== '') {
     if (!sections.projects.periodOverride) sections.projects.periodOverride = {};
     sections.projects.periodOverride.startDate = meta.sections_projects_periodOverride_start;
@@ -3280,9 +3281,8 @@ function restoreReportConfig(meta) {
   if (meta.sections_tasks_enabled !== undefined) {
     sections.tasks.enabled = meta.sections_tasks_enabled === 'true';
   }
-  if (meta.sections_tasks_initialView) {
-    sections.tasks.initialView = meta.sections_tasks_initialView;
-  }
+  var pv = meta['sections_tasks_initialview'];
+  if (pv !== undefined) sections.tasks.initialView = pv;
   if (meta.sections_tasks_periodOverride_start !== undefined && meta.sections_tasks_periodOverride_start !== '') {
     if (!sections.tasks.periodOverride) sections.tasks.periodOverride = {};
     sections.tasks.periodOverride.startDate = meta.sections_tasks_periodOverride_start;
@@ -3295,9 +3295,8 @@ function restoreReportConfig(meta) {
   if (meta.sections_notes_enabled !== undefined) {
     sections.notes.enabled = meta.sections_notes_enabled === 'true';
   }
-  if (meta.sections_notes_initialView) {
-    sections.notes.initialView = meta.sections_notes_initialView;
-  }
+  var pv = meta['sections_notes_initialview'];
+  if (pv !== undefined) sections.notes.initialView = pv;
   // R2: grouping / sorting (old reports without these keys keep defaults).
   ['projects', 'tasks', 'notes'].forEach(function (d) {
     var L = globalThis.MME_REPORT_LAYOUT;

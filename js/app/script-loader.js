@@ -112,6 +112,10 @@ function appendStylesheet(href) {
   // needing a duplicate regex fallback.
   appendScript('./js/links/wiki-link-grammar.js');
 
+  // MME_TASK_CONTEXT — breadcrumb owner. Must load before main.js builds the
+  // index so task records carry their heading context.
+  appendScript('./js/workspace/task-context.js');
+
   appendScript('./js/main.js', {
     onload: function () {
       // Durable ready flag: fixture loader checks this after registering its

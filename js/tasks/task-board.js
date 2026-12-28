@@ -761,6 +761,7 @@
 
   function cardHtml(task, status, byPath) {
     const text = escapeHtml(cardDisplayText(task) || '(untitled task)');
+    const breadcrumb = escapeHtml(task?.context?.breadcrumb || '');
 
     const sourceLabel = escapeHtml(resolveSourceLabel(task, byPath));
 
@@ -819,6 +820,7 @@
       `aria-label="Open source for: ${text}${accessibleSource}">` +
       `${text}` +
       `</button>` +
+      (breadcrumb ? `<div class="mmeCrumb" title="${breadcrumb}">${breadcrumb}</div>` : '') +
       `<div class="taskBoardCardMeta">` +
       `${sourceContext}` +
       `</div>` +
