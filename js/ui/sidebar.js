@@ -111,6 +111,7 @@
 
   function parseTasks(text) {
     const out = [];
+    const heads = []; // C1b
     const lines = text.split('\n');
     const L = globalThis.MME_TASK_LIFECYCLE;
     let inFence = false;
@@ -118,6 +119,8 @@
       const raw = lines[i];
       if (/^\s*(```|~~~)/.test(raw)) { inFence = !inFence; continue; }
       if (inFence) continue;
+      const hm = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(raw); // C1b heading capture
+      if (hm) { heads.push({ level: hm[1].length, text: hm[2], line: i + 1 }); continue; }
       const m = TASK_RE.exec(raw);
       if (!m) continue;
       const mark = m[3];
@@ -131,6 +134,10 @@
       const display = body.replace(/\s*#p[123]\b/gi, '').replace(/<!--[\s\S]*?-->/g, '').trim();
       out.push({ line: i + 1, raw, done, status, priority: p ? 'p' + p : '', text: display || '(empty task)' });
     }
+    const CTX = globalThis.MME_TASK_CONTEXT; // C1b crumbs
+    if (CTX && typeof CTX.compute === 'function') {
+      try { const map = CTX.compute(heads, out); out.forEach((t) => { const c = map.get(t.line); t.crumb = c ? c.breadcrumb : ''; }); }
+      catch (e) { log('crumb failed: ' + (e?.message || e)); }    }
     return out;
   }
 
@@ -232,7 +239,7 @@
   function taskRow(t) {
     return '<div class="mmeSbTask' + (t.done ? ' is-done' : '') + '" data-line="' + t.line + '">' +
       '<button type="button" class="mmeSbCheck" data-sb-task="toggle" aria-label="' + (t.done ? 'Reopen task' : 'Complete task') + '">' + (t.done ? icon('check') : '') + '</button>' +
-      '<button type="button" class="mmeSbTaskText" data-sb-task="goto" title="Go to line ' + t.line + '">' + esc(t.text) + '</button>' +
+      '<button type="button" class="mmeSbTaskText" data-sb-task="goto" title="Go to line ' + t.line + '"><span class="mmeSbTaskLabel">' + esc(t.text) + '</span>' + (t.crumb ? '<span class="mmeCrumb">' + esc(t.crumb) + '</span>' : '') + '</button>' +
       (t.done ? '' : '<span class="mmeSbPrio" role="group" aria-label="Priority">' +
         ['p1', 'p2', 'p3'].map((p) => '<button type="button" data-sb-task="' + p + '" aria-pressed="' + (t.priority === p) + '" class="is-' + p + '">' + p.toUpperCase() + '</button>').join('') +
       '</span>') +

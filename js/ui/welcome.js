@@ -68,6 +68,7 @@ function welcomeIcons(root, tries = 0) {
       el.innerHTML = api.svg(el.dataset.mmeIcon);
       el.dataset.iconDone = '1';
     });
+    if (typeof api.applyBrand === 'function') api.applyBrand(); // COL1 brand
   } catch {}
 }
 

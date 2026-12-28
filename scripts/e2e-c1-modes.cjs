@@ -127,9 +127,6 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   const badge = await pageG.evaluate(() => document.getElementById('workspaceReportBadge').textContent);
   check('g badge Last 1 month', badge === 'Last 1 month', badge);
   await browserG.close();
-  // — h. No page errors across all contexts
-  const allErrors = [...errorsA, ...errorsB, ...errorsC, ...errorsD, ...errorsE, ...errorsF, ...errorsG, ...errorsI];
-  check('h no page errors', allErrors.length === 0, allErrors);
 
   // — i. C1 breadcrumb displays (.mmeCrumb) across panels (REIMB_TEST fixture)
   const { browser: browserI, context: ctxI, page: pageI, errors: errorsI } = await openApp('?mme-fixture=projects-review');
@@ -209,5 +206,9 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   check('i Report task cell shows breadcrumb', reportCrumb !== null, reportCrumb);
 
   await browserI.close();
+
+  // — h. No page errors across all contexts
+  const allErrors = [...errorsA, ...errorsB, ...errorsC, ...errorsD, ...errorsE, ...errorsF, ...errorsG, ...errorsI];
+  check('h no page errors', allErrors.length === 0, allErrors);
 
 })().catch((e) => { console.error(e); process.exit(1); });

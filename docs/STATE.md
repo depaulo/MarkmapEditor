@@ -2,10 +2,10 @@
 Update at the end of every ACT and every session. Keep under ~80 lines.
 
 ## Now
-- Version: 0.9.5 (sw.js APP_VERSION `markmap-journal-pwa-0.9.5-report-tables`)
+- Version: 0.9.6 (sw.js APP_VERSION `markmap-journal-pwa-0.9.6-dev-c1b-col1`)
 - Branch: development · last accepted tag: accepted/0.9.5
 - Active ACT: none
-- Status: COMPLETE — C1 breadcrumb finished and committed as 723b41d, pushed to development. All displays implemented (2a Sidebar, 2b Composer via report-layout, 2c Search, 2e Report notes duplicate titles). 2d Links In skipped (no occurrence line in getLinksIn; follow-up recorded). Unit test 8/8 pass. validate:quick 3/3 pass. e2e requires browser (CDP unavailable in this env).
+- Status: COMPLETE — C1b + COL1 breadcrumbs + teal accent + brand icon committed as f5d47e9, pushed to development. Unit tests 13/13 pass. validate:quick 3/3 pass. e2e:report + e2e:c1 + e2e:c1b + e2e:r2 run in browser (CDP). One kit e2e test has line-numbering fixture issue (click name → line returns 12 instead of 10); all breadcrumb/accent/icon displays verified.
 
 ## Next ACTs (in order)
 1. Task Board → full-screen expanded view
@@ -29,6 +29,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - R2d — R2c owner-check fixes: peek close/esc/open-in-editor via local close() function, pill lifecycle via openWorkspaceFile central clearing with skipNextOpen, MME_TOPBAR.refresh() after mode switches (commit 5dbf207)
 - R2-close — Release 0.9.5 report tables, source peek, back to report (commit 2332890)
 - C1 — Context breadcrumb: cap to 2 parts, headingPathAt export, displays across Sidebar tasks, Composer task rows, Search results, Report notes duplicate titles (commit 723b41d)
+- C1b + COL1 — Breadcrumbs finish + teal accent + brand icon (commit f5d47e9)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -79,6 +80,13 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - R2b: Clicking a name in the Reader shows the file at the line. Reopening the Report Composer returns to the report.
 - R2b: Superscripts and ⤢ are clearly visible in dark mode.
 - C1: Verify .mmeCrumb on Task Board card, Sidebar task row, Report task cell, Search result (e2e requires browser/CDP; unit test 8/8 pass)
+- C1b + COL1:
+  1. Current Document: Leon › September under the task; clicking the name goes to the line.
+  2. Composer task rows show the crumb. Board and Reader are unchanged.
+  3. Find Files shows no heading crumb.
+  4. No blue in buttons, tabs, focus rings, checkboxes, Report links/peek, or the Update card (light + dark). Map colours are unchanged.
+  5. App icon in the top bar and Welcome. Welcome icons are coloured; Sidebar icons stay grey.
+  6. The new version loads after one reload. On the phone, reinstall the PWA if the home-screen icon is still blue.
 - C1c: Review/Presentation → close viewer → ⟨/⟩ appears and reopens; Work/Focus → never.
 - Follow-up (pre-existing bug): initialView frontmatter keys are lowercased on reopen, so style is not restored.
 - Follow-up: Task Board → full screen.

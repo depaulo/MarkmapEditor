@@ -23,7 +23,7 @@
     return out;
   }
   // headingPathAt: last 2 non-H1 headings above the given line (no parent task),
-  // using the same level-stack rule as compute().
+  // using the same level-stack rule as compute(). // C1b level-aware
   function headingPathAt(headings, line) {
     var hs = (headings || []).slice().sort(function (a, b) { return a.line - b.line; });
     var stack = [];

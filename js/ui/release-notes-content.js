@@ -17,6 +17,30 @@
   //   limitations?, helpTopic? (links to a Help topic ID).
   const RELEASES = Object.freeze([
     {
+      version: '0.9.6',
+      title: 'MarkmapEditor 0.9.6: Breadcrumbs, Teal Accent, App Icon',
+      summary: t`Breadcrumbs now show heading context under tasks in Current Document and Report Composer. New teal accent and the app icon appear in the top bar and Welcome. Find Files no longer shows a misleading heading path.`,
+      expanded: false,
+      changes: [
+        {
+          group: 'Breadcrumbs',
+          items: [
+            'Current Document task rows show heading breadcrumb (e.g. "Leon › September"); clicking the name still goes to the line.',
+            'Report Composer task rows show the breadcrumb under the task name.',
+            'headingPathAt uses heading-level stacking; sibling headings no longer chain.',
+          ],
+        },
+        {
+          group: 'Look & Feel',
+          items: [
+            'New teal accent (#1F7A72 light, #5CC4B6 dark) across buttons, tabs, focus rings, checkboxes, and Report links/peek.',
+            'App icon in the top bar and Welcome header; Welcome action icons are coloured.',
+            'Find Files shows filename/path only — no heading breadcrumb.',
+          ],
+        },
+      ],
+    },
+    {
       version: '0.9.5',
       title: 'MarkmapEditor 0.9.5: Report Tables, Source Peek, Back to Report',
       summary: t`Version 0.9.5 completes the Reports workflow. Generate a Report and click any name to peek at its source at the line; "Open in editor" opens the file, and "← Report" brings you back. The superscript ¹ jumps to the numbered Sources list, and ⤢ opens Projects or the Task Board and they return to the report. In the Composer, only the checkbox toggles inclusion; the name opens the peek. Dark menus, the CodeMirror search panel in dark mode, and the Report hiding correctly when you leave it are fixed.`,

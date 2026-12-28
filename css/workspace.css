@@ -5646,7 +5646,7 @@ html.projects-view-active .splitter::before { content: none; }
 
 /* Changed cells: a subtle indicator, never a warning colour. */
 .projectsCellChanged {
-  background: color-mix(in srgb, var(--toolbar-bg) 70%, #2563eb 30%);
+  background: color-mix(in srgb, var(--toolbar-bg) 70%, var(--mme-accent) 30%);
   border-radius: 4px; padding-left: 4px;
 }
 .projectsRowChanged { background: rgba(37, 99, 235, 0.05); }

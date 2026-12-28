@@ -1,0 +1,27 @@
+/* COL1 — teal brand mark + coloured Welcome icon tiles (Welcome only). */
+.mmeBrandMark { display: inline-flex; flex: none; line-height: 0; }
+.mmeBrandMark svg { width: 100%; height: 100%; }
+.mmeWelBrand.mmeBrandMark { width: 40px; height: 40px; }
+#toolbar.mmeTopbar .mmeTbLogo.mmeBrandMark { background: none; color: inherit; padding: 0; box-shadow: none; border: 0; }
+
+.mmeWelActIcon, .mmeWelTileIcon {
+  display: inline-flex; width: 34px; height: 34px; border-radius: 9px;
+  align-items: center; justify-content: center; flex: none;
+}
+.mmeWelActIcon svg, .mmeWelTileIcon svg { width: 20px; height: 20px; }
+#btnWelcomeOpenWs .mmeWelActIcon   { color: #7a64c8; background: rgba(122, 100, 200, .13); }
+#btnWelcomeNew .mmeWelActIcon      { color: #1f9a8c; background: rgba(31, 154, 140, .13); }
+#btnWelcomeOpenFile .mmeWelActIcon { color: #c9822b; background: rgba(201, 130, 43, .13); }
+.mmeWelTile:nth-child(1) .mmeWelTileIcon { color: #c9822b; background: rgba(201, 130, 43, .13); }
+.mmeWelTile:nth-child(2) .mmeWelTileIcon { color: #7a64c8; background: rgba(122, 100, 200, .13); }
+.mmeWelTile:nth-child(3) .mmeWelTileIcon { color: #1f9a8c; background: rgba(31, 154, 140, .13); }
+html.dark .mmeWelActIcon, html.dark .mmeWelTileIcon { filter: brightness(1.3); }
+/* Primary Welcome action keeps its tile readable on the accent background. */
+.mmeWelAct.is-primary .mmeWelActIcon { background: rgba(255, 255, 255, .18); color: inherit; filter: none; }
+
+/* C1b — breadcrumb inside the Current Document task button */
+.mmeSbTaskText { min-width: 0; text-align: left; }
+.mmeSbTaskText .mmeSbTaskLabel { display: block; overflow: hidden; text-overflow: ellipsis; }
+.mmeSbTaskText .mmeCrumb { font-size: 11px; margin-top: 1px; }
+.mmeSbTask { align-items: flex-start; }
+.reportComposerTableTdTitle .mmeCrumb { font-size: 11px; }

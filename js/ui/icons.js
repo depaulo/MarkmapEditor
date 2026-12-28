@@ -109,6 +109,7 @@
   ];
 
   function applyStatic() {
+    applyBrand(); // COL1
     STATIC.forEach(function (pair) {
       document.querySelectorAll(pair[0]).forEach(function (el) {
         if (/Icon$/.test(el.className.split(' ')[0] || '') || (el.tagName === 'SPAN' && el.getAttribute('aria-hidden') === 'true' && !el.className)) {
@@ -123,5 +124,28 @@
     });
   }
 
-  globalThis.MME_ICONS = Object.freeze({ svg: svg, applyStatic: applyStatic, names: Object.keys(P) });
+  // COL1 — app brand mark (same drawing as icon.svg), inline, no network.
+  let brandN = 0;
+  function brand() {
+    const g = 'mmeBrandGrad' + (++brandN);
+    return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><defs><linearGradient id="' + g + '" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1F7A72"/><stop offset="100%" stop-color="#5CC4B6"/></linearGradient></defs>' +
+      '<rect width="24" height="24" rx="5" fill="#F8FAFC"/>' +
+      '<path d="M3 7V17C3 19.2 4.8 21 7 21H17C19.2 21 21 19.2 21 17V7C21 4.8 19.2 3 17 3H7C4.8 3 3 4.8 3 7Z" stroke="url(#' + g + ')" stroke-width="2" fill="#F8FAFC"/>' +
+      '<path d="M7 12H11M11 12C11 9 12 8 15 8H17M11 12C11 15 12 16 15 16H17" stroke="url(#' + g + ')" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<circle cx="7" cy="12" r="2" fill="#1F7A72"/><circle cx="17" cy="8" r="1.5" fill="#5CC4B6"/><circle cx="17" cy="16" r="1.5" fill="#5CC4B6"/>' +
+      '<path d="M18 4L20 6M19 3L21 5" stroke="#D08A2E" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  }
+  function applyBrand() {
+    try {
+      document.querySelectorAll('.mmeBrandMark').forEach(function (el) { if (!el.querySelector('svg')) el.innerHTML = brand(); });
+      // Top bar: replace the 'M' letter tile (topbar.js .mmeTbLogo) with the brand mark.
+      document.querySelectorAll('#toolbar .mmeTbLogo').forEach(function (el) {
+        if (el.querySelector('svg')) return;
+        el.classList.add('mmeTbBrand', 'mmeBrandMark');
+        el.innerHTML = brand();
+      });
+    } catch (e) { /* cosmetic only */ }
+  }
+
+  globalThis.MME_ICONS = Object.freeze({ svg: svg, applyStatic: applyStatic, brand: brand, applyBrand: applyBrand, names: Object.keys(P) });
 })();

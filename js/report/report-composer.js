@@ -3882,6 +3882,16 @@ function buildSectionRecordTable(domain, records, selectedIds, host) {
           }
         });
         tdTitle.appendChild(titleBtn);
+        if (domain === 'tasks') { // C1b composer crumb
+          var crumbText = record.context && record.context.breadcrumb;
+          if (crumbText) {
+            var crumbEl = document.createElement('div');
+            crumbEl.className = 'mmeCrumb';
+            crumbEl.textContent = crumbText;
+            crumbEl.title = crumbText;
+            tdTitle.appendChild(crumbEl);
+          }
+        }
         row.appendChild(tdTitle);
 
         // Domain-specific cells

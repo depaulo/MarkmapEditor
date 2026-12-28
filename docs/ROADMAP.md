@@ -35,7 +35,7 @@ Status: official · updated 2026-12-27 · current release 0.9.5
 - Never embed images as base64 by default.
 
 ## 1.x — differentiators first
-Groups · Compact meeting notes · Report period comparison · Report presentation export · Reminders · Highlights · Grid view (read-only → Copy/CSV → simple formulas) · View zone + slot templates (→ drag-to-swap) · Mermaid · Workspace/File Knowledge · Tasks table (.md format first) · Unsaved-report warning
+Groups · Compact meeting notes · Report period comparison · Report presentation export · Reminders · Highlights · Grid view (read-only → Copy/CSV → simple formulas) · View zone + slot templates (→ drag-to-swap) · Mermaid · Workspace/File Knowledge · Tasks table (.md format first) · Unsaved-report warning · Content search with hit-level breadcrumb
 
 ## 1.x — parity (last)
 Graph view · Live preview (evaluate)
