@@ -997,6 +997,15 @@
 
     overlay.innerHTML =
       `<div class="taskBoardPanel">` +
+      `<div class="mmeViewBackRow">` +
+      `<button ` +
+      `type="button" ` +
+      `id="mmeTaskBoardClose" ` +
+      `class="taskBoardClose" ` +
+      `aria-label="Back to Workspace" title="Back to Workspace">` +
+      `← Back to Workspace` +
+      `</button>` +
+      `</div>` +
       `<header class="taskBoardHeader">` +
       `<div class="taskBoardHeaderLeft">` +
       `<h2 ` +
@@ -1056,13 +1065,7 @@
       `aria-label="Task Board source filter">` +
       `</select>` +
       `</label>` +
-      `<button ` +
-      `type="button" ` +
-      `id="mmeTaskBoardClose" ` +
-      `class="taskBoardClose" ` +
-      `aria-label="Close Task Board">` +
-      `Close` +
-      `</button>` +
+      `<!-- SB1 back moved -->` +
       `</div>` +
       `</header>` +
       `<div ` +
@@ -1288,6 +1291,13 @@
     const overlay = document.getElementById('mmeTaskBoard');
 
     if (overlay) {
+      // K2 full screen: the board fills the window below the top bar.
+      try {
+        const tb = document.getElementById('toolbar');
+        const top = tb ? Math.max(0, Math.round(tb.getBoundingClientRect().bottom)) : 0;
+        overlay.style.setProperty('--mme-board-top', top + 'px');
+      } catch {}
+      overlay.classList.add('is-fullscreen');
       overlay.hidden = false;
 
       const title = document.getElementById('mmeTaskBoardTitle');

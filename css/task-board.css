@@ -612,3 +612,24 @@ html.dark .taskBoardPanel select {
     justify-content: space-between;
   }
 }
+
+/* K2 full screen — same model as Projects: fills the window under the top bar,
+   no dimmed backdrop, "← Back" returns to the workspace. */
+.taskBoardOverlay.is-fullscreen {
+  inset: var(--mme-board-top, 0px) 0 0 0;
+  padding: 0;
+  align-items: stretch;
+  background: var(--mme-page, var(--bg));
+  backdrop-filter: none;
+  z-index: 900;
+}
+.taskBoardOverlay.is-fullscreen .taskBoardPanel {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--mme-page, var(--bg));
+}

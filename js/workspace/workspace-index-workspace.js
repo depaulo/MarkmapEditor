@@ -158,8 +158,8 @@
     const label = escapeIndexLabel(getPreviousWorkspaceLabel());
     return `
       <div class="wsIndexReturnRow">
-        <button type="button" data-action="return-to-workspace" class="wsIndexReturnAction" aria-label="Return to ${label}">
-          ← Return to ${label}
+        <button type="button" data-action="return-to-workspace" class="wsIndexReturnAction" aria-label="Back to Workspace">
+          ← Back to Workspace
         </button>
       </div>
     `;

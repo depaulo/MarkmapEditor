@@ -128,12 +128,49 @@
     });
   }
 
+  // ---------- Accent (SB1 accent) ----------
+  const ACCENT_KEY = 'mme:accent';
+  const ACCENTS = [
+    ['teal', 'Teal', '#1f7a72', '#17635c', '#5cc4b6', '#86d6cb'],
+    ['blue', 'Blue', '#2f5bea', '#244ac4', '#7c9cff', '#a3b8ff'],
+    ['indigo', 'Indigo', '#5b4fd6', '#4a3fc0', '#a59bff', '#c3bcff'],
+    ['green', 'Green', '#2e7d32', '#24672a', '#6fcf75', '#98de9c'],
+    ['orange', 'Orange', '#c2571a', '#a34712', '#f0915a', '#f5b088'],
+    ['rose', 'Rose', '#c2185b', '#a3134c', '#f48fb1', '#f8b3cb'],
+    ['slate', 'Slate', '#475569', '#334155', '#a3b1c6', '#c3cddb'],
+  ];
+  function accentChoice() { let v = null; try { v = localStorage.getItem(ACCENT_KEY); } catch {} return ACCENTS.some((a) => a[0] === v) ? v : 'teal'; }
+  function hexA(h, a) { const n = parseInt(h.slice(1), 16); return 'rgba(' + ((n >> 16) & 255) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ', ' + a + ')'; }
+  function applyAccent(id) {
+    const a = ACCENTS.find((x) => x[0] === id) || ACCENTS[0];
+    let st = document.getElementById('mmeAccentStyle');
+    if (a[0] === 'teal') { if (st) st.remove(); }
+    else {
+      if (!st) { st = document.createElement('style'); st.id = 'mmeAccentStyle'; }
+      st.textContent = 'html:root{--mme-accent:' + a[2] + ';--mme-accent-hover:' + a[3] + ';--mme-accent-soft:' + hexA(a[2], 0.10) + '}' +
+        'html.dark:root{--mme-accent:' + a[4] + ';--mme-accent-hover:' + a[5] + ';--mme-accent-soft:' + hexA(a[4], 0.14) + '}';
+      document.head.appendChild(st); // last in <head> so it wins over tokens.css
+    }
+    document.documentElement.dataset.accent = a[0];
+  }
+  function syncAccentButtons() {
+    const c = accentChoice();
+    document.querySelectorAll('#mmeMoreMenu [data-accent]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.accent === c)));
+  }
+  function setAccent(id) {
+    try { if (id === 'teal') localStorage.removeItem(ACCENT_KEY); else localStorage.setItem(ACCENT_KEY, id); } catch {}
+    applyAccent(id); syncAccentButtons();
+  }
+  try { applyAccent(accentChoice()); } catch {}
+
   // ---------- ⋯ menu ----------
   function hotOn() { return !!$('hotEnabled')?.checked; }
 
   const ITEMS = [
     { sec: 'Theme' },
     { theme: true },
+    { sec: 'Accent' },
+    { accent: true },
     { sep: true },
     { id: 'layout', icon: 'layout', label: 'Layout', narrow: true, run: () => openAt('mmeLayoutBtn', 'mmeLayoutMenu') },
     { id: 'export', icon: 'download', label: 'Export', narrow: true, run: () => openAt('btnExportMenu', 'exportMenu') },
@@ -164,6 +201,17 @@
           g.appendChild(b);
         });
         menu.appendChild(g);
+        return;
+      }
+      if (it.accent) {
+        const g = el('div', { class: 'mmeMenuAccent', role: 'group', 'aria-label': 'Accent colour' });
+        ACCENTS.forEach((a) => {
+          const b = el('button', { type: 'button', 'data-accent': a[0], 'aria-pressed': 'false', title: a[1], 'aria-label': a[1] + ' accent', style: '--sw:' + a[2] }, '');
+          b.addEventListener('click', (e) => { e.stopPropagation(); setAccent(a[0]); });
+          g.appendChild(b);
+        });
+        menu.appendChild(g);
+        syncAccentButtons();
         return;
       }
       const kb = typeof it.kb === 'function' ? it.kb() : it.kb;
@@ -373,6 +421,6 @@
     }).observe(document.body, { childList: true, subtree: true });
   }
 
-  globalThis.MME_TOPBAR = Object.freeze({ refresh: () => { refreshDoc(); syncSegment(); syncThemeButtons(); syncReturnPill(); }, openMore, closeMore, setView, setTheme, clearReturnTargetAndPill });
+  globalThis.MME_TOPBAR = Object.freeze({ refresh: () => { refreshDoc(); syncSegment(); syncThemeButtons(); syncReturnPill(); }, openMore, closeMore, setView, setTheme, setAccent, clearReturnTargetAndPill });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

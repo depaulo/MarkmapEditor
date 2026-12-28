@@ -412,7 +412,7 @@ function collectProjectPeriodMatches(project, period) {
 // Task eligibility (Phase 5)
 // =========================================================================
 
-function classifyTaskForPeriod(task, period) {
+function classifyTaskForPeriod(task, period, noteDate) {
   var matchReasons = [];
   var relevantDates = {};
 
@@ -443,8 +443,19 @@ function classifyTaskForPeriod(task, period) {
   if (done && completedDate && isDateWithinInclusivePeriod(task.completedDate, period)) {
     matchReasons.push('completed-in-period');
   }
-  if (!done && dueDate && dueDate < endDate) {
+  // K2: Overdue = already late when the period starts; due inside the period is Due.
+  var startDate = period.startDate ? parseIsoDate(period.startDate) : null;
+  if (!done && dueDate && (startDate ? dueDate < startDate : dueDate < endDate)) {
     matchReasons.push('overdue-at-period-end');
+  }
+  // K2 ongoing/new: Ongoing is always reported; New = opened in the period
+  // (task opened= date, else the note's date when the task has no opened date).
+  var status = String(task.effectiveStatus || task.status || '').toLowerCase();
+  if (!done && status === 'ongoing') matchReasons.push('ongoing');
+  var createdSrc = task.openedDate || (noteDate || '');
+  if (!done && createdSrc && isDateWithinInclusivePeriod(createdSrc, period)) {
+    matchReasons.push('created-in-period');
+    relevantDates.createdDate = createdSrc;
   }
 
   return {
@@ -548,7 +559,7 @@ function buildEligibilityProjection(indexSnapshot, composerState, periodOverride
       }
       for (var j = 0; j < indexSnapshot.tasks.length; j += 1) {
         var task = indexSnapshot.tasks[j];
-        var classification = classifyTaskForPeriod(task, periodNorm.status === 'complete' ? periodNorm : { startDate: '', endDate: '' });
+        var classification = classifyTaskForPeriod(task, periodNorm.status === 'complete' ? periodNorm : { startDate: '', endDate: '' }, noteDateByPath[task.filePath] || '');
         if (classification.eligible) {
           eligibleTasks.push({
             id: task.filePath + ':' + task.line,
@@ -659,11 +670,13 @@ function applyDefaultSelection(projection, composerState) {
   }
 
   if (composerState.config.includedDomains.tasks) {
+    // K2 default task selection: Ongoing + Done/New/Due/Overdue in the period.
+    // Backlog and plain open to-dos stay listed but unticked (tick by hand).
+    var K2_DEFAULT = ['ongoing', 'completed-in-period', 'created-in-period', 'due-in-period', 'overdue-at-period-end'];
     selection.taskIds = projection.tasks
       .filter(function (t) {
-        return t.matchReasons.indexOf('open-at-period-end') >= 0 ||
-               t.matchReasons.indexOf('overdue-at-period-end') >= 0 ||
-               t.matchReasons.indexOf('due-in-period') >= 0;
+        if (String(t.status || '').toLowerCase() === 'backlog') return false;
+        return K2_DEFAULT.some(function (r) { return t.matchReasons.indexOf(r) >= 0; });
       })
       .map(function (t) { return t.id; });
   }
@@ -1716,7 +1729,7 @@ function renderComposerView(host) {
   // --- Build the layout ---
   var stickyHeaderHtml = '<div class="reportComposerHeader">' +
     '<div class="reportComposerHeaderLeft">' +
-    '<button type="button" class="reportComposerBackButton" data-report-action="composer-back-to-workspace">Back to Workspace</button>' +
+    '<button type="button" class="reportComposerBackButton" data-report-action="composer-back-to-workspace">← Back to Workspace</button>' +
     '<span class="reportComposerTitle">Report Composer</span>' +
     '</div>' +
     '<div class="reportComposerZoom" aria-label="Report Zoom">' +

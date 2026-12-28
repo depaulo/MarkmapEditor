@@ -242,6 +242,7 @@
       '<button type="button" class="mmeSbTaskText" data-sb-task="goto" title="Go to line ' + t.line + '"><span class="mmeSbTaskLabel">' + esc(t.text) + '</span>' + (t.crumb ? '<span class="mmeCrumb">' + esc(t.crumb) + '</span>' : '') + '</button>' +
       (t.done ? '' : '<span class="mmeSbPrio" role="group" aria-label="Priority">' +
         ['p1', 'p2', 'p3'].map((p) => '<button type="button" data-sb-task="' + p + '" aria-pressed="' + (t.priority === p) + '" class="is-' + p + '">' + p.toUpperCase() + '</button>').join('') +
+        (t.priority ? '' : '<button type="button" class="mmeSbPrioMore" data-sb-task="prio-more" aria-label="Set priority" title="Set priority">P</button>') +
       '</span>') +
     '</div>';
   }
@@ -306,7 +307,7 @@
       if (!parsed) return '';
       const kind = typeof getWorkspaceKindLabel === 'function' ? getWorkspaceKindLabel(parsed.kind || '') : '';
       const tags = (parsed.tags || []).slice(0, 4).map((t) => '#' + t).join(' ');
-      const bits = [kind, parsed.date || '', tags].filter(Boolean);
+      const bits = [activePath() || kind, parsed.date || '', tags].filter(Boolean);
       return bits.length ? '<div class="mmeSbMeta mmeSbDocMeta">' + esc(bits.join(' · ')) + '</div>' : '';
     } catch { return ''; }
   }
@@ -326,7 +327,7 @@
       ];
       return '<div class="mmeSbNoteActs" role="group" aria-label="Note actions">' + acts.map(([label, fn, ic], i) => {
         const on = (i === 0 && f.pinned) || (i === 1 && f.knowledge) || (i === 2 && f.archived);
-        return '<button type="button" class="mmeSbNoteAct' + (on ? ' is-on' : '') + '" data-sb-note="' + fn + '" aria-pressed="' + on + '">' + icon(ic) + '<span>' + esc(label) + '</span></button>';
+        return '<button type="button" class="mmeSbNoteAct' + (on ? ' is-on' : '') + '" data-sb-note="' + fn + '" aria-pressed="' + on + '"' + ' title="' + esc(label) + '" aria-label="' + esc(label) + '">' + icon(ic) + '<span>' + esc(label) + '</span></button>';
       }).join('') + '</div>';
     } catch { return ''; }
   }
@@ -340,7 +341,7 @@
     const projects = projectsForDoc(text);
     const openN = tasks.filter((t) => !t.done).length;
     let h = '<div class="mmeSbDocName"><b class="mmeSbEllip" title="' + esc(st.name) + '">' + esc(st.name) + '</b>' +
-      '<span class="mmeSbDot" data-state="' + (st.dirty ? 'dirty' : 'saved') + '" role="img" aria-label="' + (st.dirty ? 'Unsaved changes' : 'Saved') + '"></span></div>' + docMeta() + noteActionsHtml(text);
+      '<span class="mmeSbDot" data-state="' + (st.dirty ? 'dirty' : 'saved') + '" role="img" aria-label="' + (st.dirty ? 'Unsaved changes' : 'Saved') + '"></span>' + noteActionsHtml(text) + '</div>' + docMeta();
     let secs = '';
     if (tasks.length) secs += section('tasks', 'check-square', 'Tasks', openN + ' open · ' + (tasks.length - openN) + ' done', tasksBody(tasks), ws ? { kind: 'tasks', title: 'Open Task Board' } : null);
     if (links.out.length || links.inn.length) secs += section('links', 'link', 'Links', links.out.length + ' out' + (ws ? ' · ' + links.inn.length + ' in' : ''), linksBody(links));
@@ -429,6 +430,7 @@
     const t = parseTasks(editorText()).find((x) => x.line === line);
     if (!t) { renderDoc(); return; }
     const act = b.dataset.sbTask;
+    if (act === 'prio-more') { row.classList.toggle('is-prio-open'); return; }
     if (act === 'toggle') toggleDone(t);
     else if (act === 'goto') gotoLine(line);
     else setPriority(t, act);
@@ -514,6 +516,25 @@
     return m;
   }
 
+  // SB1: Notes rows — hide line 2's file name when it only repeats the name.
+  function sbSlug(s) { return String(s || '').toLowerCase().replace(/\.md$/, '').replace(/[^a-z0-9\u00c0-\u024f]+/g, ''); }
+  function compactNotes() {
+    document.querySelectorAll('#workspaceSidebar .workspaceJournalItem').forEach((it) => {
+      const t = it.querySelector('.workspaceJournalTitle');
+      const s = it.querySelector('.workspaceNoteSecondary');
+      if (!t || !s) return;
+      const dup = sbSlug(t.textContent) === sbSlug(s.textContent);
+      if (s.classList.contains('is-dup') !== dup) s.classList.toggle('is-dup', dup);
+    });
+  }
+  // SB1: one project date — order, else billing.
+  function sbProjectDate(p) {
+    if (!p) return '';
+    const o = p.expectedOrder; if (o && o.valid !== false && (o.display || o.canonical)) return 'order ' + (o.display || o.canonical);
+    const b = p.expectedBilling; if (b && b.valid !== false && (b.display || b.canonical)) return 'billing ' + (b.display || b.canonical);
+    return '';
+  }
+
   function compactTasks() {
     const list = $('workspaceTasksList') || document.querySelector('#workspaceTasksPanel .workspaceTasksList');
     if (!list) return;
@@ -552,14 +573,23 @@
       it.hidden = i >= MAX_ROWS;
       if (it.dataset.mmeSb === '1') return;
       it.dataset.mmeSb = '1';
+      // SB1 project row: icon · name / stage · date · value
       const p = indexProject(it.dataset.path || '', Number(it.dataset.line || 0));
       const nameEl = it.querySelector('.workspaceProjectName');
-      if (p && nameEl) {
-        if (p.stage) nameEl.insertAdjacentHTML('afterend', '<span class="mmeSbStage">' + esc(p.stage) + '</span>');
-        if (!p.stage || p.value == null) nameEl.insertAdjacentHTML('afterend', '<span class="mmeSbWarn" title="Stage or value missing">!</span>');
-      }
       const src = it.querySelector('.workspaceProjectSource');
-      if (src) { it.title = 'Go to ' + src.textContent.trim(); }
+      const srcText = src ? src.textContent.trim() : '';
+      if (nameEl) {
+        const hasVal = !!p && p.value != null && p.value !== '' && isFinite(Number(p.value));
+        const warn = !p || !p.stage || !hasVal;
+        const sub = (p && p.stage ? p.stage : 'No stage') + ' · ' + (sbProjectDate(p) || 'no date');
+        const cur = hasVal ? (p.currency ? String(p.currency).toUpperCase() : 'no cur.') : '';
+        it.classList.add('sbPj');
+        it.innerHTML = '<span class="sbPjIcon ' + (warn ? 'is-warn" title="Stage or value missing">!' : 'is-ok">') + '</span>' +
+          '<span class="sbPjMain"><span class="workspaceProjectName">' + esc(nameEl.textContent.trim()) + '</span><span class="sbPjSub">' + esc(sub) + '</span></span>' +
+          '<span class="sbPjVal' + (hasVal ? '' : ' is-none') + '">' + (hasVal ? esc(Number(p.value).toLocaleString()) : '—') + (cur ? '<small>' + esc(cur) + '</small>' : '') + '</span>' +
+          '<span class="workspaceProjectSource" hidden>' + esc(srcText) + '</span>';
+      }
+      if (srcText) it.title = 'Go to ' + srcText;
     });
     panel.querySelectorAll('.workspaceProjectGroup').forEach((g) => {
       g.hidden = ![...g.querySelectorAll('.workspaceProjectItem')].some((r) => !r.hidden);
@@ -579,7 +609,23 @@
     }
     const body = panel.querySelector('.workspacePanelBody') || panel;
     const rest = Math.max(0, items.length - MAX_ROWS);
-    moreButton(body, 'mmeSbMoreProjects', rest ? 'Open Projects · ' + rest + ' more ›' : 'Open Projects ›', () => openProjects(''));
+    const mp = moreButton(body, 'mmeSbMoreProjects', rest ? rest + ' more in Projects ›' : 'Open Projects ›', () => openProjects(''));
+    mp.hidden = !rest;
+    // SB1 total per currency (all projects in the panel, not only the visible rows)
+    const totals = {};
+    items.forEach((it) => {
+      const p = indexProject(it.dataset.path || '', Number(it.dataset.line || 0));
+      if (p && p.currency && p.value != null && p.value !== '' && isFinite(Number(p.value))) {
+        const c = String(p.currency).toUpperCase(); totals[c] = (totals[c] || 0) + Number(p.value);
+      }
+    });
+    const keys = Object.keys(totals).sort();
+    let tot = body.querySelector(':scope > .sbPjTotal');
+    if (!tot) { tot = document.createElement('div'); tot.className = 'sbPjTotal'; }
+    if (tot.nextElementSibling !== mp) body.insertBefore(tot, mp);
+    const html = keys.length ? '<span>Total</span><b>' + esc(keys.map((c) => c + ' ' + totals[c].toLocaleString()).join(' · ')) + '</b>' : '';
+    if (tot.innerHTML !== html) tot.innerHTML = html;
+    tot.hidden = !keys.length;
   }
 
   function onProjectClick(e) {
@@ -605,7 +651,7 @@
         syncStateClass();
         renderActions();
         renderDoc(force);
-        if (wsOpen()) { compactTasks(); compactProjects(); }
+        if (wsOpen()) { compactNotes(); compactTasks(); compactProjects(); }
         globalThis.MME_ICONS?.applyStatic?.();
       } catch (e) { log('render failed: ' + (e?.message || e)); }
     });

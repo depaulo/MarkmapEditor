@@ -1029,7 +1029,7 @@
     container.innerHTML = p.html;
     applyProjectsFontSizeToBody();
     container.insertAdjacentHTML('afterbegin',
-      `<div class="projectsReturnRow"><button type="button" data-action="return-to-workspace" class="projectsReturnAction" aria-label="Back to Workspace">← getProjectsBackLabel()</button></div>`);
+      `<div class="projectsReturnRow"><button type="button" data-action="return-to-workspace" class="projectsReturnAction" aria-label="Back to Workspace">← Back to ${getProjectsBackLabel()}</button></div>`);
     restoreScroll();
     return p;
   }

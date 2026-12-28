@@ -17,9 +17,29 @@
   //   limitations?, helpTopic? (links to a Help topic ID).
   const RELEASES = Object.freeze([
     {
+      version: '0.9.7',
+      title: 'MarkmapEditor 0.9.7: Cleaner Sidebar, One Back Button, Accent Colour',
+      summary: t`The Sidebar now has three clear regions: workspace, current document and workspace panels. Notes show the name and the file on two lines, projects show status, stage and date, and value in columns with a total. Every expanded view has the same ← Back to Workspace button at the top left. Pick an accent colour in the ⋯ menu.`,
+      expanded: false,
+      changes: [
+        { group: 'Sidebar', items: [
+          'Three framed regions; thin lines between panels and items.',
+          'Notes: name, then file · date; one line when the file repeats the name.',
+          'Projects: ! or dot, name with stage · date, value with currency; total per currency.',
+          'Current Document: icon actions on the name line, path · date below; priority shown only when set (tap P to set).',
+          'Workspace Knowledge: compact numbers.',
+        ] },
+        { group: 'Views', items: [
+          'Task Board, Projects, Workspace Index and Report Composer share one ← Back to Workspace button, top left.',
+          'Projects back label fixed (showed code text).',
+        ] },
+        { group: 'Look', items: ['⋯ → Accent: Teal (default), Blue, Indigo, Green, Orange, Rose, Slate; remembered on this device.'] },
+      ],
+    },
+    {
       version: '0.9.6',
       title: 'MarkmapEditor 0.9.6: Breadcrumbs, Teal Accent, App Icon',
-      summary: t`Breadcrumbs now show heading context under tasks in Current Document and Report Composer. New teal accent and the app icon appear in the top bar and Welcome. Find Files no longer shows a misleading heading path.`,
+      summary: t`Breadcrumbs now show heading context under tasks in Current Document and Report Composer. New teal accent and the app icon appear in the top bar and Welcome. Find Files no longer shows a misleading heading path. Weekly reports now pick Ongoing tasks plus tasks Done, New, Due or Overdue in the period (Backlog only by hand). The Task Board opens full screen with ← Back. Opening a note no longer rebuilds the whole workspace index.`,
       expanded: false,
       changes: [
         {

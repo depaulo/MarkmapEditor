@@ -2,19 +2,19 @@
 Update at the end of every ACT and every session. Keep under ~80 lines.
 
 ## Now
-- Version: 0.9.6 (sw.js APP_VERSION `markmap-journal-pwa-0.9.6-dev-c1b-col1`)
+- Version: 0.9.7 (sw.js APP_VERSION `markmap-journal-pwa-0.9.7-sidebar`)
 - Branch: development · last accepted tag: accepted/0.9.5
 - Active ACT: none
-- Status: COMPLETE — C1b + COL1 breadcrumbs + teal accent + brand icon committed as f5d47e9, pushed to development. Unit tests 13/13 pass. validate:quick 3/3 pass. e2e:report + e2e:c1 + e2e:c1b + e2e:r2 run in browser (CDP). One kit e2e test has line-numbering fixture issue (click name → line returns 12 instead of 10); all breadcrumb/accent/icon displays verified.
+- Status: COMPLETE — SB1 (sidebar regions, one Back button, accent picker) committed as e46383d, pushed to development. All tests pass: release parity OK, unit tests 23/23, validate:quick 3/3 (77 files), e2e:report + e2e:c1 + e2e:c1b + e2e:k2 + e2e:sb1 + e2e:r2 all PASS.
 
 ## Next ACTs (in order)
-1. Task Board → full-screen expanded view
-2. H1b Vendor libraries (offline, deterministic tests)
-3. H2 Source cleanup — legacy controls/paths, dead validators, shared escape helper
-4. H3 Split big files (move-only, no behavior change): main.js (3–4 ACTs), report-composer.js (1–2)
-5. Images rule — one portable rule for workspace and standalone
-6. Templates system — `.md` templates with `{{date}}`/`{{title}}`; built-ins + workspace `templates/`
-7. 1.0 UI revision
+1. H1b Vendor libraries (offline, deterministic tests)
+2. H2 Source cleanup — legacy controls/paths, dead validators, shared escape helper
+3. H3 Split big files (move-only, no behavior change): main.js (3–4 ACTs), report-composer.js (1–2)
+4. Images rule — one portable rule for workspace and standalone
+5. Templates system — `.md` templates with `{{date}}`/`{{title}}`; built-ins + workspace `templates/`
+6. UI 1.0
+7. 1.0 RC
 
 ## Done ACTs
 - U3 — Welcome + starter document (commit 5d03337)
@@ -30,6 +30,8 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - R2-close — Release 0.9.5 report tables, source peek, back to report (commit 2332890)
 - C1 — Context breadcrumb: cap to 2 parts, headingPathAt export, displays across Sidebar tasks, Composer task rows, Search results, Report notes duplicate titles (commit 723b41d)
 - C1b + COL1 — Breadcrumbs finish + teal accent + brand icon (commit f5d47e9)
+- K2 — Report task rule, Task Board full screen, skip rebuild on open, version parity (commit e84b2ee)
+- SB1 — Sidebar regions · one Back button · accent picker · 0.9.7 (commit e46383d)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -87,6 +89,17 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
   4. No blue in buttons, tabs, focus rings, checkboxes, Report links/peek, or the Update card (light + dark). Map colours are unchanged.
   5. App icon in the top bar and Welcome. Welcome icons are coloured; Sidebar icons stay grey.
   6. The new version loads after one reload. On the phone, reinstall the PWA if the home-screen icon is still blue.
+- K2:
+  1. Weekly report: Ongoing always ticked; Done/New/Due/Overdue from this week; old to-dos listed but unticked (Why = Open); Backlog unticked.
+  2. Task Board: full screen under the top bar; ← Back returns; Esc still closes.
+  3. Open notes several times: the log shows rebuild skipped. Edit + Save still updates tasks.
+  4. Log line says MarkmapEditor 0.9.6 started; Release Notes top entry 0.9.6.
+- SB1:
+  1. Sidebar shows three frames; notes in 2 lines (1 when the file repeats the name); projects in columns with a total.
+  2. Current Document: icons on the name line; P sets priority; set priorities stay visible.
+  3. Task Board, Projects, Index, Report: ← Back to Workspace top-left in the same place; it returns; Esc still closes the Board.
+  4. ⋯ → Accent changes buttons/tabs/focus; it survives a reload; dark mode uses the lighter shade.
+  5. Log: MarkmapEditor 0.9.7 started; Release Notes shows 0.9.7.
 - C1c: Review/Presentation → close viewer → ⟨/⟩ appears and reopens; Work/Focus → never.
 - Follow-up (pre-existing bug): initialView frontmatter keys are lowercased on reopen, so style is not restored.
 - Follow-up: Task Board → full screen.
