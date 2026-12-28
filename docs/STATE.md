@@ -31,6 +31,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - C1b + COL1 — Breadcrumbs finish + teal accent + brand icon (commit f5d47e9)
 - K2 — Report task rule, Task Board full screen, skip rebuild on open, version parity (commit e84b2ee)
 - H2 — Cleanup: legacy Tasks code removed, HTML Preview controls in index.html, sidebar fixes, 0.9.8 (commit 86a4dfe)
+- H2b — H2 owner-check fixes (commit 3a65242)
 - SB1 — Sidebar regions · one Back button · accent picker · 0.9.7 (commit e46383d)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
@@ -107,6 +108,9 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
   4. Review/Presentation: HTML Preview shows × and the copy/export/top buttons; × closes; ⟨/⟩ reopens.
   5. Logs: no "legacy … bypassed" and no "moved out of htmlPane" lines.
   6. Log says MarkmapEditor 0.9.8 started; Release Notes top entry 0.9.8.
+- H2b:
+  1. Long note file names shorten with … (date visible).
+  2. Back to Composer/Save turn accent on hover.
 - C1c: Review/Presentation → close viewer → ⟨/⟩ appears and reopens; Work/Focus → never.
 - Follow-up (pre-existing bug): initialView frontmatter keys are lowercased on reopen, so style is not restored.
 - Follow-up: Task Board → full screen.
