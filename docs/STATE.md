@@ -2,10 +2,10 @@
 Update at the end of every ACT and every session. Keep under ~80 lines.
 
 ## Now
-- Version: 0.9.7 (sw.js APP_VERSION `markmap-journal-pwa-0.9.7-sidebar`)
+- Version: 0.9.8 (sw.js APP_VERSION `markmap-journal-pwa-0.9.8-cleanup`)
 - Branch: development · last accepted tag: accepted/0.9.5
 - Active ACT: none
-- Status: COMPLETE — SB1 (sidebar regions, one Back button, accent picker) committed as e46383d, pushed to development. All tests pass: release parity OK, unit tests 23/23, validate:quick 3/3 (77 files), e2e:report + e2e:c1 + e2e:c1b + e2e:k2 + e2e:sb1 + e2e:r2 all PASS.
+- Status: COMPLETE — H2 — Cleanup committed as 86a4dfe, pushed to development. All tests pass: release parity OK, unit tests 23/23, validate:quick 3/3 (78 files), e2e:report + e2e:c1 + e2e:c1b + e2e:k2 + e2e:sb1 + e2e:h2 + e2e:r2 all PASS.
 
 ## Next ACTs (in order)
 1. H3 Split big files (move-only, no behavior change): main.js (3–4 ACTs), report-composer.js (1–2); includes CTX cleanup and the shared escape helper
@@ -30,6 +30,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - C1 — Context breadcrumb: cap to 2 parts, headingPathAt export, displays across Sidebar tasks, Composer task rows, Search results, Report notes duplicate titles (commit 723b41d)
 - C1b + COL1 — Breadcrumbs finish + teal accent + brand icon (commit f5d47e9)
 - K2 — Report task rule, Task Board full screen, skip rebuild on open, version parity (commit e84b2ee)
+- H2 — Cleanup: legacy Tasks code removed, HTML Preview controls in index.html, sidebar fixes, 0.9.8 (commit 86a4dfe)
 - SB1 — Sidebar regions · one Back button · accent picker · 0.9.7 (commit e46383d)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
@@ -99,6 +100,13 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
   3. Task Board, Projects, Index, Report: ← Back to Workspace top-left in the same place; it returns; Esc still closes the Board.
   4. ⋯ → Accent changes buttons/tabs/focus; it survives a reload; dark mode uses the lighter shade.
   5. Log: MarkmapEditor 0.9.7 started; Release Notes shows 0.9.7.
+- H2:
+  1. Sidebar → Tasks: each task is 2 lines (name / breadcrumb · file:line); the name still goes to the line; ⤢ opens the Task Board.
+  2. Workspace Knowledge: the numbers fit at the narrowest sidebar width; the title shortens with … instead.
+  3. Task Board: To do title follows the ⋯ accent (try Blue, then back to Teal).
+  4. Review/Presentation: HTML Preview shows × and the copy/export/top buttons; × closes; ⟨/⟩ reopens.
+  5. Logs: no "legacy … bypassed" and no "moved out of htmlPane" lines.
+  6. Log says MarkmapEditor 0.9.8 started; Release Notes top entry 0.9.8.
 - C1c: Review/Presentation → close viewer → ⟨/⟩ appears and reopens; Work/Focus → never.
 - Follow-up (pre-existing bug): initialView frontmatter keys are lowercased on reopen, so style is not restored.
 - Follow-up: Task Board → full screen.
