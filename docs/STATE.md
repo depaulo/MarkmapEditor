@@ -5,7 +5,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - Version: 0.9.7 (sw.js APP_VERSION `markmap-journal-pwa-0.9.7-sidebar`)
 - Branch: development · last accepted tag: accepted/0.9.5
 - Active ACT: none
-- Status: COMPLETE — SB1 (sidebar regions, one Back button, accent picker) committed as <commit-hash>, pushed to development. All tests pass: release parity OK, unit tests 23/23, validate:quick 3/3 (77 files), e2e:report + e2e:c1 + e2e:c1b + e2e:k2 + e2e:sb1 + e2e:r2 all PASS.
+- Status: COMPLETE — SB1 (sidebar regions, one Back button, accent picker) committed as e46383d, pushed to development. All tests pass: release parity OK, unit tests 23/23, validate:quick 3/3 (77 files), e2e:report + e2e:c1 + e2e:c1b + e2e:k2 + e2e:sb1 + e2e:r2 all PASS.
 
 ## Next ACTs (in order)
 1. H1b Vendor libraries (offline, deterministic tests)
@@ -31,7 +31,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - C1 — Context breadcrumb: cap to 2 parts, headingPathAt export, displays across Sidebar tasks, Composer task rows, Search results, Report notes duplicate titles (commit 723b41d)
 - C1b + COL1 — Breadcrumbs finish + teal accent + brand icon (commit f5d47e9)
 - K2 — Report task rule, Task Board full screen, skip rebuild on open, version parity (commit e84b2ee)
-- SB1 — Sidebar regions · one Back button · accent picker · 0.9.7 (commit <commit-hash>)
+- SB1 — Sidebar regions · one Back button · accent picker · 0.9.7 (commit e46383d)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
