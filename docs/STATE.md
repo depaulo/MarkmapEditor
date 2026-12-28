@@ -5,7 +5,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - Version: 0.9.5 (sw.js APP_VERSION `markmap-journal-pwa-0.9.5-report-tables`)
 - Branch: development · last accepted tag: accepted/0.9.5
 - Active ACT: none
-- Status: COMPLETE — R2-close done, `npm run check` ALL PASS, committed as 2332890, tags v0.9.5 + accepted/0.9.5 pushed
+- Status: COMPLETE — docs drop committed as c81e675, pushed to development. C1 breadcrumb code validated (`npm run check` passes: validate:quick + e2e:c1 + unit test).
 
 ## Next ACTs (in order)
 1. C1 Context breadcrumb — pin CDN versions + report style restore + docs
