@@ -19,3 +19,25 @@ html.mme-sb #workspaceTasksPanel .workspaceTaskOpenBtn { min-width: 0; max-width
 /* task-board.css loads later (script-loader), so these selectors carry an extra "body". */
 html body .taskBoardColumn[data-column="todo"] .taskBoardColumnName,
 html.dark body .taskBoardColumn[data-column="todo"] .taskBoardColumnName { color: var(--mme-accent, #1f7a72); }
+
+/* H2b — Notes / Knowledge / Archive: line 2 never wraps. The file name
+   shortens with … and the date stays visible. */
+#workspaceSidebar .workspaceJournalItem .workspaceJournalBody { white-space: nowrap; overflow: hidden; }
+#workspaceSidebar .workspaceJournalItem .workspaceNoteSecondary:not(.is-dup) {
+  display: inline-block !important; max-width: calc(100% - 7.5em); vertical-align: bottom;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+#workspaceSidebar .workspaceJournalItem .workspaceNoteSecondary:not(.is-dup):has(+ .workspaceJournalDate:empty) { max-width: 100%; }
+
+/* H2b — Report Reader buttons match the other Back buttons (accent on hover). */
+.reportReaderBackButton, .reportReaderSaveButton {
+  font: 600 13px/1.2 var(--mme-font-sans, system-ui) !important;
+  padding: 6px 12px !important;
+  border: 1px solid var(--mme-border, #e3e6eb) !important;
+  border-radius: 8px !important;
+  background: var(--mme-surface, #fff) !important;
+  color: var(--mme-text, inherit) !important;
+}
+.reportReaderBackButton:hover, .reportReaderSaveButton:hover:not(:disabled) {
+  border-color: var(--mme-accent) !important; color: var(--mme-accent) !important;
+}

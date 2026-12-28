@@ -25,6 +25,17 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   check('h2 Workspace Tasks rows exist', rows.length > 0, rows.length);
   check('h2 Workspace Tasks rows are 2 lines (≤ 46px)', rows.every((r) => r.h <= 46), rows);
 
+  // H2b — notes stay on 2 lines even in a narrow sidebar with long file names
+  const nrows = await page.evaluate(async () => {
+    const sb = document.getElementById('workspaceSidebar'); const w = sb.style.width; sb.style.width = '200px';
+    document.querySelectorAll('#workspaceSidebar .workspaceJournalItem .workspaceNoteSecondary').forEach((s) => { s.textContent = '2026-04-01-A-Very-Long-File-Name-For-Testing.md'; s.classList.remove('is-dup'); });
+    document.querySelectorAll('#workspaceSidebar .workspaceJournalItem .workspaceJournalDate').forEach((d) => { d.textContent = '2026-04-01'; });
+    await new Promise((r) => setTimeout(r, 200));
+    const hs = [...document.querySelectorAll('#workspaceSidebar .workspaceJournalItem')].filter((e) => e.offsetParent).map((e) => Math.round(e.getBoundingClientRect().height));
+    sb.style.width = w; return hs;
+  });
+  check('h2b notes ≤ 2 lines in a 200px sidebar with long file names + dates', nrows.length > 0 && nrows.every((h) => h <= 48), nrows);
+
   const badge = await page.evaluate(() => { const b = document.getElementById('workspaceIndexBadge').getBoundingClientRect(), p = document.getElementById('workspaceIndexPanel').getBoundingClientRect(); return { b: Math.round(b.right), p: Math.round(p.right) }; });
   check('h2 Knowledge badge inside the panel', badge.b <= badge.p, badge);
 

@@ -25,6 +25,8 @@
         { group: 'Sidebar', items: [
           'Workspace Tasks: two lines per task — name, then breadcrumb · file:line.',
           'Workspace Knowledge: the title shortens with … so the numbers always fit.',
+          'Notes: the file name shortens with … so every note stays on 2 lines.',
+          'Report Reader: Back to Composer and Save turn accent on hover.',
         ] },
         { group: 'Look', items: ['Task Board: the To do column title uses the accent colour.'] },
         { group: 'Under the hood', items: [
