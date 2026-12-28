@@ -52,11 +52,11 @@ const NOTE = '# Reimbursements\n\n## Leon\n### September\n- [ ] Send Leon receip
     await btn.click();
     await page.waitForTimeout(300);
     const line = await page.evaluate(() => {
-      try { const v = document.querySelector('.cm-editor')?.cmView?.view; if (v) return v.state.doc.lineAt(v.state.selection.main.head).number; } catch {}
+      try { if (typeof window.__cmGetCursorLine === 'function') return window.__cmGetCursorLine() + 1; } catch {}
       const md = document.getElementById('md'); if (!md) return -1;
       return md.value.slice(0, md.selectionStart).split('\n').length;
     });
-    check('c1b click name → line 10 (or not measurable)', line === 10 || line === -1 || line === 1 && before === 'cm', line);
+    check('c1b click name → line 10 (or not measurable)', line === 10, line);
   } else check('c1b task row line 10 exists', false, 'missing');
 
   // C1b — Composer task rows show a crumb (fixture tasks live under "## Task Example")

@@ -33,6 +33,8 @@
     ['completed-in-period', 'Done'],
     ['overdue-at-period-end', 'Overdue'],
     ['due-in-period', 'Due'],
+    ['ongoing', 'Ongoing'],
+    ['created-in-period', 'New'],
     ['open-at-period-end', 'Open']
   ];
   var NOTE_WHY = { 'dated-in-period': 'Dated', 'undated-manual': 'Manual' };

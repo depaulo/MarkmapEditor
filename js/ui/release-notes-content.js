@@ -19,7 +19,7 @@
     {
       version: '0.9.6',
       title: 'MarkmapEditor 0.9.6: Breadcrumbs, Teal Accent, App Icon',
-      summary: t`Breadcrumbs now show heading context under tasks in Current Document and Report Composer. New teal accent and the app icon appear in the top bar and Welcome. Find Files no longer shows a misleading heading path.`,
+      summary: t`Breadcrumbs now show heading context under tasks in Current Document and Report Composer. New teal accent and the app icon appear in the top bar and Welcome. Find Files no longer shows a misleading heading path. Weekly reports now pick Ongoing tasks plus tasks Done, New, Due or Overdue in the period (Backlog only by hand). The Task Board opens full screen with ← Back. Opening a note no longer rebuilds the whole workspace index.`,
       expanded: false,
       changes: [
         {

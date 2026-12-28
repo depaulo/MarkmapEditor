@@ -1246,7 +1246,19 @@ async function buildWorkspaceIndex() {
 
 let __workspaceIndexTimer = null;
 
-function scheduleWorkspaceIndexRebuild(reason = 'scheduled') {
+function scheduleWorkspaceIndexRebuild(reason = 'scheduled', opts = {}) {
+  // K2 skip rebuild on open: opening a note does not change files. Rebuild only
+  // when the index is not ready, the file is not indexed, or it changed on disk
+  // after the last build (edited outside the app).
+  if (reason === 'workspace file opened') {
+    const st = WORKSPACE_INDEX_STATE;
+    const p = WORKSPACE_STATE?.activeFile?.path || '';
+    const lm = Number(opts?.lastModified) || 0;
+    if (st?.ready && p && st.byPath?.has?.(p) && lm && st.lastBuiltAt && lm <= st.lastBuiltAt) {
+      log?.(`Workspace Index: rebuild skipped (${reason}; unchanged)`);
+      return;
+    }
+  }
   clearTimeout(__workspaceIndexTimer);
 
   __workspaceIndexTimer = setTimeout(async () => {
@@ -6495,7 +6507,7 @@ async function openWorkspaceFile(file, kind = '', reason = 'workspace open file'
   renderWorkspaceActivePanel?.();
   renderWorkspaceRelatedPanel?.();
   renderWorkspaceTasksPanel?.();
-  scheduleWorkspaceIndexRebuild?.('workspace file opened');
+  scheduleWorkspaceIndexRebuild?.('workspace file opened', { lastModified: blob.lastModified || 0 });
 
   log?.(`Workspace: opened ${filePath}`);
 

@@ -24,7 +24,7 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
     // Add a task without due/done dates to test note-date fallback.
     const taskDate = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
     S.tasks = (S.tasks || []).concat([
-      { filePath: 'tasks/R2 Task.md', line: 5, text: 'R2 undated task', effectiveStatus: 'todo', done: false, dueDate: '', completedDate: '', relevantDates: {}, priority: 'p2', sourcePath: 'tasks/R2 Task.md', sourceLine: 5 },
+      { filePath: 'tasks/R2 Task.md', line: 5, text: 'R2 undated task', effectiveStatus: 'ongoing', done: false, dueDate: '', completedDate: '', relevantDates: {}, priority: 'p2', sourcePath: 'tasks/R2 Task.md', sourceLine: 5 },
     ]);
   });
   await page.click('[data-workspace-panel-toggle=report]');

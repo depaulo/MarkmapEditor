@@ -1468,7 +1468,7 @@ async function openWorkspaceFile(fileRecord) {
   persistActiveWorkspaceFile();
   window.updateWorkspaceActiveFileHighlight?.();
   renderWorkspaceActivePanel?.();
-  window.scheduleWorkspaceIndexRebuild?.('workspace file opened');
+  window.scheduleWorkspaceIndexRebuild?.('workspace file opened', { lastModified: file.lastModified || 0 });
   globalThis.MME_APP?.showToast?.(`Opened ✓ ${file.name}`, 'ok');
 
   // R2d/e: central return target clearing after any successful file open.
