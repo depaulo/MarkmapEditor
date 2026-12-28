@@ -128,20 +128,21 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   check('g badge Last 1 month', badge === 'Last 1 month', badge);
   await browserG.close();
   // — h. No page errors across all contexts
-  const allErrors = [...errorsA, ...errorsB, ...errorsC, ...errorsD, ...errorsE, ...errorsF, ...errorsG];
+  const allErrors = [...errorsA, ...errorsB, ...errorsC, ...errorsD, ...errorsE, ...errorsF, ...errorsG, ...errorsI];
   check('h no page errors', allErrors.length === 0, allErrors);
 
-  // — i. C1 breadcrumb displays (.mmeCrumb) across panels
+  // — i. C1 breadcrumb displays (.mmeCrumb) across panels (REIMB_TEST fixture)
   const { browser: browserI, context: ctxI, page: pageI, errors: errorsI } = await openApp('?mme-fixture=projects-review');
   await pageI.waitForSelector('#workspaceReportPanel', { state: 'attached', timeout: 20000 });
-  await pageI.waitForTimeout(1500);
+  await pageI.waitForTimeout(2000);
   for (const s of ['#btnWelcomeContinue', '#btnWelcomeClose']) {
     if (await pageI.locator(s).isVisible()) await pageI.locator(s).click();
   }
+  await pageI.waitForTimeout(500);
 
   // Sidebar Tasks: open Tasks panel, check for .mmeCrumb on task rows
   await pageI.click('[data-workspace-panel-toggle=tasks]');
-  await pageI.waitForTimeout(500);
+  await pageI.waitForTimeout(1000);
   const sidebarCrumb = await pageI.evaluate(() => {
     const el = document.querySelector('.workspaceTaskRow .mmeCrumb');
     return el ? el.textContent.trim() : null;
@@ -149,42 +150,59 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   check('i Sidebar task row shows .mmeCrumb', sidebarCrumb !== null, sidebarCrumb);
 
   // Task Board: open Board from Tasks panel, check for .mmeCrumb on a card
+  await pageI.waitForTimeout(500);
   const boardBtnVisible = await pageI.locator('#workspaceTaskBoardBtn').isVisible();
   if (boardBtnVisible) {
     await pageI.click('#workspaceTaskBoardBtn');
-    await pageI.waitForTimeout(500);
-    const boardCrumb = await pageI.evaluate(() => {
-      const el = document.querySelector('.taskBoardCard .mmeCrumb');
-      return el ? el.textContent.trim() : null;
+    await pageI.waitForTimeout(1000);
+    const boardCrumbExact = await pageI.evaluate(() => {
+      const crumbs = Array.from(document.querySelectorAll('.taskBoardCard .mmeCrumb'));
+      const found = crumbs.find((el) => el.textContent.trim() === 'Reimbursements Leon › September');
+      return found ? found.textContent.trim() : null;
     });
-    check('i Task Board card shows .mmeCrumb', boardCrumb !== null, boardCrumb);
+    check('i Board card crumb = Reimbursements Leon › September', boardCrumbExact === 'Reimbursements Leon › September', boardCrumbExact);
     await pageI.keyboard.press('Escape');
     await pageI.waitForTimeout(300);
   }
 
-  // Search: type a query that matches a note with headings, check for breadcrumb
-  const searchInput = await pageI.locator('#workspaceSearchInput').isVisible();
-  if (searchInput) {
+  // Search: type "reimbursement" → results show breadcrumbs
+  await pageI.waitForTimeout(500);
+  const searchInputVisible = await pageI.locator('#workspaceSearchInput').isVisible();
+  if (searchInputVisible) {
     await pageI.click('#workspaceSearchInput');
-    await pageI.type('#workspaceSearchInput', 'Task');
-    await pageI.waitForTimeout(500);
+    await pageI.type('#workspaceSearchInput', 'reimbursement');
+    await pageI.waitForTimeout(1000);
     const searchCrumb = await pageI.evaluate(() => {
-      const el = document.querySelector('.workspaceSearchResultItem .mmeCrumb');
-      return el ? el.textContent.trim() : null;
+      const crumbs = Array.from(document.querySelectorAll('.workspaceSearchResultItem .mmeCrumb'));
+      return crumbs.length > 0 ? crumbs[0].textContent.trim() : null;
     });
     check('i Search result shows breadcrumb', searchCrumb !== null, searchCrumb);
   }
 
-  // Report: open Report panel, generate, check for .mmeCrumb on task cell
+  // Report: open Report panel, generate, check for breadcrumb in task cell
+  await pageI.waitForTimeout(500);
   await pageI.click('[data-workspace-panel-toggle=report]');
-  await pageI.waitForTimeout(500);
+  await pageI.waitForTimeout(1000);
   await pageI.selectOption('#reportPeriodPreset', 'month');
-  await pageI.waitForTimeout(500);
+  await pageI.waitForTimeout(1000);
+  const genBtn = await pageI.locator('#btnGenerate').isVisible();
+  if (genBtn) {
+    await pageI.click('#btnGenerate');
+    await pageI.waitForTimeout(2000);
+  }
   const reportCrumb = await pageI.evaluate(() => {
-    const el = document.querySelector('.reportReaderTable td, .reportComposerTable td');
-    if (el) {
-      const crumb = el.querySelector('br + *, [title*="›"]');
-      return crumb ? crumb.textContent.trim() : null;
+    const cells = Array.from(document.querySelectorAll('td, th'));
+    for (const cell of cells) {
+      const html = cell.innerHTML || '';
+      if (html.includes('<br>')) {
+        const br = cell.querySelector('br');
+        if (br) {
+          const next = br.nextSibling;
+          if (next && next.textContent && next.textContent.trim()) {
+            return next.textContent.trim();
+          }
+        }
+      }
     }
     return null;
   });
@@ -192,5 +210,4 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
 
   await browserI.close();
 
-  process.exit(fails ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

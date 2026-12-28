@@ -22,17 +22,16 @@
     });
     return out;
   }
-  // headingPathAt: last 2 non-H1 headings above the given line (no parent task).
-  // Same heading rule as compute()'s breadcrumb, exported for search/links-in use.
+  // headingPathAt: last 2 non-H1 headings above the given line (no parent task),
+  // using the same level-stack rule as compute().
   function headingPathAt(headings, line) {
     var hs = (headings || []).slice().sort(function (a, b) { return a.line - b.line; });
-    var heads = [];
-    for (var i = 0; i < hs.length; i += 1) {
-      if (hs[i].line >= line) break;
-      if (hs[i].level > 1) heads.push(hs[i].text);
+    var stack = [];
+    for (var i = 0; i < hs.length && hs[i].line < line; i += 1) {
+      while (stack.length && stack[stack.length - 1].level >= hs[i].level) stack.pop();
+      stack.push(hs[i]);
     }
-    heads = heads.slice(-2);
-    return heads.join(' › ');
+    return stack.filter(function (h) { return h.level > 1; }).map(function (h) { return h.text; }).slice(-2).join(' › ');
   }
   var API = { compute: compute, headingPathAt: headingPathAt };
   root.MME_TASK_CONTEXT = API;

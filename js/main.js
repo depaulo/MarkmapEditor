@@ -4402,10 +4402,30 @@ function renderWorkspaceFindFilesResults() {
       const displayTitle = getWorkspaceNoteTitle(file) || name || fileName || path || 'Untitled';
       const secondaryIdentity = file.name || '';
       const date = file.date ? `${file.date}` : '';
-      const breadcrumb = globalThis.MME_TASK_CONTEXT?.headingPathAt(file.headings || [], Infinity) || '';
-      const crumbHtml = breadcrumb
-        ? `<div class="mmeCrumb" title="${escapeHtml(breadcrumb)}">${escapeHtml(breadcrumb)}</div>`
-        : '';
+
+      // Search hit breadcrumb: describe WHERE the query matches, not the whole file.
+      let crumbHtml = '';
+      const needle = normalized ? normalized.toLowerCase() : '';
+      if (needle) {
+        // 1. Task hit: first matching task's breadcrumb + line
+        const taskHit = (file.tasks || []).find(function (t) {
+          return String(t.text || '').toLowerCase().indexOf(needle) >= 0;
+        });
+        if (taskHit && taskHit.context && taskHit.context.breadcrumb) {
+          crumbHtml = `<div class="mmeCrumb" title="${escapeHtml(taskHit.context.breadcrumb)}">${escapeHtml(taskHit.context.breadcrumb)}</div> · line ${Number(taskHit.line || 0)}`;
+        } else {
+          // 2. Heading hit: headingPathAt up to heading.line + 1 + line
+          const headingHit = (file.headings || []).find(function (h) {
+            return String(h.text || '').toLowerCase().indexOf(needle) >= 0;
+          });
+          if (headingHit) {
+            const hb = globalThis.MME_TASK_CONTEXT?.headingPathAt(file.headings || [], Number(headingHit.line || 0) + 1) || '';
+            if (hb) {
+              crumbHtml = `<div class="mmeCrumb" title="${escapeHtml(hb)}">${escapeHtml(hb)}</div> · line ${Number(headingHit.line || 0)}`;
+            }
+          }
+        }
+      }
       return `
         <button
           type="button"

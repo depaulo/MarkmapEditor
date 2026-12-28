@@ -195,7 +195,42 @@ Project-related knowledge.
 
 ## Archived Project Note
 
-# FIXTURE_ARCHIVED_3`
+# FIXTURE_ARCHIVED_3`,
+
+  REIMB_TEST: `# REIMB_TEST
+
+## Reimbursements Leon
+
+### September
+
+- [x] Submit Q3 reimbursement
+
+### October
+
+- [ ] File expense report
+
+## Daniil
+
+### September
+
+- [ ] Approve travel
+
+## Trip
+
+### Lisbon
+
+- [ ] Prepare trip
+  - [ ] Confirm reservation
+
+## Deep
+
+### Level2
+
+#### Level3
+
+##### Level4
+
+- [ ] Deep task`
 };
 
 // Build fixture records from manifest
@@ -343,7 +378,7 @@ async function activateFixtureWorkspace() {
     if (
       state.rootHandle.__mmeFixture !== true ||
       state.rootName !== 'TEST FIXTURE · projects-review' ||
-      state.files.notes.length !== 3
+      state.files.notes.length !== 4
     ) {
       throw new Error('fixture split-state: canonical WORKSPACE_STATE does not match fixture records');
     }

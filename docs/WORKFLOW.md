@@ -26,6 +26,14 @@ Owner-only always: real workspace folder, real Save, Archive/Restore, service-wo
 4. Bugs found later go to a new small ACT, not into a closed one.
 
 ## Commits and tags
+
+## Dev cache rule (sw.js APP_VERSION)
+- sw.js serves local files cache-first, so every code ACT must change APP_VERSION.
+  Otherwise browsers keep the old files.
+- Set APP_VERSION = \`'markmap-journal-pwa-0.9.6-dev-<act>'\` (e.g. \`0.9.6-dev-c1\`).
+- From now on, every code ACT bumps the \`-dev-<act>\` suffix.
+- The release ACT sets the final release name (no \`-dev-\` suffix).
+- No release notes needed for dev bumps.
 - Types: feat, fix, test, docs, chore, release. One concern per commit.
 - Tags: `accepted/<act-id>` (owner approved), `v<x.y.z>` (release).
 - "What changed since it worked?" → `git diff accepted/<id>..HEAD` or `git bisect`.
