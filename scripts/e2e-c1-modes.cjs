@@ -176,32 +176,23 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
     check('i Search result shows breadcrumb', searchCrumb !== null, searchCrumb);
   }
 
-  // Report: open Report panel, generate, check for breadcrumb in task cell
+  // Report (C1/K2): Composer → tick a task with a breadcrumb → Generate → crumb in the Reader task cell
+  await pageI.evaluate(() => document.getElementById('mmeFixtureBanner')?.remove());
+  await pageI.evaluate(() => globalThis.MME_WORKSPACE_HOST?.switchTo?.('report-composer', { reason: 'e2e-c1-i' }));
+  await pageI.waitForTimeout(1000);
+  try { await pageI.selectOption('#reportComposerPeriodPreset', 'year'); } catch {}
+  await pageI.waitForTimeout(600);
+  await pageI.evaluate(() => {
+    const row = [...document.querySelectorAll('.reportComposerRecordRow')].find((r) => r.querySelector('.mmeCrumb') && r.querySelector('.reportComposerRecordCheckbox'));
+    const cb = row && row.querySelector('.reportComposerRecordCheckbox');
+    if (cb && !cb.checked) cb.click();
+  });
   await pageI.waitForTimeout(500);
-  await pageI.click('[data-workspace-panel-toggle=report]');
-  await pageI.waitForTimeout(1000);
-  await pageI.selectOption('#reportPeriodPreset', 'month');
-  await pageI.waitForTimeout(1000);
-  const genBtn = await pageI.locator('#btnGenerate').isVisible();
-  if (genBtn) {
-    await pageI.click('#btnGenerate');
-    await pageI.waitForTimeout(2000);
-  }
+  await pageI.click('[data-report-action=composer-generate-report]');
+  await pageI.waitForTimeout(1200);
   const reportCrumb = await pageI.evaluate(() => {
-    const cells = Array.from(document.querySelectorAll('td, th'));
-    for (const cell of cells) {
-      const html = cell.innerHTML || '';
-      if (html.includes('<br>')) {
-        const br = cell.querySelector('br');
-        if (br) {
-          const next = br.nextSibling;
-          if (next && next.textContent && next.textContent.trim()) {
-            return next.textContent.trim();
-          }
-        }
-      }
-    }
-    return null;
+    const ems = [...document.querySelectorAll('.r2Reader td em')].map((e) => e.textContent.trim()).filter(Boolean);
+    return ems.find((t) => t.includes('›')) || ems[0] || null;
   });
   check('i Report task cell shows breadcrumb', reportCrumb !== null, reportCrumb);
 

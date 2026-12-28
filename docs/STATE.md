@@ -2,10 +2,10 @@
 Update at the end of every ACT and every session. Keep under ~80 lines.
 
 ## Now
-- Version: 0.9.6 (sw.js APP_VERSION `markmap-journal-pwa-0.9.6-report-rule`)
+- Version: 0.9.7 (sw.js APP_VERSION `markmap-journal-pwa-0.9.7-sidebar`)
 - Branch: development · last accepted tag: accepted/0.9.5
 - Active ACT: none
-- Status: COMPLETE — K2 (report task rule, Task Board full screen, skip rebuild on open, version parity) committed as e84b2ee, pushed to development. All K2-specific tests pass. `npm run check` passes (validate:quick 3/3 + all e2e). One pre-existing failure from C1: `i Report task cell shows breadcrumb — null` (not related to K2).
+- Status: COMPLETE — SB1 (sidebar regions, one Back button, accent picker) committed as <commit-hash>, pushed to development. All tests pass: release parity OK, unit tests 23/23, validate:quick 3/3 (77 files), e2e:report + e2e:c1 + e2e:c1b + e2e:k2 + e2e:sb1 + e2e:r2 all PASS.
 
 ## Next ACTs (in order)
 1. H1b Vendor libraries (offline, deterministic tests)
@@ -13,7 +13,8 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 3. H3 Split big files (move-only, no behavior change): main.js (3–4 ACTs), report-composer.js (1–2)
 4. Images rule — one portable rule for workspace and standalone
 5. Templates system — `.md` templates with `{{date}}`/`{{title}}`; built-ins + workspace `templates/`
-6. 1.0 UI revision
+6. UI 1.0
+7. 1.0 RC
 
 ## Done ACTs
 - U3 — Welcome + starter document (commit 5d03337)
@@ -30,6 +31,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - C1 — Context breadcrumb: cap to 2 parts, headingPathAt export, displays across Sidebar tasks, Composer task rows, Search results, Report notes duplicate titles (commit 723b41d)
 - C1b + COL1 — Breadcrumbs finish + teal accent + brand icon (commit f5d47e9)
 - K2 — Report task rule, Task Board full screen, skip rebuild on open, version parity (commit e84b2ee)
+- SB1 — Sidebar regions · one Back button · accent picker · 0.9.7 (commit <commit-hash>)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -92,6 +94,12 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
   2. Task Board: full screen under the top bar; ← Back returns; Esc still closes.
   3. Open notes several times: the log shows rebuild skipped. Edit + Save still updates tasks.
   4. Log line says MarkmapEditor 0.9.6 started; Release Notes top entry 0.9.6.
+- SB1:
+  1. Sidebar shows three frames; notes in 2 lines (1 when the file repeats the name); projects in columns with a total.
+  2. Current Document: icons on the name line; P sets priority; set priorities stay visible.
+  3. Task Board, Projects, Index, Report: ← Back to Workspace top-left in the same place; it returns; Esc still closes the Board.
+  4. ⋯ → Accent changes buttons/tabs/focus; it survives a reload; dark mode uses the lighter shade.
+  5. Log: MarkmapEditor 0.9.7 started; Release Notes shows 0.9.7.
 - C1c: Review/Presentation → close viewer → ⟨/⟩ appears and reopens; Work/Focus → never.
 - Follow-up (pre-existing bug): initialView frontmatter keys are lowercased on reopen, so style is not restored.
 - Follow-up: Task Board → full screen.

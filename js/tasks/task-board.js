@@ -997,6 +997,15 @@
 
     overlay.innerHTML =
       `<div class="taskBoardPanel">` +
+      `<div class="mmeViewBackRow">` +
+      `<button ` +
+      `type="button" ` +
+      `id="mmeTaskBoardClose" ` +
+      `class="taskBoardClose" ` +
+      `aria-label="Back to Workspace" title="Back to Workspace">` +
+      `← Back to Workspace` +
+      `</button>` +
+      `</div>` +
       `<header class="taskBoardHeader">` +
       `<div class="taskBoardHeaderLeft">` +
       `<h2 ` +
@@ -1056,13 +1065,7 @@
       `aria-label="Task Board source filter">` +
       `</select>` +
       `</label>` +
-      `<button ` +
-      `type="button" ` +
-      `id="mmeTaskBoardClose" ` +
-      `class="taskBoardClose" ` +
-      `aria-label="Back from Task Board" title="Back">` +
-      `← Back` +
-      `</button>` +
+      `<!-- SB1 back moved -->` +
       `</div>` +
       `</header>` +
       `<div ` +

@@ -1729,7 +1729,7 @@ function renderComposerView(host) {
   // --- Build the layout ---
   var stickyHeaderHtml = '<div class="reportComposerHeader">' +
     '<div class="reportComposerHeaderLeft">' +
-    '<button type="button" class="reportComposerBackButton" data-report-action="composer-back-to-workspace">Back to Workspace</button>' +
+    '<button type="button" class="reportComposerBackButton" data-report-action="composer-back-to-workspace">← Back to Workspace</button>' +
     '<span class="reportComposerTitle">Report Composer</span>' +
     '</div>' +
     '<div class="reportComposerZoom" aria-label="Report Zoom">' +

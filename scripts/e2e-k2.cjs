@@ -25,7 +25,7 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   });
   check('k2 board opens full screen', !!g && g.full && g.w >= g.vw - 2, g);
   check('k2 board starts below the top bar', !!g && g.top >= g.tbBottom - 1, g && { top: g.top, tb: g.tbBottom });
-  check('k2 board button reads ← Back', !!g && g.back === '← Back', g && g.back);
+  check('k2 board button reads ← Back to Workspace', !!g && g.back === '← Back to Workspace', g && g.back);
   await page.click('#mmeTaskBoardClose'); await page.waitForTimeout(300);
   const hidden = await page.evaluate(() => document.getElementById('mmeTaskBoard')?.hidden === true);
   check('k2 ← Back closes the board', hidden, hidden);
