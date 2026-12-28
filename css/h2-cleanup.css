@@ -1,0 +1,21 @@
+/* H2 cleanup (0.9.8) — SB1 leftovers. Loaded after current-document.css. */
+/* H2 — Workspace Tasks rows: 2 lines (name / breadcrumb · file:line) */
+html.mme-sb #workspaceTasksPanel .workspaceTaskRow { display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 6px; row-gap: 1px; }
+html.mme-sb #workspaceTasksPanel .workspaceTaskRowMain { display: contents; }
+html.mme-sb #workspaceTasksPanel .workspaceTaskRowText { flex: 1 0 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.mme-sb #workspaceTasksPanel .mmeCrumb { flex: 0 1 auto; min-width: 0; max-width: 60%; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.mme-sb #workspaceTasksPanel .workspaceTaskRowMeta { display: flex; flex: 1 1 0; flex-wrap: nowrap; justify-content: flex-start; align-items: baseline; min-width: 0; overflow: hidden; margin: 0; padding: 0; gap: 0; }
+html.mme-sb #workspaceTasksPanel .mmeCrumb + .workspaceTaskRowMeta::before,
+html.mme-sb #workspaceTasksPanel .workspaceTaskRowMain:has(.mmeCrumb) + .workspaceTaskRowMeta::before { content: "·"; color: var(--mme-muted); margin-right: 6px; font-size: var(--mme-fs-meta); }
+html.mme-sb #workspaceTasksPanel .workspaceTaskOpenBtn { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* H2 — Workspace Knowledge header: badge never overflows the panel */
+#workspaceIndexPanel .workspaceIndexHeader { display: flex; align-items: center; min-width: 0; gap: 4px; }
+#workspaceIndexPanel .workspaceIndexHeader > .workspacePanelHeaderButton { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+#workspaceIndexPanel .workspaceIndexTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#workspaceIndexPanel .workspacePanelHeaderControls { flex: 0 0 auto; }
+
+/* H2 — Task Board: the To do column title follows the chosen accent */
+/* task-board.css loads later (script-loader), so these selectors carry an extra "body". */
+html body .taskBoardColumn[data-column="todo"] .taskBoardColumnName,
+html.dark body .taskBoardColumn[data-column="todo"] .taskBoardColumnName { color: var(--mme-accent, #1f7a72); }

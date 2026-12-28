@@ -17,6 +17,23 @@
   //   limitations?, helpTopic? (links to a Help topic ID).
   const RELEASES = Object.freeze([
     {
+      version: '0.9.8',
+      title: 'MarkmapEditor 0.9.8: Cleanup',
+      summary: t`Housekeeping before 1.0. Workspace Tasks rows now use two lines (task, then heading · file:line). The Workspace Knowledge numbers no longer spill out of the panel. The Task Board To do title follows your accent colour. Old code paths that were no longer used were removed.`,
+      expanded: false,
+      changes: [
+        { group: 'Sidebar', items: [
+          'Workspace Tasks: two lines per task — name, then breadcrumb · file:line.',
+          'Workspace Knowledge: the title shortens with … so the numbers always fit.',
+        ] },
+        { group: 'Look', items: ['Task Board: the To do column title uses the accent colour.'] },
+        { group: 'Under the hood', items: [
+          'Removed the old Workspace Tasks renderer.',
+          'HTML Preview buttons are placed in the page directly instead of being moved at startup.',
+        ] },
+      ],
+    },
+    {
       version: '0.9.7',
       title: 'MarkmapEditor 0.9.7: Cleaner Sidebar, One Back Button, Accent Colour',
       summary: t`The Sidebar now has three clear regions: workspace, current document and workspace panels. Notes show the name and the file on two lines, projects show status, stage and date, and value in columns with a total. Every expanded view has the same ← Back to Workspace button at the top left. Pick an accent colour in the ⋯ menu.`,

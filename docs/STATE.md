@@ -8,9 +8,8 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - Status: COMPLETE — SB1 (sidebar regions, one Back button, accent picker) committed as e46383d, pushed to development. All tests pass: release parity OK, unit tests 23/23, validate:quick 3/3 (77 files), e2e:report + e2e:c1 + e2e:c1b + e2e:k2 + e2e:sb1 + e2e:r2 all PASS.
 
 ## Next ACTs (in order)
-1. H1b Vendor libraries (offline, deterministic tests)
-2. H2 Source cleanup — legacy controls/paths, dead validators, shared escape helper
-3. H3 Split big files (move-only, no behavior change): main.js (3–4 ACTs), report-composer.js (1–2)
+1. H3 Split big files (move-only, no behavior change): main.js (3–4 ACTs), report-composer.js (1–2); includes CTX cleanup and the shared escape helper
+2. (on hold) H1b Vendor libraries — owner decision; see docs/PLAN-to-1.0.md
 4. Images rule — one portable rule for workspace and standalone
 5. Templates system — `.md` templates with `{{date}}`/`{{title}}`; built-ins + workspace `templates/`
 6. UI 1.0

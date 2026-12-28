@@ -39,9 +39,9 @@ Status: 29 Dec 2026 · K2 done (`27ea26d`, 0.9.6) · this file ships with SB1 (0
 | # | Kit | Content | Status |
 |---|-----|---------|--------|
 | 1 | K2 | Version parity · report task rule · Task Board full screen · no rebuild on open | **Done** (0.9.6) |
-| 2 | **SB1** | Sidebar regions/rows · one Back in all expanded views · accent picker · report-crumb test fix | **This kit** (0.9.7) |
-| 3 | H1b Offline libraries | `vendor/` for d3, markmap-lib/view, marked, CodeMirror ESM; one fetch script run once by the owner, then committed; tests run offline | next |
-| 4 | H2 Cleanup | Old mode selector + CTX logs · bypassed legacy Tasks code · HTML Preview elements in index.html · Draw.io report panel not loaded at startup · leftover blues (Board TODO title, map focus) · shared escape helper · dead validators · report `initialView` lowercase bug if small | |
+| 2 | **SB1** | Sidebar regions/rows · one Back in all expanded views · accent picker · report-crumb test fix | **Done** (0.9.7) |
+| 3 | H1b Offline libraries | On hold — owner decision. The service worker already precaches all 89 pinned CDN files (app works offline after first load). Local copies would only make tests CDN-free and need Shiki/markmap import rewriting. | on hold |
+| 4 | **H2 Cleanup** | Legacy Tasks renderer removed · HTML Preview controls in index.html · Workspace Tasks 2-line rows · Knowledge badge fits · Board To do = accent. CTX, Draw.io and escape helper reviewed and moved to H3 (see docs/acts/H2-cleanup.md) | **This kit** (0.9.8) |
 | 5 | H3 Split big files (2–3 kits, move-only) | `main.js` → index, file open/save, render controller, search; `report-composer.js` → projection, composer UI, saved reports | |
 | 6 | IMG Images rule | `assets/` next to the note; `./assets/<name>`; standalone asks for the folder once; read order note-relative → workspace `assets/` → unique filename; no base64 | |
 | 7 | TPL Templates + New note | `.md` templates with `{{date}}`/`{{title}}`; built-ins incl. **Tour** and **Syntax playground**; workspace `templates/`; single **New note** dialog (Today · Named · From template) replaces Today/New | |

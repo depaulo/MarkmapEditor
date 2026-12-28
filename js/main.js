@@ -3031,20 +3031,6 @@ function ensureWorkspaceTasksPanel() {
   return panel;
 }
 
-function getOpenWorkspaceTasks() {
-  if (!WORKSPACE_INDEX_STATE?.ready) {
-    return [];
-  }
-
-  return (WORKSPACE_INDEX_STATE.tasks || [])
-    .filter((task) => !task.done)
-    .map((task) => ({
-      ...task,
-      filePath: task.filePath || task.path || '',
-      fileKind: task.fileKind || task.kind || '',
-      fileName: task.fileName || task.name || task.filePath || '',
-    }));
-}
 
 // ACT 1 — shared active Task projection: excludes Tasks whose source file is
 // archived. Consumers: Task Review, Task Board, Workspace Knowledge counts.
@@ -3097,261 +3083,24 @@ function getWorkspaceTaskFileDisplayName(path, fallback = '') {
   return parsed.title || parsed.name || fallback || path;
 }
 
-function getGroupedOpenWorkspaceTasks() {
-  const openTasks = typeof getOpenWorkspaceTasks === 'function' ? getOpenWorkspaceTasks() : [];
 
-  const groupsMap = new Map();
-
-  for (const task of openTasks) {
-    const path = task.filePath || '';
-    if (!path) continue;
-
-    if (!groupsMap.has(path)) {
-      const parsed = WORKSPACE_INDEX_STATE?.byPath?.get(path);
-      const kind = task.fileKind || parsed?.kind || '';
-      const fileName = task.fileName || parsed?.name || path;
-
-      groupsMap.set(path, {
-        path,
-        kind,
-        fileName,
-        title: getWorkspaceTaskFileDisplayName(path, fileName),
-        date: parsed?.date || '',
-        tasks: [],
-      });
-    }
-
-    groupsMap.get(path).tasks.push(task);
-  }
-
-  const groups = Array.from(groupsMap.values());
-
-  groups.sort((a, b) => {
-    // ACT 2B — 'notes' is the only Workspace kind, so the retired
-    // journals-first branch is removed. The remaining order (date descending,
-    // then title ascending) is unchanged.
-    const dateA = String(a.date || '');
-    const dateB = String(b.date || '');
-
-    if (dateA !== dateB) {
-      return dateB.localeCompare(dateA);
-    }
-
-    return String(a.title || '').localeCompare(String(b.title || ''));
-  });
-
-  for (const group of groups) {
-    group.tasks.sort((a, b) => Number(a.line || 0) - Number(b.line || 0));
-  }
-
-  return groups;
-}
-
+// H2 — the Workspace Tasks panel is owned by Task Review
+// (js/workspace/task-review.js). The pre-Task-Review renderer and click wiring
+// were removed; these names stay as thin delegates for existing callers.
 function renderWorkspaceTasksPanel() {
-  // Compatibility wrapper: delegate to Task Review if available
   if (globalThis.MME_TASK_REVIEW?.refresh) {
     globalThis.MME_TASK_REVIEW.refresh();
-    log?.('Workspace Tasks: legacy renderer bypassed (Task Review active)');
     return;
   }
-
-  // Legacy fallback
-  const panel = ensureWorkspaceTasksPanel();
-  const badge = document.getElementById('workspaceTasksBadge');
-  const summary = document.getElementById('workspaceTasksSummary');
-  const list = document.getElementById('workspaceTasksList');
-
-  if (!panel || !badge || !summary || !list) {
-    forceUpgradeWorkspacePanelMarkup('tasks');
-    log?.('Workspace Tasks: render skipped; panel elements missing');
-    return;
-  }
-
-  panel.hidden = false;
-
-  if (!WORKSPACE_STATE?.rootHandle) {
-    badge.textContent = '0 open';
-    summary.textContent = 'Open a workspace first';
-    list.innerHTML = '<div class="workspaceTasksEmpty">Open a workspace first</div>';
-    applyWorkspacePanelCollapsed(panel, 'tasks', isWorkspacePanelCollapsed('tasks'));
-    return;
-  }
-
-  if (!WORKSPACE_INDEX_STATE?.ready) {
-    badge.textContent = '0 open';
-    summary.textContent = 'Index not ready';
-    list.innerHTML = '<div class="workspaceTasksEmpty">Index not ready</div>';
-    applyWorkspacePanelCollapsed(panel, 'tasks', isWorkspacePanelCollapsed('tasks'));
-    return;
-  }
-
-  const openTasks = getOpenWorkspaceTasks();
-  const groups =
-    typeof getGroupedOpenWorkspaceTasks === 'function' ? getGroupedOpenWorkspaceTasks() : [];
-  const fileCount = groups.length;
-
-  badge.textContent = `${openTasks.length} open`;
-  summary.textContent = openTasks.length
-    ? `${openTasks.length} open tasks across ${fileCount} files`
-    : 'No open tasks';
-
-  if (!openTasks.length) {
-    list.innerHTML = '<div class="workspaceTasksEmpty">No open tasks</div>';
-    applyWorkspacePanelCollapsed(panel, 'tasks', isWorkspacePanelCollapsed('tasks'));
-    return;
-  }
-
-  list.innerHTML = groups
-    .map((group) => {
-      // ACT 2B — every group is a Note, so one icon.
-      const icon = '📄';
-
-      const groupTitle = escapeHtml(group.title || group.fileName || group.path);
-      const groupPath = escapeHtml(group.path || '');
-      const groupKind = escapeHtml(group.kind || '');
-
-      const tasksHtml = group.tasks
-        .map((task) => {
-          const title = escapeHtml(task.text || '');
-          const line = Number(task.line || 0);
-
-          return `
-            <button
-              type="button"
-              class="workspaceTasksItem"
-              data-workspace-task-item="1"
-              data-path="${groupPath}"
-              data-kind="${groupKind}"
-              data-line="${line}"
-              title="${groupPath}${line ? `:${line}` : ''}"
-            >
-              <span class="workspaceTasksIcon" aria-hidden="true">☐</span>
-              <span class="workspaceTasksBody">
-                <span class="workspaceTasksText">${title}</span>
-                <span class="workspaceTasksMeta">${line ? `line ${line}` : ''}</span>
-              </span>
-            </button>
-          `;
-        })
-        .join('');
-
-      return `
-        <div class="workspaceTaskGroup">
-          <button
-            type="button"
-            class="workspaceTaskGroupHeader"
-            data-workspace-task-group="1"
-            data-path="${groupPath}"
-            data-kind="${groupKind}"
-            title="${groupPath}"
-          >
-            <span class="workspaceTaskGroupTitle">
-              <span class="workspaceTaskGroupTitleIcon" aria-hidden="true">${icon}</span>
-              <span class="workspaceTaskGroupTitleText">${groupTitle}</span>
-            </span>
-            <span class="workspaceTaskGroupCount">${group.tasks.length}</span>
-          </button>
-
-          <div class="workspaceTasksGroupItems">
-            ${tasksHtml}
-          </div>
-        </div>
-      `;
-    })
-    .join('');
+  log?.('Workspace Tasks: Task Review not loaded; render skipped');
 }
 
 function wireWorkspaceTasksPanel() {
-  // Compatibility wrapper: delegate to Task Review if available
   if (globalThis.MME_TASK_REVIEW?.wire) {
     globalThis.MME_TASK_REVIEW.wire();
-    log?.('Workspace Tasks: legacy click wiring bypassed (Task Review active)');
     return;
   }
-
-  // Legacy fallback
-  ensureWorkspaceTasksPanel();
-
-  const panel = document.getElementById('workspaceTasksPanel');
-  if (!panel) {
-    log?.('Workspace Tasks: panel missing');
-    return;
-  }
-
-  if (panel.__workspaceTasksBound) {
-    return;
-  }
-
-  panel.addEventListener('click', async (event) => {
-    const groupBtn = event.target?.closest?.('[data-workspace-task-group="1"]');
-
-    if (groupBtn) {
-      event.preventDefault();
-      event.stopPropagation();
-
-      // Task Review is the sole owner of Task group-header opening when active.
-      // This guards the race where this legacy handler was bound before Task
-      // Review loaded. Returning here lets Task Review open the source once.
-      if (globalThis.MME_TASK_REVIEW) {
-        return;
-      }
-
-      const path = groupBtn.dataset.path || '';
-      const kind = groupBtn.dataset.kind || '';
-
-      const file =
-        typeof findWorkspaceFileByPath === 'function' ? findWorkspaceFileByPath(path, kind) : null;
-
-      if (!file) {
-        showToast?.('Task group file not found', 'error', 2200);
-        log?.(`Workspace Tasks: group file not found path=${path} kind=${kind}`);
-        return;
-      }
-
-      log?.(`Workspace Tasks: opening group ${path}`);
-
-      if (typeof openWorkspaceFile === 'function') {
-        await openWorkspaceFile(file, kind || file.kind, 'workspace task group open');
-        return;
-      }
-
-      showToast?.('Workspace open helper missing', 'error', 2200);
-      log?.('Workspace Tasks: openWorkspaceFile missing');
-      return;
-    }
-
-    const btn = event.target?.closest?.('[data-workspace-task-item="1"]');
-    if (!btn) return;
-
-    event.preventDefault();
-    event.stopPropagation();
-
-    const path = btn.dataset.path || '';
-    const kind = btn.dataset.kind || '';
-    const file = findWorkspaceFileByPath(path, kind);
-
-    if (!file) {
-      showToast?.('Task file not found', 'error', 2200);
-      log?.(`Workspace Tasks: file not found path=${path} kind=${kind}`);
-      return;
-    }
-
-    log?.(`Workspace Tasks: opening ${path}`);
-
-    if (typeof openWorkspaceFile === 'function') {
-      await openWorkspaceFile(file);
-      return;
-    }
-
-    const opened = await openWorkspaceSearchResultFile(path, kind);
-    if (!opened) {
-      showToast?.('Workspace open helper missing', 'error', 2200);
-      log?.('Workspace Tasks: open helper missing');
-    }
-  });
-
-  panel.__workspaceTasksBound = true;
-  log?.('Workspace Tasks: panel wired');
+  log?.('Workspace Tasks: Task Review not loaded; wiring skipped');
 }
 
 // ACT 3C — the legacy name-keyed Related algorithm (findBacklinksForConcept and
@@ -13527,11 +13276,7 @@ function ensureHtmlCloseButton() {
   }
 
   if (close) {
-    // If close exists inside htmlPane, move it out.
-    if (close.parentElement?.id === 'htmlPane') {
-      viewer.appendChild(close);
-      log?.('HTML Preview close button moved out of htmlPane into viewer');
-    }
+    // H2: index.html places the close button in #viewer (outside #htmlPane).
     return close;
   }
 
@@ -13635,11 +13380,7 @@ function ensureHtmlOverlayControls() {
   const viewer = document.getElementById('viewer');
 
   if (overlay) {
-    if (viewer && overlay.parentElement?.id === 'htmlPane') {
-      viewer.appendChild(overlay);
-      log?.('HTML Preview overlay moved out of htmlPane into viewer');
-    }
-
+    // H2: index.html places the overlay in #viewer (outside #htmlPane).
     return overlay;
   }
 
