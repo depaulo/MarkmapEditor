@@ -131,5 +131,66 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   const allErrors = [...errorsA, ...errorsB, ...errorsC, ...errorsD, ...errorsE, ...errorsF, ...errorsG];
   check('h no page errors', allErrors.length === 0, allErrors);
 
+  // — i. C1 breadcrumb displays (.mmeCrumb) across panels
+  const { browser: browserI, context: ctxI, page: pageI, errors: errorsI } = await openApp('?mme-fixture=projects-review');
+  await pageI.waitForSelector('#workspaceReportPanel', { state: 'attached', timeout: 20000 });
+  await pageI.waitForTimeout(1500);
+  for (const s of ['#btnWelcomeContinue', '#btnWelcomeClose']) {
+    if (await pageI.locator(s).isVisible()) await pageI.locator(s).click();
+  }
+
+  // Sidebar Tasks: open Tasks panel, check for .mmeCrumb on task rows
+  await pageI.click('[data-workspace-panel-toggle=tasks]');
+  await pageI.waitForTimeout(500);
+  const sidebarCrumb = await pageI.evaluate(() => {
+    const el = document.querySelector('.workspaceTaskRow .mmeCrumb');
+    return el ? el.textContent.trim() : null;
+  });
+  check('i Sidebar task row shows .mmeCrumb', sidebarCrumb !== null, sidebarCrumb);
+
+  // Task Board: open Board from Tasks panel, check for .mmeCrumb on a card
+  const boardBtnVisible = await pageI.locator('#workspaceTaskBoardBtn').isVisible();
+  if (boardBtnVisible) {
+    await pageI.click('#workspaceTaskBoardBtn');
+    await pageI.waitForTimeout(500);
+    const boardCrumb = await pageI.evaluate(() => {
+      const el = document.querySelector('.taskBoardCard .mmeCrumb');
+      return el ? el.textContent.trim() : null;
+    });
+    check('i Task Board card shows .mmeCrumb', boardCrumb !== null, boardCrumb);
+    await pageI.keyboard.press('Escape');
+    await pageI.waitForTimeout(300);
+  }
+
+  // Search: type a query that matches a note with headings, check for breadcrumb
+  const searchInput = await pageI.locator('#workspaceSearchInput').isVisible();
+  if (searchInput) {
+    await pageI.click('#workspaceSearchInput');
+    await pageI.type('#workspaceSearchInput', 'Task');
+    await pageI.waitForTimeout(500);
+    const searchCrumb = await pageI.evaluate(() => {
+      const el = document.querySelector('.workspaceSearchResultItem .mmeCrumb');
+      return el ? el.textContent.trim() : null;
+    });
+    check('i Search result shows breadcrumb', searchCrumb !== null, searchCrumb);
+  }
+
+  // Report: open Report panel, generate, check for .mmeCrumb on task cell
+  await pageI.click('[data-workspace-panel-toggle=report]');
+  await pageI.waitForTimeout(500);
+  await pageI.selectOption('#reportPeriodPreset', 'month');
+  await pageI.waitForTimeout(500);
+  const reportCrumb = await pageI.evaluate(() => {
+    const el = document.querySelector('.reportReaderTable td, .reportComposerTable td');
+    if (el) {
+      const crumb = el.querySelector('br + *, [title*="›"]');
+      return crumb ? crumb.textContent.trim() : null;
+    }
+    return null;
+  });
+  check('i Report task cell shows breadcrumb', reportCrumb !== null, reportCrumb);
+
+  await browserI.close();
+
   process.exit(fails ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

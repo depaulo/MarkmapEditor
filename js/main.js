@@ -4402,6 +4402,10 @@ function renderWorkspaceFindFilesResults() {
       const displayTitle = getWorkspaceNoteTitle(file) || name || fileName || path || 'Untitled';
       const secondaryIdentity = file.name || '';
       const date = file.date ? `${file.date}` : '';
+      const breadcrumb = globalThis.MME_TASK_CONTEXT?.headingPathAt(file.headings || [], Infinity) || '';
+      const crumbHtml = breadcrumb
+        ? `<div class="mmeCrumb" title="${escapeHtml(breadcrumb)}">${escapeHtml(breadcrumb)}</div>`
+        : '';
       return `
         <button
           type="button"
@@ -4427,6 +4431,7 @@ function renderWorkspaceFindFilesResults() {
               <span
                 class="workspaceJournalDate workspaceFindFilesResultDate"
               >${escapeHtml(date)}</span>` : ''}
+            ${crumbHtml}
           </span>
         </button>
       `;

@@ -575,6 +575,7 @@
             const fileName = escapeHtml(task.fileName || task.filePath || '');
             const line = Number(task.line || 0);
 
+            const breadcrumb = escapeHtml(task.context?.breadcrumb || '');
             return `
               <div class="workspaceTaskRow${doneClass}" data-task-id="${escapeHtml(task.id || '')}">
                 <div class="workspaceTaskRowMain">
@@ -590,6 +591,7 @@
                   >${task.done ? '☑' : '☐'}</button>
                   ${priorityBadge}
                   <span class="workspaceTaskRowText">${displayText}</span>
+                  ${breadcrumb ? `<div class="mmeCrumb" title="${breadcrumb}">${breadcrumb}</div>` : ''}
                 </div>
                 <div class="workspaceTaskRowMeta">
                   <button

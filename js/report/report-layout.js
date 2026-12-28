@@ -311,11 +311,23 @@
     var lines = ['## Notes', ''];
     var sorted = sortNotes(rows, layout.sortBy);
     var g = layout.groupBy;
+    // Detect duplicate note titles; show folder context only when titles repeat.
+    var titleCounts = {};
+    rows.forEach(function (n) {
+      var t = String(n.title || '');
+      titleCounts[t] = (titleCounts[t] || 0) + 1;
+    });
+    function folderFor(path) {
+      var s = String(path || '');
+      var i = s.lastIndexOf('/');
+      return i > 0 ? s.slice(0, i) : '';
+    }
     function rowsFor(list) {
       var head = ['Note', 'Date'];
       if (g !== 'reason') head.push('Why');
       return table(head, list.map(function (n) {
-        var r = [nameCell(reg, 'Note', n.title, n.path, 0, true), n.documentDate || '—'];
+        var showFolder = titleCounts[String(n.title || '')] > 1;
+        var r = [nameCell(reg, 'Note', n.title, n.path, 0, true, showFolder ? folderFor(n.path) : ''), n.documentDate || '—'];
         if (g !== 'reason') r.push(noteWhy(n) || '—');
         return r;
       }));

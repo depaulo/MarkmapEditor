@@ -16,13 +16,25 @@
       while (taskStack.length && taskStack[taskStack.length - 1].indent >= ind) taskStack.pop();
       var parent = taskStack.length ? taskStack[taskStack.length - 1].text : '';
       taskStack.push({ indent: ind, text: t.text || '' });
-      var heads = stack.filter(function (h) { return h.level > 1; }).map(function (h) { return h.text; });
+      var heads = stack.filter(function (h) { return h.level > 1; }).map(function (h) { return h.text; }).slice(-2);
       var parts = parent ? heads.slice(-1).concat([parent]) : heads.slice();
       out.set(t.line, { headings: heads, parentTask: parent, breadcrumb: parts.join(' › ') });
     });
     return out;
   }
-  var API = { compute: compute };
+  // headingPathAt: last 2 non-H1 headings above the given line (no parent task).
+  // Same heading rule as compute()'s breadcrumb, exported for search/links-in use.
+  function headingPathAt(headings, line) {
+    var hs = (headings || []).slice().sort(function (a, b) { return a.line - b.line; });
+    var heads = [];
+    for (var i = 0; i < hs.length; i += 1) {
+      if (hs[i].line >= line) break;
+      if (hs[i].level > 1) heads.push(hs[i].text);
+    }
+    heads = heads.slice(-2);
+    return heads.join(' › ');
+  }
+  var API = { compute: compute, headingPathAt: headingPathAt };
   root.MME_TASK_CONTEXT = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
