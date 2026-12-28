@@ -5,17 +5,16 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - Version: 0.9.5 (sw.js APP_VERSION `markmap-journal-pwa-0.9.5-report-tables`)
 - Branch: development · last accepted tag: accepted/0.9.5
 - Active ACT: none
-- Status: COMPLETE — docs drop committed as c81e675, pushed to development. C1 breadcrumb code validated (`npm run check` passes: validate:quick + e2e:c1 + unit test).
+- Status: COMPLETE — C1 breadcrumb finished and committed as 723b41d, pushed to development. All displays implemented (2a Sidebar, 2b Composer via report-layout, 2c Search, 2e Report notes duplicate titles). 2d Links In skipped (no occurrence line in getLinksIn; follow-up recorded). Unit test 8/8 pass. validate:quick 3/3 pass. e2e requires browser (CDP unavailable in this env).
 
 ## Next ACTs (in order)
-1. C1 Context breadcrumb — pin CDN versions + report style restore + docs
-2. Task Board → full-screen expanded view
-3. H1b Vendor libraries (offline, deterministic tests)
-4. H2 Source cleanup — legacy controls/paths, dead validators, shared escape helper
-5. H3 Split big files (move-only, no behavior change): main.js (3–4 ACTs), report-composer.js (1–2)
-6. Images rule — one portable rule for workspace and standalone
-7. Templates system — `.md` templates with `{{date}}`/`{{title}}`; built-ins + workspace `templates/`
-8. 1.0 UI revision
+1. Task Board → full-screen expanded view
+2. H1b Vendor libraries (offline, deterministic tests)
+3. H2 Source cleanup — legacy controls/paths, dead validators, shared escape helper
+4. H3 Split big files (move-only, no behavior change): main.js (3–4 ACTs), report-composer.js (1–2)
+5. Images rule — one portable rule for workspace and standalone
+6. Templates system — `.md` templates with `{{date}}`/`{{title}}`; built-ins + workspace `templates/`
+7. 1.0 UI revision
 
 ## Done ACTs
 - U3 — Welcome + starter document (commit 5d03337)
@@ -29,6 +28,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - R2c — Report source peek + editor return target: peek panel on name/source clicks, setReturnTarget mechanism, ← Back to Report pill, aa67019 re-show regression removed (commit 1cf2b78)
 - R2d — R2c owner-check fixes: peek close/esc/open-in-editor via local close() function, pill lifecycle via openWorkspaceFile central clearing with skipNextOpen, MME_TOPBAR.refresh() after mode switches (commit 5dbf207)
 - R2-close — Release 0.9.5 report tables, source peek, back to report (commit 2332890)
+- C1 — Context breadcrumb: cap to 2 parts, headingPathAt export, displays across Sidebar tasks, Composer task rows, Search results, Report notes duplicate titles (commit 723b41d)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -78,6 +78,7 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - R2b: Composer and report use one-word Why. Tasks without due dates show a muted note date.
 - R2b: Clicking a name in the Reader shows the file at the line. Reopening the Report Composer returns to the report.
 - R2b: Superscripts and ⤢ are clearly visible in dark mode.
+- C1: Verify .mmeCrumb on Task Board card, Sidebar task row, Report task cell, Search result (e2e requires browser/CDP; unit test 8/8 pass)
 - C1c: Review/Presentation → close viewer → ⟨/⟩ appears and reopens; Work/Focus → never.
 - Follow-up (pre-existing bug): initialView frontmatter keys are lowercased on reopen, so style is not restored.
 - Follow-up: Task Board → full screen.
