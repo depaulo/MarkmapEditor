@@ -17,7 +17,7 @@ const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self
 // follow the existing user-controlled Update Ready contract. All changed assets
 // are deterministic precache entries, so a new identity ensures installed clients
 // receive the complete accepted package.
-const APP_VERSION = 'markmap-journal-pwa-0.9.10-images';
+const APP_VERSION = 'markmap-journal-pwa-0.9.11-start';
 // Stable base prefix for every cache this application owns. Activation cleanup
 // deletes only caches matching this prefix so unrelated origin caches are
 // never touched.
@@ -112,6 +112,9 @@ const LOCAL_APP_SHELL = [
   './js/editor/codemirror-bootstrap.js',
   './js/editor/image-assets.js',
   './css/img.css',
+  './css/tpl.css',
+  './js/templates/start-content.js',
+  './js/ui/new-note.js',
   './js/editor/editor-visibility.js',
   './js/core/context.js',
   './js/pwa/diagnostics.js',

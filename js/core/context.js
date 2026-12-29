@@ -150,7 +150,7 @@ Write here. Every heading becomes a branch of the map.
 - Link to another note: [[Meeting notes]]
 
 ## Project
-Project: Example project, Value: 10000, Currency: usd
+Project: Example project [10000 USD]
 
 ## Map
 - Press Map in the top bar to see this page as a mind map.

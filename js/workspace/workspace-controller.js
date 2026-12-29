@@ -930,16 +930,23 @@ function buildNamedNoteFileName(rawName) {
  * was ticked. No `type: note` key is written, and no managed flag is written
  * when it is false — absence is the "off" state.
  */
-function buildNamedNoteStarterMarkdown({ title, date, knowledge }) {
-  const frontmatter = [];
+function buildNamedNoteStarterMarkdown({ title, date, knowledge, type, body, extra }) {
+  // TPL — `type` is always written (OKF-readable); `date` only when chosen,
+  // `knowledge: true` only when ticked. `extra` = other header lines kept from
+  // a workspace template. `body` = rendered template text (default: Capture).
+  const frontmatter = [`type: ${String(type || 'note').trim() || 'note'}`];
   const cleanDate = String(date || '').trim();
 
   if (cleanDate) frontmatter.push(`date: ${cleanDate}`);
   if (knowledge === true) frontmatter.push('knowledge: true');
+  if (Array.isArray(extra)) extra.forEach((line) => { if (String(line || '').trim()) frontmatter.push(String(line)); });
 
-  const header = frontmatter.length ? `---\n${frontmatter.join('\n')}\n---\n\n` : '';
+  const header = `---\n${frontmatter.join('\n')}\n---\n\n`;
+  const content = typeof body === 'string' && body.trim()
+    ? body
+    : `# ${title}\n\n## Notes\n\n## Tasks\n\n## Projects\n`;
 
-  return `${header}# ${title}\n\n## Notes\n\n## Tasks\n\n## Projects\n`;
+  return `${header}${content}`;
 }
 
 const NAMED_NOTE_ERROR_MESSAGES = {
@@ -1031,6 +1038,7 @@ function closeNamedNoteModal() {
 }
 
 function showNamedNoteError(reason) {
+  if (globalThis.__mmeNewNoteActive) return; // TPL: the New note window shows the reason itself
   const errorEl = document.getElementById('namedNoteError');
   const message = NAMED_NOTE_ERROR_MESSAGES[reason] || 'The note could not be created.';
 
@@ -1054,10 +1062,13 @@ function showNamedNoteError(reason) {
  *
  * Cancel never reaches this function: the modal Cancel button only closes.
  */
-async function createNamedNote() {
-  const nameInput = document.getElementById('namedNoteName');
-  const dateInput = document.getElementById('namedNoteDate');
-  const knowledgeInput = document.getElementById('namedNoteKnowledge');
+async function createNamedNote(options) {
+  // TPL — the New note window passes its values; the legacy modal passes
+  // nothing (or a click event) and the inputs are read as before.
+  const opts = options && typeof options === 'object' && !(options instanceof Event) ? options : null;
+  const nameInput = opts ? { value: opts.name } : document.getElementById('namedNoteName');
+  const dateInput = opts ? { value: opts.date || '' } : document.getElementById('namedNoteDate');
+  const knowledgeInput = opts ? { checked: opts.knowledge === true } : document.getElementById('namedNoteKnowledge');
 
   const result = buildNamedNoteFileName(nameInput?.value ?? '');
 
@@ -1118,6 +1129,9 @@ async function createNamedNote() {
     title: result.title,
     date,
     knowledge,
+    type: opts?.type,
+    body: typeof opts?.render === 'function' ? opts.render(result.title, date) : opts?.body,
+    extra: opts?.extra,
   });
 
   // The handle is requested only now, after every rejection path is closed.
@@ -1248,11 +1262,17 @@ try {
   globalThis.openNamedNoteModal = openNamedNoteModal;
   globalThis.closeNamedNoteModal = closeNamedNoteModal;
   globalThis.createNamedNote = createNamedNote;
+  // TPL — shared with the New note window (js/ui/new-note.js).
+  globalThis.buildNamedNoteFileName = buildNamedNoteFileName;
+  globalThis.MME_NAMED_NOTE_ERRORS = NAMED_NOTE_ERROR_MESSAGES;
+  globalThis.openToday = openToday;
   window.openNamedNoteModal = openNamedNoteModal;
   window.closeNamedNoteModal = closeNamedNoteModal;
 } catch {}
 
-async function openToday() {
+async function openToday(options) {
+  // TPL — the New note window may pass { type, render }; a click passes an event.
+  const todayOpts = options && typeof options === 'object' && !(options instanceof Event) ? options : {};
   if (globalThis.MME_NAVIGATION?.isNavigationInProgress?.()) {
     globalThis.MME_APP?.log?.('Workspace: Today blocked by active navigation');
     return;
@@ -1324,14 +1344,16 @@ async function openToday() {
   if (!String(text || '').trim()) {
     // ACT 2C — the legacy `type: journal` frontmatter key belonged to the
     // retired kind split and is not written. No new metadata writer is added.
-    text = `# ${dateString}
+    // TPL — header carries only `type` (the date is the file name).
+    const todayBody = typeof todayOpts.render === 'function' ? todayOpts.render(dateString, dateString) : '';
+    text = `---\ntype: ${String(todayOpts.type || 'note').trim() || 'note'}\n---\n\n` + (todayBody && todayBody.trim() ? todayBody : `# ${dateString}
 
 ## Notes
 
 ## Tasks
 
 ## Projects
-`;
+`);
 
     // ACT 2C.1 — the starter write is the only physical write in this path, and
     // it happens exactly once per newly created file. If it fails, nothing is
@@ -1737,7 +1759,8 @@ function initWorkspace() {
   createWorkspaceActions({
     onOpenWorkspace: openWorkspace,
     onToday: openToday,
-    onNewConcept: openNamedNoteModal,
+    // TPL — "New note" opens the New note window on the Named tab.
+    onNewConcept: () => (globalThis.MME_NEWNOTE?.open ? globalThis.MME_NEWNOTE.open('named') : openNamedNoteModal()),
   });
 
   globalThis.MME_APP?.log?.(

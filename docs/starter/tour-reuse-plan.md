@@ -1,5 +1,12 @@
 # Tour note + syntax playground — reuse plan (for the Templates / Onboarding ACTs)
 
+> **TPL (0.9.11) outcome — supersedes the three-document plan below.** Two pieces only:
+> **Quick guide** (window, six short cards: Markdown, Map, Tasks, Projects, Links, Report) and
+> **Playground** (`docs/starter/playground.md`, mirrored in `js/templates/start-content.js`; five `##` branches, complete syntax).
+> The big "Tour note" is dropped: its core-loop text went into the Quick guide and Welcome cards, its syntax into the Playground.
+> Journal and Slides sections stay dropped. `syntax-playground.md` and `starter-archive-0.9.0.md` remain as archives.
+> Release checklist: "Quick guide + Playground still match the app" (e2e:tpl checks the Playground copy).
+
 Source: old starter document in index.html `<textarea id="md">` (v0.9.0, 715 lines),
 archived as `docs/starter/starter-archive-0.9.0.md`.
 

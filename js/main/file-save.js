@@ -633,7 +633,10 @@ function logProjectReconcileSuccess(result) {
   );
 }
 
-function newDocument() {
+function newDocument(options) {
+  // TPL — the New note window / Playground pass { text, fileName }; plain
+  // calls (and click events) keep the context starter as before.
+  const newDocOpts = options && typeof options === 'object' && !(options instanceof Event) && typeof options.text === 'string' ? options : null;
   try {
     globalThis.__creatingNewDocument = true;
 
@@ -649,7 +652,10 @@ function newDocument() {
       }
     }
 
-    const starter = getCurrentContextStarter();
+    const baseStarter = getCurrentContextStarter();
+    const starter = newDocOpts
+      ? { ...baseStarter, defaultMarkdown: newDocOpts.text, defaultFileName: newDocOpts.fileName || baseStarter.defaultFileName }
+      : baseStarter;
 
     log(
       `newDocument starter: ${JSON.stringify({
@@ -702,7 +708,7 @@ function newDocument() {
 
     render('newDocument');
 
-    showToast(`New document ✓ ${currentFileName}`, 'ok');
+    if (!newDocOpts?.quiet) showToast(`New document ✓ ${currentFileName}`, 'ok');
 
     setTimeout(() => {
       log(

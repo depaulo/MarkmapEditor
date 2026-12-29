@@ -45,16 +45,22 @@
     try { if (typeof newDocument === 'function') { newDocument(); return; } } catch (e) { log('newDocument failed: ' + (e?.message || e)); }
     click('btnNew');
   }
+  // TPL — the same three buttons with or without a workspace. New opens the
+  // New note window (Today / Named + template); nothing moves when a workspace opens.
+  function newNote() {
+    if (globalThis.MME_NEWNOTE?.open) { globalThis.MME_NEWNOTE.open(); return; }
+    if (wsOpen()) click('btnNewConcept'); else newDoc();
+  }
   const ACTIONS = {
     none: [
-      { id: 'new', icon: 'file-plus', label: 'New', primary: true, run: newDoc, title: 'New document (first Save asks where to save it)' },
+      { id: 'new', icon: 'file-plus', label: 'New', primary: true, run: newNote, title: 'New note — Today or named (Alt+N; Alt+T = Today)' },
       { id: 'open-file', icon: 'folder-open', label: 'Open file', run: () => click('btnOpen'), title: 'Open a Markdown file' },
       { id: 'open-ws', icon: 'folder', label: 'Workspace', run: () => click('btnOpenWorkspace'), title: 'Open a workspace folder' },
     ],
     ws: [
-      { id: 'today', icon: 'calendar', label: 'Today', primary: true, run: () => click('btnJournalToday'), title: "Open or create today's journal" },
-      { id: 'new-note', icon: 'file-plus', label: 'New note', run: () => click('btnNewConcept'), title: 'Create a named note' },
+      { id: 'new-note', icon: 'file-plus', label: 'New', primary: true, run: newNote, title: 'New note — Today or named (Alt+N; Alt+T = Today)' },
       { id: 'open-file', icon: 'folder-open', label: 'Open file', run: () => click('btnOpen'), title: 'Open a file outside the workspace' },
+      { id: 'open-ws', icon: 'folder', label: 'Workspace', run: () => click('btnOpenWorkspace'), title: 'Open another workspace folder' },
     ],
   };
   let lastActionsKey = '';
@@ -84,21 +90,8 @@
     bar.innerHTML = ACTIONS[key].map((a) =>
       '<button type="button" class="mmeSbAct' + (a.primary ? ' is-primary' : '') + '" data-sb-act="' + a.id + '" title="' + esc(a.title) + '">' +
       icon(a.icon) + '<span>' + esc(a.label) + '</span></button>').join('');
-    // Workspace switch icon next to the title (workspace state only).
-    const top = header.querySelector('.workspaceHeaderTop');
-    let sw = $('mmeSbSwitchWs');
-    if (top && !sw) {
-      sw = document.createElement('button');
-      sw.id = 'mmeSbSwitchWs';
-      sw.type = 'button';
-      sw.className = 'mmeSbIconBtn';
-      sw.title = 'Switch workspace';
-      sw.setAttribute('aria-label', 'Switch workspace');
-      sw.innerHTML = icon('folder');
-      sw.addEventListener('click', () => click('btnOpenWorkspace'));
-      const collapse = $('btnWorkspaceCollapse');
-      if (collapse) collapse.insertAdjacentElement('beforebegin', sw); else top.appendChild(sw);
-    }
+    // TPL — the old switch icon next to the title is gone: Workspace is always in the row.
+    $('mmeSbSwitchWs')?.remove();
   }
 
   // ---------- Region 2: current document (CD1) ----------

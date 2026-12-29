@@ -70,15 +70,17 @@ archived: true
 ---</code>
 </section>
 <section class="helpSection">
-  <h2>Today and New Note</h2>
+  <h2>New note: Today, Named and templates</h2>
   <ul>
-    <li><strong>Today</strong> opens or creates <code>notes/YYYY-MM-DD.md</code> for the current date.</li>
-    <li>Pressing Today again on the same day reuses the same file; it does not create a duplicate.</li>
-    <li><strong>New Note</strong> creates a Note with a name you choose.</li>
-    <li>The date can be left empty to create an Undated Note.</li>
-    <li>Knowledge can be selected during creation.</li>
+    <li><strong>New</strong> (sidebar, or <kbd>Alt+N</kbd>) opens one window with two tabs and a template list.</li>
+    <li><strong>Today</strong> opens or creates <code>notes/YYYY-MM-DD.md</code> for the current date. Pressing it again the same day reuses the same file; the template is used only when the file is created. <kbd>Alt+T</kbd> opens Today without the window.</li>
+    <li><strong>Named</strong> creates a Note with a name you choose. The date can be cleared to create an Undated Note; Knowledge can be ticked.</li>
+    <li>Templates: Empty, Capture, Meeting notes, Weekly review, Project — plus your own <code>.md</code> files in a <code>templates/</code> folder of the workspace. <code>{{title}}</code> and <code>{{date}}</code> are filled in.</li>
+    <li>New notes start with a small header: <code>type</code> (note, meeting, review, project), <code>date</code> when chosen and <code>knowledge: true</code> when ticked. Nothing else is added.</li>
+    <li>Without a workspace the note opens in the editor and Save asks where to keep it.</li>
     <li>If the filename already exists, creation is rejected and reported. An existing Note is never overwritten, and no numbered alternative is created for you.</li>
   </ul>
+  <p>⋯ → <strong>Quick guide</strong> shows the basics on one screen; ⋯ → <strong>Playground</strong> opens a note with every syntax to try.</p>
 </section>
 <section class="helpSection">
   <h2>Current Document versus Workspace</h2>

@@ -50,6 +50,7 @@
     <link rel="stylesheet" href="./css/current-document.css" />
     <link rel="stylesheet" href="./css/h2-cleanup.css" />
     <link rel="stylesheet" href="./css/img.css" />
+    <link rel="stylesheet" href="./css/tpl.css" />
     <link rel="stylesheet" href="./css/report-r2.css" />
     <link rel="stylesheet" href="./css/report-peek.css" />
   </head>
@@ -364,7 +365,7 @@ Write here. Every heading becomes a branch of the map.
 - Link to another note: [[Meeting notes]]
 
 ## Project
-Project: Example project, Value: 10000, Currency: usd
+Project: Example project [10000 USD]
 
 ## Map
 - Press Map in the top bar to see this page as a mind map.
@@ -787,7 +788,7 @@ Project: Example project, Value: 10000, Currency: usd
           <div class="mmeWelBrand mmeBrandMark" aria-hidden="true"></div>
           <div class="mmeWelHeadText">
             <div id="welcomeTitle" class="mmeWelTitle">MarkmapEditor</div>
-            <div class="mmeWelSub">Capture notes, tasks and projects fast. Organize later. Everything stays in your local files.</div>
+            <div class="mmeWelSub">Write notes in Markdown — get tasks, projects and a report. Capture fast, organise later. Your files stay on your computer.</div>
           </div>
           <button id="btnWelcomeClose" type="button" class="mmeWelX" title="Close" aria-label="Close welcome">×</button>
         </div>
@@ -801,8 +802,8 @@ Project: Example project, Value: 10000, Currency: usd
             </button>
             <button id="btnWelcomeNew" type="button" class="mmeWelAct">
               <span class="mmeWelActIcon" data-mme-icon="file-plus"></span>
-              <span class="mmeWelActLabel">New document</span>
-              <span class="mmeWelActHint">Start writing now</span>
+              <span class="mmeWelActLabel">New note</span>
+              <span class="mmeWelActHint">Today or named</span>
             </button>
             <button id="btnWelcomeOpenFile" type="button" class="mmeWelAct">
               <span class="mmeWelActIcon" data-mme-icon="folder-open"></span>
@@ -811,21 +812,25 @@ Project: Example project, Value: 10000, Currency: usd
             </button>
           </div>
 
-          <section id="welcomeTiles" class="mmeWelTiles" aria-label="What you can do">
-            <div class="mmeWelTile">
-              <span class="mmeWelTileIcon" data-mme-icon="check-square"></span>
-              <strong>Tasks</strong>
-              <span>Type <code>- [ ]</code> anywhere. The Task Board collects them all.</span>
+          <section id="welcomeTiles" class="mmeWelCards" aria-label="How it works">
+            <div class="mmeWelCard">
+              <strong>Capture</strong>
+              <span>Type in Markdown. A box makes a task.</span>
+              <pre>## Tasks
+- [ ] Send the quote #p1</pre>
             </div>
-            <div class="mmeWelTile">
-              <span class="mmeWelTileIcon" data-mme-icon="link"></span>
-              <strong>Links</strong>
-              <span>Type <code>[[Note]]</code> to connect notes and jump between them.</span>
+            <div class="mmeWelCard">
+              <strong>Organise</strong>
+              <span>One line makes a project.</span>
+              <pre>## Projects
+Project: Site B [1200000 BRL] [27Q1]</pre>
             </div>
-            <div class="mmeWelTile">
-              <span class="mmeWelTileIcon" data-mme-icon="map"></span>
-              <strong>Map</strong>
-              <span>Headings become a mind map. Press Map in the top bar.</span>
+            <div class="mmeWelCard">
+              <strong>Report</strong>
+              <span>Pick a period, tick items, generate. Every item links back.</span>
+              <pre>Report · this week
+✓ Send the quote
+◦ Site B</pre>
             </div>
           </section>
 
@@ -841,8 +846,9 @@ Project: Example project, Value: 10000, Currency: usd
             <span>Show at startup</span>
           </label>
           <span class="mmeWelFootSpacer"></span>
-          <button id="btnWelcomeHelp" type="button" class="mmeWelLink">Help</button>
           <button id="btnWelcomeWhatsNew" type="button" class="mmeWelLink">What's new</button>
+          <button id="btnWelcomePlayground" type="button" class="mmeWelLink" title="A note with every syntax, to try things">Playground</button>
+          <button id="btnWelcomeGuide" type="button" class="mmeWelLink" title="The basics in one screen">Quick guide</button>
           <button id="btnWelcomeContinue" type="button" class="mmeWelPrimary" title="Start writing" aria-label="Start writing">Start writing</button>
         </div>
       </div>

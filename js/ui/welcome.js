@@ -5,7 +5,7 @@
 const WELCOME_STORAGE_KEY = 'markmap:welcomeDismissed';
 const WELCOME_VERSION_KEY = 'mme:welcomeVersionSeen';
 const WELCOME_SHOW_KEY = 'mme:welcomeShowAtStartup';
-const WELCOME_CONTENT_VERSION = '2026-12-u3';
+const WELCOME_CONTENT_VERSION = '2026-12-tpl';
 const WELCOME_RECENT_MAX = 4;
 
 function welcomeShowAtStartup() {
@@ -211,10 +211,14 @@ function wireWelcomeOverlay() {
   byId('btnWelcomeNew')?.addEventListener(
     'click',
     thenRun(() => {
-      if (typeof newDocument === 'function') newDocument();
+      // TPL — New note window (Today / Named + template).
+      if (globalThis.MME_NEWNOTE?.open) globalThis.MME_NEWNOTE.open();
+      else if (typeof newDocument === 'function') newDocument();
       else clickApp('btnNew');
     })
   );
+  byId('btnWelcomeGuide')?.addEventListener('click', thenRun(() => globalThis.MME_NEWNOTE?.openGuide?.()));
+  byId('btnWelcomePlayground')?.addEventListener('click', thenRun(() => globalThis.MME_NEWNOTE?.openPlayground?.()));
 
   byId('btnWelcomeHelp')?.addEventListener(
     'click',
@@ -261,7 +265,25 @@ function wireWelcomeOverlay() {
 
 function maybeShowWelcomeOverlay() {
   wireWelcomeOverlay();
+  const firstRun = (() => { try { return localStorage.getItem(WELCOME_VERSION_KEY) == null; } catch { return false; } })();
   if (shouldShowWelcome()) showWelcomeOverlay();
+  // TPL — the very first start opens the Playground behind Welcome (unsaved,
+  // nothing written). Test fixtures keep their own document.
+  if (firstRun && !/[?&]mme-fixture=/.test(location.search)) {
+    let tries = 0;
+    const tryOpen = () => {
+      try {
+        if (globalThis.WORKSPACE_STATE?.rootHandle || globalThis.__mmePlaygroundShown) return;
+        if (!globalThis.MME_NEWNOTE?.openPlayground || !globalThis.MME_START) {
+          if (++tries < 40) setTimeout(tryOpen, 250);
+          return;
+        }
+        globalThis.__mmePlaygroundShown = true;
+        globalThis.MME_NEWNOTE.openPlayground({ quiet: true });
+      } catch {}
+    };
+    setTimeout(tryOpen, 400);
+  }
 }
 
 (function () {

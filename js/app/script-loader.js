@@ -151,6 +151,11 @@ function appendStylesheet(href) {
   // IMG — Add image window (local + online pictures), paste/drop, local picture display.
   appendScript('./js/editor/image-assets.js');
 
+  // TPL — start content (built-in templates + Playground), then the New note
+  // window / Quick guide / Playground owner.
+  appendScript('./js/templates/start-content.js');
+  appendScript('./js/ui/new-note.js');
+
   // R-META2 — metadata template split. Load before templates-menu so
   // metadata/body composition helpers are available.
   appendScript('./js/templates/metadata-templates.js');

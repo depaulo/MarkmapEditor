@@ -1,0 +1,57 @@
+/* TPL — New note window, Quick guide, Welcome cards. Tokens only: follows theme + accent. */
+.mmeNN { position: fixed; inset: 0; z-index: 30050; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .38); }
+.mmeNN[hidden] { display: none; }
+.mmeNNPanel { width: min(460px, 100%); max-height: calc(100dvh - 32px); overflow: auto; display: flex; flex-direction: column;
+  background: var(--mme-surface); color: var(--mme-text); border: 1px solid var(--mme-border); border-radius: var(--mme-radius-card, 14px);
+  box-shadow: var(--mme-shadow, 0 24px 80px rgba(0, 0, 0, .35)); font-family: var(--mme-font-sans); }
+.mmeNNHead { display: flex; align-items: center; gap: 8px; padding: 16px 18px 8px; }
+.mmeNNTitle { flex: 1; font-size: 17px; font-weight: 700; }
+.mmeNNX { width: 30px; height: 30px; border: 0; border-radius: var(--mme-radius-control, 8px); background: transparent; color: var(--mme-muted); font-size: 20px; cursor: pointer; }
+.mmeNNX:hover { background: var(--mme-hover); color: var(--mme-text); }
+.mmeNNTabs { display: flex; gap: 6px; padding: 0 18px; }
+.mmeNNTab { flex: 1; padding: 8px; border: 1px solid var(--mme-border); border-radius: var(--mme-radius-control, 8px); background: var(--mme-raised); color: var(--mme-text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.mmeNNTab[aria-selected="true"] { border-color: var(--mme-accent); background: var(--mme-accent-soft); color: var(--mme-accent); }
+.mmeNNBody { display: flex; flex-direction: column; gap: 10px; padding: 14px 18px 4px; }
+.mmeNN[data-tab="today"] .mmeNNNamed { display: none; }
+.mmeNNNamed { display: flex; flex-direction: column; gap: 10px; }
+.mmeNNField { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--mme-muted); }
+.mmeNNField input, .mmeNNField select { padding: 8px 10px; border: 1px solid var(--mme-border); border-radius: var(--mme-radius-control, 8px); background: var(--mme-page); color: var(--mme-text); font: inherit; font-size: 14px; min-width: 0; }
+.mmeNNField select:disabled { opacity: .55; }
+.mmeNNRow { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.mmeNNDate { flex: 1; min-width: 150px; }
+.mmeNNCheck { display: inline-flex; align-items: center; gap: 6px; padding-bottom: 9px; font-size: 13px; color: var(--mme-text); cursor: pointer; }
+.mmeNNCheck input { accent-color: var(--mme-accent); }
+.mmeNNInfo { margin: 0; font-size: 12px; color: var(--mme-muted); overflow-wrap: anywhere; }
+.mmeNNError { margin: 0; min-height: 0; font-size: 12px; color: var(--mme-danger, #c0392b); }
+.mmeNNError:empty { display: none; }
+.mmeNNFoot { display: flex; align-items: center; gap: 8px; padding: 14px 18px 16px; flex-wrap: wrap; }
+.mmeNNSpacer { flex: 1; }
+.mmeNNKbd { font-size: 11px; color: var(--mme-muted); }
+.mmeNNBtn { padding: 8px 14px; border: 1px solid var(--mme-border); border-radius: var(--mme-radius-control, 8px); background: transparent; color: var(--mme-text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.mmeNNBtn:hover { background: var(--mme-hover); }
+.mmeNNBtn.is-primary { border-color: var(--mme-accent); background: var(--mme-accent); color: var(--mme-on-accent, #fff); }
+.mmeNNBtn.is-primary:hover { background: var(--mme-accent-hover); }
+.mmeNN button:focus-visible, .mmeNN input:focus-visible, .mmeNN select:focus-visible { outline: 2px solid var(--mme-focus, var(--mme-accent)); outline-offset: 2px; }
+
+/* Quick guide */
+.mmeGuidePanel { width: min(760px, 100%); }
+.mmeGuideLead { margin: 0; padding: 0 18px 6px; font-size: 13px; color: var(--mme-muted); }
+.mmeGuideLead strong { color: var(--mme-text); }
+.mmeGuideGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 8px 18px 0; }
+.mmeGuideCard { border: 1px solid var(--mme-border); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.mmeGuideCard h3 { margin: 0 0 4px; font-size: 13px; color: var(--mme-accent); }
+.mmeGuideCard p { margin: 0 0 8px; font-size: 12px; line-height: 1.45; color: var(--mme-muted); }
+.mmeGuideCard pre, .mmeWelCard pre { margin: 0; padding: 8px; border-radius: 6px; background: var(--mme-page); color: var(--mme-text); font: 11.5px/1.5 var(--mme-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.mmeGuideMore { font-size: 12px; color: var(--mme-muted); }
+@media (max-width: 640px) { .mmeGuideGrid { grid-template-columns: 1fr; } }
+
+/* Welcome cards (replace the old coloured tiles) */
+.mmeWelCards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mmeWelCards[hidden] { display: none; }
+.mmeWelCard { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--mme-border); border-radius: 10px; min-width: 0; font-size: 12px; line-height: 1.45; color: var(--mme-muted); }
+.mmeWelCard strong { color: var(--mme-accent); font-size: 13px; }
+@media (max-width: 560px) { .mmeWelCards { grid-template-columns: 1fr; } }
+
+/* Sidebar row: three equal buttons; keep "Workspace" readable at 280px. */
+#mmeSbActions .mmeSbAct { padding-left: 2px; padding-right: 2px; }
+#mmeSbActions .mmeSbAct span { font-size: 11px; letter-spacing: -0.1px; }

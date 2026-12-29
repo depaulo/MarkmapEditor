@@ -181,6 +181,8 @@
     { id: 'help', icon: 'help', label: 'Help', kb: 'F1', run: () => $('btnHelp')?.click() },
     { id: 'release-notes', icon: 'sparkle', label: 'Release notes', run: () => $('btnReleaseNotes')?.click() },
     { id: 'welcome', icon: 'map', label: 'Welcome', run: () => globalThis.showWelcomeOverlay?.() },
+    { id: 'quick-guide', icon: 'help', label: 'Quick guide', run: () => globalThis.MME_NEWNOTE?.openGuide?.() },
+    { id: 'playground', icon: 'file', label: 'Playground', run: () => globalThis.MME_NEWNOTE?.openPlayground?.() },
     { sep: true },
     { sec: 'Developer' },
     { id: 'hot-reload', icon: 'refresh', label: 'Hot reload', kb: () => (hotOn() ? 'On' : 'Off'), run: () => $('hotEnabled')?.click(), keepOpen: true },

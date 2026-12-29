@@ -17,6 +17,27 @@
   //   limitations?, helpTopic? (links to a Help topic ID).
   const RELEASES = Object.freeze([
     {
+      version: '0.9.11',
+      title: 'MarkmapEditor 0.9.11: New note, templates, Quick guide and Playground',
+      summary: t`One New button opens a window with Today and Named, and a template list. The sidebar keeps the same three buttons with or without a workspace. Welcome follows your theme colour and shows real examples; the Quick guide explains the basics on one screen and the Playground is a note with every syntax to try.`,
+      expanded: false,
+      tryIt: '- [ ] Send the quote #p1',
+      changes: [
+        { group: 'New note', items: [
+          'New → Today: one note per day, reopened all day. New → Named: a note per meeting or topic. Alt+N opens the window, Alt+T opens Today directly.',
+          'Templates: Empty, Capture, Meeting notes, Weekly review, Project, plus your own .md files in a templates/ folder ({{title}}, {{date}}).',
+          'New notes start with type (and date / knowledge when chosen) — nothing else. Works without a workspace too: Save asks where to keep it.',
+          'Sidebar: New · Open file · Workspace in both states.',
+        ] },
+        { group: 'Start', items: [
+          'Welcome uses the theme accent and the app icon, with three small Markdown examples.',
+          'Quick guide (Welcome or ⋯): six cards — Markdown, Map, Tasks, Projects, Links, Report.',
+          'Playground (Welcome or ⋯): every syntax in one note; the map shows five branches. It opens by itself on the very first start, unsaved.',
+        ] },
+        { group: 'Fixes', items: ['The starter Project line used a format the app does not read; it now uses Project: Name [value CUR].'] },
+      ],
+    },
+    {
       version: '0.9.10',
       title: 'MarkmapEditor 0.9.10: Add image works again',
       summary: t`Add image opens one window with the two sources it always had: a local picture (choose, paste or drop) or an online picture (direct link). Local pictures are saved in an assets folder next to the note with an automatic file name; you choose the name shown in the note. Local pictures now show in Read, HTML Preview and the map.`,
