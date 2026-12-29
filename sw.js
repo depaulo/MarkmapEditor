@@ -67,6 +67,13 @@ const LOCAL_APP_SHELL = [
   './css/report-r2.css',
   './css/report-peek.css',
   './js/navigation/navigation-history.js',
+  './js/main/render-parse.js',
+  './js/main/workspace-index.js',
+  './js/main/document-mode.js',
+  './js/main/workspace-panels.js',
+  './js/main/workspace-sidebar.js',
+  './js/main/workspace-active.js',
+  './js/main/notes.js',
   './js/main.js',
   './js/app/script-loader.js',
   // Screen Layout pane registry. Loaded dynamically by script-loader.js before

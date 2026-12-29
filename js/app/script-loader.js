@@ -116,6 +116,17 @@ function appendStylesheet(href) {
   // index so task records carry their heading context.
   appendScript('./js/workspace/task-context.js');
 
+  // H3 — main.js split (move-only). Function declarations only, loaded right
+  // before main.js so main.js top-level code finds them; names stay global.
+  appendScript('./js/main/render-parse.js');
+  appendScript('./js/main/workspace-index.js');
+  appendScript('./js/main/document-mode.js');
+  appendScript('./js/main/workspace-panels.js');
+  appendScript('./js/main/workspace-sidebar.js');
+  appendScript('./js/main/workspace-active.js');
+  appendScript('./js/main/notes.js');
+  // H3 — end of main.js split files.
+
   appendScript('./js/main.js', {
     onload: function () {
       // Durable ready flag: fixture loader checks this after registering its
@@ -207,4 +218,3 @@ function appendStylesheet(href) {
   appendScript('./js/ui/sidebar.js');
 
 })();
-
