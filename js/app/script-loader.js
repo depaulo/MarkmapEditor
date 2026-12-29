@@ -125,6 +125,12 @@ function appendStylesheet(href) {
   appendScript('./js/main/workspace-sidebar.js');
   appendScript('./js/main/workspace-active.js');
   appendScript('./js/main/notes.js');
+  appendScript('./js/main/document-io.js');
+  appendScript('./js/main/menus-drafts.js');
+  appendScript('./js/main/map-render.js');
+  appendScript('./js/main/map-layout.js');
+  appendScript('./js/main/file-save.js');
+  appendScript('./js/main/preview-export.js');
   // H3 — end of main.js split files.
 
   appendScript('./js/main.js', {

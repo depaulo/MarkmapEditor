@@ -74,6 +74,12 @@ const LOCAL_APP_SHELL = [
   './js/main/workspace-sidebar.js',
   './js/main/workspace-active.js',
   './js/main/notes.js',
+  './js/main/document-io.js',
+  './js/main/menus-drafts.js',
+  './js/main/map-render.js',
+  './js/main/map-layout.js',
+  './js/main/file-save.js',
+  './js/main/preview-export.js',
   './js/main.js',
   './js/app/script-loader.js',
   // Screen Layout pane registry. Loaded dynamically by script-loader.js before
