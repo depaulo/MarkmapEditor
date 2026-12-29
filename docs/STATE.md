@@ -2,10 +2,10 @@
 Update at the end of every ACT and every session. Keep under ~80 lines.
 
 ## Now
-- Version: 0.9.8 (sw.js APP_VERSION `markmap-journal-pwa-0.9.8-cleanup`)
+- Version: 0.9.9 (sw.js APP_VERSION `markmap-journal-pwa-0.9.9-split`)
 - Branch: development · last accepted tag: accepted/0.9.5
 - Active ACT: none
-- Status: COMPLETE — H2 — Cleanup committed as 86a4dfe, pushed to development. All tests pass: release parity OK, unit tests 23/23, validate:quick 3/3 (78 files), e2e:report + e2e:c1 + e2e:c1b + e2e:k2 + e2e:sb1 + e2e:h2 + e2e:r2 all PASS.
+- Status: COMPLETE — H3 — Split main.js committed as 13e9041, pushed to development. All tests pass: release parity OK, unit tests 23/23, validate:quick 3/3, all e2e suites pass including e2e:h3.
 
 ## Next ACTs (in order)
 1. IMG Images rule
@@ -34,6 +34,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - K2 — Report task rule, Task Board full screen, skip rebuild on open, version parity (commit e84b2ee)
 - H2 — Cleanup: legacy Tasks code removed, HTML Preview controls in index.html, sidebar fixes, 0.9.8 (commit 86a4dfe)
 - H2b — H2 owner-check fixes (commit 3a65242)
+- H3 — Split main.js (commits 8eec66b 7992939 bd1ea1d 13e9041)
 - SB1 — Sidebar regions · one Back button · accent picker · 0.9.7 (commit e46383d)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
@@ -110,6 +111,11 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
   4. Review/Presentation: HTML Preview shows × and the copy/export/top buttons; × closes; ⟨/⟩ reopens.
   5. Logs: no "legacy … bypassed" and no "moved out of htmlPane" lines.
   6. Log says MarkmapEditor 0.9.8 started; Release Notes top entry 0.9.8.
+- H3:
+  1. Boot: log says MarkmapEditor 0.9.9 started; no red errors in DevTools console.
+  2. Open workspace, open notes, edit + Save, Read/Map/Edit, HTML Preview, Export menu.
+  3. Task Board, Projects, Workspace Index, Report Composer → generate → Reader → Back.
+  4. Go to Projects and back twice: "CTX journal restoreState" appears at most once.
 - H2b:
   1. Long note file names shorten with … (date visible).
   2. Back to Composer/Save turn accent on hover.
