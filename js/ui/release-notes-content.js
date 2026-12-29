@@ -17,6 +17,19 @@
   //   limitations?, helpTopic? (links to a Help topic ID).
   const RELEASES = Object.freeze([
     {
+      version: '0.9.9',
+      title: 'MarkmapEditor 0.9.9: Under the Hood',
+      summary: t`No visible changes. The large main program file was split into 13 smaller files, one shared escape helper replaces nine copies, and the CTX log line is written only when something changes. This makes the next 1.0 steps faster and safer.`,
+      expanded: false,
+      changes: [
+        { group: 'Under the hood', items: [
+          'js/main.js: 15,600 → about 2,400 lines; functions moved unchanged into js/main/*.js.',
+          'One escape helper (js/core/escape.js) used by nine modules; output identical.',
+          'Logs: the CTX line appears only when the context state changes.',
+        ] },
+      ],
+    },
+    {
       version: '0.9.8',
       title: 'MarkmapEditor 0.9.8: Cleanup',
       summary: t`Housekeeping before 1.0. Workspace Tasks rows now use two lines (task, then heading · file:line). The Workspace Knowledge numbers no longer spill out of the panel. The Task Board To do title follows your accent colour. Old code paths that were no longer used were removed.`,

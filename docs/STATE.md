@@ -8,8 +8,10 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - Status: COMPLETE — H2 — Cleanup committed as 86a4dfe, pushed to development. All tests pass: release parity OK, unit tests 23/23, validate:quick 3/3 (78 files), e2e:report + e2e:c1 + e2e:c1b + e2e:k2 + e2e:sb1 + e2e:h2 + e2e:r2 all PASS.
 
 ## Next ACTs (in order)
-1. H3 Split big files (move-only, no behavior change): main.js (3–4 ACTs), report-composer.js (1–2); includes CTX cleanup and the shared escape helper
-2. (on hold) H1b Vendor libraries — owner decision; see docs/PLAN-to-1.0.md
+1. IMG Images rule
+2. TPL Templates + New note dialog
+3. UI 1.0 revision (mockup first)
+4. (on hold) H1b Vendor libraries — owner decision; see docs/PLAN-to-1.0.md
 4. Images rule — one portable rule for workspace and standalone
 5. Templates system — `.md` templates with `{{date}}`/`{{title}}`; built-ins + workspace `templates/`
 6. UI 1.0

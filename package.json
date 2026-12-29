@@ -11,8 +11,9 @@
     "e2e:visual": "node scripts/e2e-visual.cjs",
     "e2e:r2": "node scripts/e2e-r2-report.cjs",
     "e2e:h2": "node scripts/e2e-h2.cjs",
-    "e2e": "npm run e2e:report && npm run e2e:c1 && npm run e2e:c1b && npm run e2e:k2 && npm run e2e:sb1 && npm run e2e:r2 && npm run e2e:h2",
-    "check": "node --check sw.js && RELEASE_PARITY_STRICT_SW=1 node scripts/release-parity.cjs && node tests/report-task-rule.unit.cjs && node tests/task-context.unit.cjs && node tests/heading-path.unit.cjs && npm run validate:quick && npm run e2e"
+    "e2e:h3": "node scripts/e2e-h3.cjs",
+    "e2e": "npm run e2e:report && npm run e2e:c1 && npm run e2e:c1b && npm run e2e:k2 && npm run e2e:sb1 && npm run e2e:r2 && npm run e2e:h2 && npm run e2e:h3",
+    "check": "node --check sw.js && RELEASE_PARITY_STRICT_SW=1 node scripts/release-parity.cjs && node tests/report-task-rule.unit.cjs && node tests/task-context.unit.cjs && node tests/heading-path.unit.cjs && node tests/escape.unit.cjs && npm run validate:quick && npm run e2e"
   },
   "devDependencies": {
     "playwright": "^1.66.0"
