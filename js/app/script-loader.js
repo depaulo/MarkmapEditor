@@ -26,6 +26,9 @@ function appendStylesheet(href) {
   } catch {}
 }
 
+  // H3 — shared escape helper (MME_ESC) first: several modules delegate to it.
+  appendScript('./js/core/escape.js');
+
   // Load order: navigation history -> UI overlays/modals -> templates data -> export helpers -> main -> editor visibility -> templates menu
   appendScript('./js/navigation/navigation-history.js');
 

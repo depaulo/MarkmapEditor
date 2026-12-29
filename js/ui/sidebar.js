@@ -9,7 +9,7 @@
   const $ = (id) => document.getElementById(id);
   const icon = (n) => (globalThis.MME_ICONS ? globalThis.MME_ICONS.svg(n) : '');
   const log = (m) => { try { globalThis.log?.('Sidebar: ' + m); } catch {} };
-  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const esc = (s) => globalThis.MME_ESC.attr(s);
   const MAX_ROWS = 3;
     const TASK_RE = /^(\s*)([-*+]|\d+[.)])\s+\[( |x|X|\/|-)\]\s+(.*)$/;
 

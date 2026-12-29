@@ -783,12 +783,8 @@ function exportMindmapSvg() {
 }
 
 function __escapeHtmlText(s) {
-  return String(s ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+    return globalThis.MME_ESC.html(s);
+  }
 
 function __standaloneHtmlCss(isDark) {
   return `

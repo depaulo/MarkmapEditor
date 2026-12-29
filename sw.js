@@ -66,6 +66,7 @@ const LOCAL_APP_SHELL = [
   './css/h2-cleanup.css',
   './css/report-r2.css',
   './css/report-peek.css',
+  './js/core/escape.js',
   './js/navigation/navigation-history.js',
   './js/main/render-parse.js',
   './js/main/workspace-index.js',

@@ -9,11 +9,7 @@
   'use strict';
 
   function escapeHtml(str) {
-    return String(str ?? '')
-      .replace(/&/g, '\x26amp;')
-      .replace(/</g, '\x26lt;')
-      .replace(/>/g, '\x26gt;')
-      .replace(/"/g, '\x26quot;');
+    return globalThis.MME_ESC.html(str);
   }
 
   function escapeAttr(str) {

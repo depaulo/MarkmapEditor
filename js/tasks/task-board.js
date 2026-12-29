@@ -89,11 +89,7 @@
   }
 
   function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+    return globalThis.MME_ESC.html(str);
   }
 
   function showToast(msg, type, ms) {

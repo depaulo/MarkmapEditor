@@ -74,12 +74,7 @@
   // its exact characters must survive as TEXT here: a Note title or Task text
   // containing HTML-significant characters is rendered, never interpreted.
   function escapeHtml(str) {
-    return String(str ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return globalThis.MME_ESC.attr(str);
   }
 
   // ---- Shared priority grammar (single owner: MME_TASK_LIFECYCLE) ----

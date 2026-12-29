@@ -416,11 +416,7 @@
   // =====================================================================
 
   function escapeHtml(value) {
-    return String(value == null ? '' : value)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+    return globalThis.MME_ESC.html(value);
   }
 
   function hasDom() {

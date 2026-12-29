@@ -4,12 +4,8 @@
 // Loaded by js/app/script-loader.js right before js/main.js; all names stay global.
 
 function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+    return globalThis.MME_ESC.html(str);
+  }
 
 function normalizeShikiLang(lang) {
   const l = String(lang || '')
