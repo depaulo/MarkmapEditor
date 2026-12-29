@@ -267,7 +267,8 @@ async function copyHtmlPreviewHtml() {
     return;
   }
 
-  const html = pane.innerHTML || '';
+  // IMG: copy the original ./assets paths, not the blob: URLs used for display.
+  const html = (globalThis.MME_IMG ? globalThis.MME_IMG.cleanHtml(pane) : pane.innerHTML) || '';
 
   try {
     await navigator.clipboard.writeText(html);

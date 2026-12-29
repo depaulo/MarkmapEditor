@@ -42,10 +42,10 @@ Status: 29 Dec 2026 · K2 done (`27ea26d`, 0.9.6) · this file ships with SB1 (0
 | 2 | **SB1** | Sidebar regions/rows · one Back in all expanded views · accent picker · report-crumb test fix | **Done** (0.9.7) |
 | 3 | H1b Offline libraries | On hold — owner decision. The service worker already precaches all 89 pinned CDN files (app works offline after first load). Local copies would only make tests CDN-free and need Shiki/markmap import rewriting. | on hold |
 | 4 | **H2 Cleanup** | Legacy Tasks renderer removed · HTML Preview controls in index.html · Workspace Tasks 2-line rows · Knowledge badge fits · Board To do = accent. CTX, Draw.io and escape helper reviewed and moved to H3 (see docs/acts/H2-cleanup.md) | **Done** (0.9.8) |
-| 5 | **H3 Split** | `main.js` → 13 files in `js/main/` (move-only) · shared escape helper · CTX log on change. `report-composer.js` is one closure (IIFE): splitting it is not move-only — deferred until Report work touches it | **This kit** (0.9.9) |
-| 6 | IMG Images rule | `assets/` next to the note; `./assets/<name>`; standalone asks for the folder once; read order note-relative → workspace `assets/` → unique filename; no base64 | |
-| 7 | TPL Templates + New note | `.md` templates with `{{date}}`/`{{title}}`; built-ins incl. **Tour** and **Syntax playground**; workspace `templates/`; single **New note** dialog (Today · Named · From template) replaces Today/New | |
-| 8 | UI 1.0 revision (2–3 kits, mockup first) | Welcome cards around the loop · search to Region 1 · Editor/Map/Read polish + panes/layouts base · empty states · name & tagline | |
+| 5 | **H3 Split** | `main.js` → 13 files in `js/main/` (move-only) · shared escape helper · CTX log on change. `report-composer.js` is one closure (IIFE): splitting it is not move-only — deferred until Report work touches it | **Done** (0.9.9) |
+| 6 | **IMG Add image** | One window: Local picture (choose/paste/drop → `assets/<date-time>-<slug>.<ext>` next to the note) + Online picture (direct-link type test); name from file/link/note title; display via blob: (note-relative → `assets/` → `assets/images/`); no base64; Add image button fixed | **This kit** (0.9.10) |
+| 7 | TPL + New note + Welcome | New note dialog (Today · Named · From template, remembers last) · built-ins Blank, Meeting notes, Weekly review, Project, Tour · workspace `templates/` with `{{date}}`/`{{title}}` · Welcome (loop cards with Markdown examples, accent-following, app icon, Open workspace + New note, Quick guide link; shown until first workspace) · Quick guide (6 screens at top of Help) · Playground starter (five branches, map folded, unsaved, ⋯ → Playground) | screenshots first |
+| 8 | UI simplification (scope decided later) | to be defined after TPL | |
 | 9 | 1.0 RC | Reduced, polished build on `main` · Help/Release Notes · tag `v1.0.0` | |
 
 Each kit: `npm run check` all pass → commit → owner checks → Repomix → next kit.

@@ -17,6 +17,22 @@
   //   limitations?, helpTopic? (links to a Help topic ID).
   const RELEASES = Object.freeze([
     {
+      version: '0.9.10',
+      title: 'MarkmapEditor 0.9.10: Add image works again',
+      summary: t`Add image opens one window with the two sources it always had: a local picture (choose, paste or drop) or an online picture (direct link). Local pictures are saved in an assets folder next to the note with an automatic file name; you choose the name shown in the note. Local pictures now show in Read, HTML Preview and the map.`,
+      expanded: false,
+      tryIt: '![Rack photo](./assets/2026-12-29-1430-rack-photo.png)',
+      changes: [
+        { group: 'Images', items: [
+          'Local picture: choose a file, paste or drop it — saved as assets/<date-time>-<name>.<ext> next to the note.',
+          'Online picture: direct link check (.png .jpg .jpeg .gif .webp .svg .avif); pages and data: links are refused with the reason.',
+          'Name: taken from the file or link name (or the note title for pasted screenshots); edit it in the window or later in the note.',
+          'Read, HTML Preview, Reader and the map show local pictures, including old ../assets/images links. Copy HTML keeps the paths.',
+        ] },
+        { group: 'Fixes', items: ['The Add image button did nothing (its script was never loaded since it was moved out of main.js).', 'Same file name twice now gives name-2.png (was name.png-2).'] },
+      ],
+    },
+    {
       version: '0.9.9',
       title: 'MarkmapEditor 0.9.9: Under the Hood',
       summary: t`No visible changes. The large main program file was split into 13 smaller files, one shared escape helper replaces nine copies, and the CTX log line is written only when something changes. This makes the next 1.0 steps faster and safer.`,

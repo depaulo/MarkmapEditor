@@ -148,6 +148,9 @@ function appendStylesheet(href) {
 
   appendScript('./js/editor/editor-visibility.js');
 
+  // IMG — Add image window (local + online pictures), paste/drop, local picture display.
+  appendScript('./js/editor/image-assets.js');
+
   // R-META2 — metadata template split. Load before templates-menu so
   // metadata/body composition helpers are available.
   appendScript('./js/templates/metadata-templates.js');

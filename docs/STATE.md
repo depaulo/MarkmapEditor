@@ -8,9 +8,9 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - Status: COMPLETE — H3 — Split main.js committed as 13e9041, pushed to development. All tests pass: release parity OK, unit tests 23/23, validate:quick 3/3, all e2e suites pass including e2e:h3.
 
 ## Next ACTs (in order)
-1. IMG Images rule
-2. TPL Templates + New note dialog
-3. UI 1.0 revision (mockup first)
+1. TPL + New note + Welcome + Quick guide + Playground (screenshots first)
+2. UI simplification (scope later)
+3. 1.0 RC
 4. (on hold) H1b Vendor libraries — owner decision; see docs/PLAN-to-1.0.md
 4. Images rule — one portable rule for workspace and standalone
 5. Templates system — `.md` templates with `{{date}}`/`{{title}}`; built-ins + workspace `templates/`

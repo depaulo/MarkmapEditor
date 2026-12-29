@@ -1,0 +1,29 @@
+/* IMG — Add image window. Colours come from the app tokens (accent follows ⋯ → Accent). */
+.mmeImgBackdrop { position: fixed; inset: 0; z-index: 10050; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.45); padding: 16px; }
+.mmeImgDlg { width: min(440px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--mme-surface, #fff); color: var(--mme-text, inherit); border: 1px solid var(--mme-border, #e3e6eb); border-radius: 12px; padding: 16px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3); font: 13px/1.4 var(--mme-font-sans, system-ui); }
+.mmeImgDlg h3 { margin: 0 0 10px; font-size: 15px; }
+.mmeImgTabs { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--mme-border, #e3e6eb); border-radius: 9px; margin-bottom: 12px; }
+.mmeImgTab { flex: 1; padding: 6px 8px; border: 0; border-radius: 7px; background: transparent; color: var(--mme-muted, #5b6470); font: 600 13px/1.2 var(--mme-font-sans, system-ui); cursor: pointer; }
+.mmeImgTab.is-on { background: color-mix(in srgb, var(--mme-accent, #1f7a72) 16%, transparent); color: var(--mme-accent, #1f7a72); }
+.mmeImgTab:focus-visible, .mmeImgLink:focus-visible, .mmeImgBtn:focus-visible, .mmeImgDrop:focus-visible { outline: 2px solid var(--mme-accent, #1f7a72); outline-offset: 1px; }
+.mmeImgDrop { border: 1.5px dashed var(--mme-border, #c9ced6); border-radius: 10px; padding: 12px; text-align: center; margin-bottom: 10px; }
+.mmeImgDrop.is-over { border-color: var(--mme-accent, #1f7a72); background: color-mix(in srgb, var(--mme-accent, #1f7a72) 8%, transparent); }
+.mmeImgDropText { color: var(--mme-muted, #5b6470); }
+.mmeImgLink { border: 0; background: none; padding: 0; color: var(--mme-accent, #1f7a72); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
+.mmeImgThumb { display: flex; justify-content: center; background: var(--mme-hover, rgba(127,127,127,.08)); border-radius: 8px; padding: 6px; margin-bottom: 8px; }
+.mmeImgThumb[hidden] { display: none; }
+.mmeImgThumb img { max-width: 100%; max-height: 140px; object-fit: contain; }
+.mmeImgUrlThumb { margin-top: 8px; }
+.mmeImgLabel { display: block; font-weight: 600; margin: 8px 0 4px; }
+.mmeImgInput { width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1px solid var(--mme-border, #e3e6eb); border-radius: 8px; background: transparent; color: inherit; font: inherit; }
+.mmeImgInput:focus { outline: 2px solid var(--mme-accent, #1f7a72); outline-offset: 1px; }
+.mmeImgFile { margin-top: 6px; min-height: 1em; font: 12px/1.3 ui-monospace, Consolas, monospace; color: var(--mme-muted, #5b6470); overflow-wrap: anywhere; }
+.mmeImgHint { margin: 6px 0 12px; font-size: 12px; color: var(--mme-muted, #5b6470); }
+.mmeImgHint.is-error { color: var(--mme-warning, #a15c00); }
+.mmeImgActions { display: flex; justify-content: flex-end; gap: 8px; }
+.mmeImgBtn { padding: 6px 14px; border-radius: 8px; border: 1px solid var(--mme-border, #e3e6eb); background: transparent; color: inherit; font: 600 13px/1.2 var(--mme-font-sans, system-ui); cursor: pointer; }
+.mmeImgBtn:hover:not(:disabled) { border-color: var(--mme-accent, #1f7a72); color: var(--mme-accent, #1f7a72); }
+.mmeImgBtn.is-primary { background: var(--mme-accent, #1f7a72); border-color: var(--mme-accent, #1f7a72); color: #fff; }
+.mmeImgBtn.is-primary:hover:not(:disabled) { filter: brightness(1.08); color: #fff; }
+.mmeImgBtn:disabled { opacity: 0.45; cursor: default; }
+img.mmeImgMissing { min-width: 24px; min-height: 24px; outline: 1px dashed var(--mme-warning, #a15c00); }

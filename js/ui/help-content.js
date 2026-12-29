@@ -279,8 +279,8 @@ archived: true
 </section>
 <section class="helpSection">
   <h2>Images</h2>
-  <p>In a workspace, store images in assets/images and reference them from slide Markdown.</p>
-  <code class="helpCode">../assets/images/market-opportunity.png</code>
+  <p>Add image (or paste / drop into the editor) opens one window with two sources. <strong>Local picture</strong>: the file is saved in an <code>assets</code> folder next to the note with an automatic name. <strong>Online picture</strong>: paste the direct link to the image file (.png, .jpg, .gif, .webp, .svg, .avif). The text in [ ] is the name you see and search — edit it any time.</p>
+  <code class="helpCode">![Rack photo](./assets/2026-12-29-1430-rack-photo.png)</code>
 </section>
 <section class="helpSection">
   <h2>Tables</h2>
