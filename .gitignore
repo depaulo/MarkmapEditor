@@ -12,6 +12,7 @@ Thumbs.db
 *.zip
 *.7z
 *.rar
+tmp/
 
 # node_modules (installed by npm)
 node_modules/
