@@ -5,7 +5,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - Version: 0.9.11 (sw.js APP_VERSION `markmap-journal-pwa-0.9.11-start`)
 - Branch: development · last accepted tag: accepted/0.9.5
 - Active ACT: none
-- Status: COMPLETE — IMG — Add image committed as 33ddd6d, pushed to development. All tests pass: release parity OK, unit tests 23/23, validate:quick 3/3, all e2e suites pass including e2e:img.
+- Status: COMPLETE — TPL (0.9.11) committed as 6a65987, pushed to development. All tests pass: release parity OK, unit tests 23/23, validate:quick 3/3, all e2e suites pass including e2e:tpl.
 
 ## Next ACTs (in order)
 1. H1b Vendor libraries

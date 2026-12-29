@@ -22,10 +22,10 @@ Changed: `index.html`, `js/ui/welcome.js`, `js/ui/sidebar.js`, `js/ui/topbar.js`
 `js/ui/release-notes-content.js`, `js/release/release.js`, `package.json`, `scripts/e2e-report-sidebar.cjs`, `docs/starter/tour-reuse-plan.md`.
 
 ## Steps
-- [ ] 1. `node apply-tpl.cjs --check` → `node apply-tpl.cjs`
-- [ ] 2. `npm run check` (includes new `e2e:tpl`)
-- [ ] 3. commit `feat(tpl): New note window, templates, Welcome, Quick guide, Playground; 0.9.11` → push
-- [ ] 4. STATE.md: Done += TPL; Next = H1b; owner checks below
+- [x] 1. `node apply-tpl.cjs --check` → `node apply-tpl.cjs`
+- [x] 2. `npm run check` (includes new `e2e:tpl`)
+- [x] 3. commit `feat(tpl): New note window, templates, Welcome, Quick guide, Playground; 0.9.11` → push
+- [x] 4. STATE.md: Done += TPL; Next = H1b; owner checks below
 
 ## Owner check (by hand)
 1. Sidebar → New → Named "Test TPL", Meeting notes → file starts with `type: meeting` + `date`; Today twice → second time "Open today".

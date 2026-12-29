@@ -1,0 +1,23 @@
+[
+ {
+  "file": "css/h2-cleanup.css",
+  "find": "html.dark body .taskBoardColumn[data-column=\"todo\"] .taskBoardColumnName { color: var(--mme-accent, #1f7a72); }\n",
+  "replace": "html.dark body .taskBoardColumn[data-column=\"todo\"] .taskBoardColumnName { color: var(--mme-accent, #1f7a72); }\n\n/* H2b \u2014 Notes / Knowledge / Archive: line 2 never wraps. The file name\n   shortens with \u2026 and the date stays visible. */\n#workspaceSidebar .workspaceJournalItem .workspaceJournalBody { white-space: nowrap; overflow: hidden; }\n#workspaceSidebar .workspaceJournalItem .workspaceNoteSecondary:not(.is-dup) {\n  display: inline-block !important; max-width: calc(100% - 7.5em); vertical-align: bottom;\n  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;\n}\n#workspaceSidebar .workspaceJournalItem .workspaceNoteSecondary:not(.is-dup):has(+ .workspaceJournalDate:empty) { max-width: 100%; }\n\n/* H2b \u2014 Report Reader buttons match the other Back buttons (accent on hover). */\n.reportReaderBackButton, .reportReaderSaveButton {\n  font: 600 13px/1.2 var(--mme-font-sans, system-ui) !important;\n  padding: 6px 12px !important;\n  border: 1px solid var(--mme-border, #e3e6eb) !important;\n  border-radius: 8px !important;\n  background: var(--mme-surface, #fff) !important;\n  color: var(--mme-text, inherit) !important;\n}\n.reportReaderBackButton:hover, .reportReaderSaveButton:hover:not(:disabled) {\n  border-color: var(--mme-accent) !important; color: var(--mme-accent) !important;\n}\n",
+  "why": "append H2b css",
+  "guard": "H2b \u2014 Notes"
+ },
+ {
+  "file": "js/ui/release-notes-content.js",
+  "find": "          'Workspace Knowledge: the title shortens with \u2026 so the numbers always fit.',\n",
+  "replace": "          'Workspace Knowledge: the title shortens with \u2026 so the numbers always fit.',\n          'Notes: the file name shortens with \u2026 so every note stays on 2 lines.',\n          'Report Reader: Back to Composer and Save turn accent on hover.',\n",
+  "why": "release notes",
+  "guard": "Notes: the file name shortens"
+ },
+ {
+  "file": "scripts/e2e-h2.cjs",
+  "find": "  const badge = await page.evaluate(",
+  "replace": "  // H2b \u2014 notes stay on 2 lines even in a narrow sidebar with long file names\n  const nrows = await page.evaluate(async () => {\n    const sb = document.getElementById('workspaceSidebar'); const w = sb.style.width; sb.style.width = '200px';\n    document.querySelectorAll('#workspaceSidebar .workspaceJournalItem .workspaceNoteSecondary').forEach((s) => { s.textContent = '2026-04-01-A-Very-Long-File-Name-For-Testing.md'; s.classList.remove('is-dup'); });\n    document.querySelectorAll('#workspaceSidebar .workspaceJournalItem .workspaceJournalDate').forEach((d) => { d.textContent = '2026-04-01'; });\n    await new Promise((r) => setTimeout(r, 200));\n    const hs = [...document.querySelectorAll('#workspaceSidebar .workspaceJournalItem')].filter((e) => e.offsetParent).map((e) => Math.round(e.getBoundingClientRect().height));\n    sb.style.width = w; return hs;\n  });\n  check('h2b notes \u2264 2 lines in a 200px sidebar with long file names + dates', nrows.length > 0 && nrows.every((h) => h <= 48), nrows);\n\n  const badge = await page.evaluate(",
+  "why": "notes test",
+  "guard": "H2b \u2014 notes stay"
+ }
+]
