@@ -2,10 +2,10 @@
 Update at the end of every ACT and every session. Keep under ~80 lines.
 
 ## Now
-- Version: 0.9.9 (sw.js APP_VERSION `markmap-journal-pwa-0.9.9-split`)
+- Version: 0.9.10 (sw.js APP_VERSION `markmap-journal-pwa-0.9.10-images`)
 - Branch: development · last accepted tag: accepted/0.9.5
 - Active ACT: none
-- Status: COMPLETE — H3 — Split main.js committed as 13e9041, pushed to development. All tests pass: release parity OK, unit tests 23/23, validate:quick 3/3, all e2e suites pass including e2e:h3.
+- Status: COMPLETE — IMG — Add image committed as 33ddd6d, pushed to development. All tests pass: release parity OK, unit tests 23/23, validate:quick 3/3, all e2e suites pass including e2e:img.
 
 ## Next ACTs (in order)
 1. TPL + New note + Welcome + Quick guide + Playground (screenshots first)
@@ -35,6 +35,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - H2 — Cleanup: legacy Tasks code removed, HTML Preview controls in index.html, sidebar fixes, 0.9.8 (commit 86a4dfe)
 - H2b — H2 owner-check fixes (commit 3a65242)
 - H3 — Split main.js (commits 8eec66b 7992939 bd1ea1d 13e9041)
+- IMG — Add image (commit 33ddd6d)
 - SB1 — Sidebar regions · one Back button · accent picker · 0.9.7 (commit e46383d)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
@@ -116,6 +117,12 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
   2. Open workspace, open notes, edit + Save, Read/Map/Edit, HTML Preview, Export menu.
   3. Task Board, Projects, Workspace Index, Report Composer → generate → Reader → Back.
   4. Go to Projects and back twice: "CTX journal restoreState" appears at most once.
+- IMG:
+  1. Add image → Local picture → choose a file → Insert → ![…](./assets/…) at the cursor; file in the note's assets/.
+  2. Paste a screenshot and drop a file into the editor → same window, preloaded.
+  3. Add image → Online picture → paste a page link (refused, reason shown) then a direct .png/.jpg link → inserted.
+  4. Read view, HTML Preview and the map show the local picture.
+  5. Standalone .md (no workspace): first local picture asks for the folder once. Log says 0.9.10.
 - H2b:
   1. Long note file names shorten with … (date visible).
   2. Back to Composer/Save turn accent on hover.
