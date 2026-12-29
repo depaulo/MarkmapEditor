@@ -2,20 +2,17 @@
 Update at the end of every ACT and every session. Keep under ~80 lines.
 
 ## Now
-- Version: 0.9.10 (sw.js APP_VERSION `markmap-journal-pwa-0.9.10-images`)
+- Version: 0.9.11 (sw.js APP_VERSION `markmap-journal-pwa-0.9.11-start`)
 - Branch: development · last accepted tag: accepted/0.9.5
 - Active ACT: none
 - Status: COMPLETE — IMG — Add image committed as 33ddd6d, pushed to development. All tests pass: release parity OK, unit tests 23/23, validate:quick 3/3, all e2e suites pass including e2e:img.
 
 ## Next ACTs (in order)
-1. TPL + New note + Welcome + Quick guide + Playground (screenshots first)
-2. UI simplification (scope later)
-3. 1.0 RC
-4. (on hold) H1b Vendor libraries — owner decision; see docs/PLAN-to-1.0.md
-4. Images rule — one portable rule for workspace and standalone
-5. Templates system — `.md` templates with `{{date}}`/`{{title}}`; built-ins + workspace `templates/`
-6. UI 1.0
-7. 1.0 RC
+1. H1b Vendor libraries
+2. UI-A
+3. UI-B
+4. UI-C
+5. 1.0 RC
 
 ## Done ACTs
 - U3 — Welcome + starter document (commit 5d03337)
@@ -37,6 +34,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - H3 — Split main.js (commits 8eec66b 7992939 bd1ea1d 13e9041)
 - IMG — Add image (commit 33ddd6d)
 - SB1 — Sidebar regions · one Back button · accent picker · 0.9.7 (commit e46383d)
+- TPL — New note window, templates, Welcome, Quick guide, Playground (commit 6a65987)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -123,6 +121,10 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
   3. Add image → Online picture → paste a page link (refused, reason shown) then a direct .png/.jpg link → inserted.
   4. Read view, HTML Preview and the map show the local picture.
   5. Standalone .md (no workspace): first local picture asks for the folder once. Log says 0.9.10.
+- TPL:
+  1. Sidebar → New → Named "Test TPL", Meeting notes → file starts with `type: meeting` + `date`; Today twice → second time "Open today".
+  2. Put a `.md` file in `<workspace>/templates/` → it shows under "Your templates"; `{{title}}`/`{{date}}` filled.
+  3. Change accent (⋯ → Accent) → Welcome icons/cards follow it. ⋯ → Quick guide and ⋯ → Playground open.
 - H2b:
   1. Long note file names shorten with … (date visible).
   2. Back to Composer/Save turn accent on hover.
