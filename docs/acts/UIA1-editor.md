@@ -11,10 +11,10 @@ Files: js/editor/cm-display.js (new), js/ui/editor-bar.js (new), css/uia1.css (n
 codemirror-bootstrap.js (dynamic import of cm-display), script-loader.js, index.html, sw.js, topbar.js, release files, package.json, e2e-img/e2e-report-sidebar small updates.
 
 Steps
-- [ ] 1 patcher --check, apply, delete patcher
-- [ ] 2 npm run check — all PASS (incl. e2e:uia1, `editor: CodeMirror`)
-- [ ] 3 commit feat(uia1) + push
-- [ ] 4 STATE.md + docs commit
+- [x] 1 patcher --check, apply, delete patcher
+- [x] 2 npm run check — all PASS (incl. e2e:uia1, `editor: CodeMirror`)
+- [x] 3 commit feat(uia1) + push
+- [x] 4 STATE.md + docs commit
 
 Owner checks
 - Open a note with header + tasks + Project: — header is one chip, notes are ⋯ chips, arrow keys move smoothly past the hidden project line.

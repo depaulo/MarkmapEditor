@@ -2,16 +2,17 @@
 Update at the end of every ACT and every session. Keep under ~80 lines.
 
 ## Now
-- Version: 0.9.12 (sw.js APP_VERSION `markmap-journal-pwa-0.9.12-offline`)
+- Version: 0.9.13 (sw.js APP_VERSION `markmap-journal-pwa-0.9.13-editor`)
 - Branch: development · last accepted tag: accepted/0.9.5
 - Active ACT: none
-- Status: COMPLETE — H1b (0.9.12) committed as 3b52647, pushed to development. All tests pass: release parity OK, unit tests pass, validate:quick 3/3, all e2e suites pass including e2e:h1b.
+- Status: COMPLETE — UI-A1 (0.9.13) committed as 636fcd0, pushed to development. All tests pass: release parity OK, unit tests pass, validate:quick 3/3, all e2e suites pass including e2e:uia1.
 
 ## Next ACTs (in order)
-1. UI-A
-2. UI-B
-3. UI-C
-4. 1.0 RC
+1. UI-A2
+2. UI-A3
+3. UI-B
+4. UI-C
+5. 1.0 RC
 
 ## Done ACTs
 - U3 — Welcome + starter document (commit 5d03337)
@@ -35,6 +36,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - SB1 — Sidebar regions · one Back button · accent picker · 0.9.7 (commit e46383d)
 - TPL — New note window, templates, Welcome, Quick guide, Playground (commit 6a65987)
 - H1b — Offline libraries (commit 3b52647)
+- UI-A1 — Editor display (commit 636fcd0)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -128,6 +130,9 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - H1b:
   1. Turn Wi-Fi off (or DevTools → Network → Offline), hard-reload: editor, map, math $x^2$ and Read view code colours all work.
   2. ⋯ → Logs: no "asset load failed"; version 0.9.12.
+- UI-A1:
+  1. Open a note with header + tasks + Project: — header is one chip, notes are ⋯ chips, arrow keys move smoothly past the hidden project line.
+  2. Click ⋯ → card; Show raw; ⋯ menu toggles; dark theme and another accent look right.
 - H2b:
   1. Long note file names shorten with … (date visible).
   2. Back to Composer/Save turn accent on hover.
