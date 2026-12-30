@@ -16,9 +16,10 @@
     "e2e:tpl": "node scripts/e2e-tpl.cjs",
     "e2e:h1b": "node scripts/e2e-h1b.cjs",
     "e2e:uia1": "node scripts/e2e-uia1.cjs",
+    "e2e:uia1b": "node scripts/e2e-uia1b.cjs",
     "vendor:fetch": "node scripts/vendor-fetch.cjs",
     "vendor:verify": "node scripts/vendor-fetch.cjs --verify",
-    "e2e": "npm run e2e:report && npm run e2e:c1 && npm run e2e:c1b && npm run e2e:k2 && npm run e2e:sb1 && npm run e2e:r2 && npm run e2e:h2 && npm run e2e:h3 && npm run e2e:img && npm run e2e:tpl && npm run e2e:h1b && npm run e2e:uia1",
+    "e2e": "npm run e2e:report && npm run e2e:c1 && npm run e2e:c1b && npm run e2e:k2 && npm run e2e:sb1 && npm run e2e:r2 && npm run e2e:h2 && npm run e2e:h3 && npm run e2e:img && npm run e2e:tpl && npm run e2e:h1b && npm run e2e:uia1 && npm run e2e:uia1b",
     "check": "node --check sw.js && RELEASE_PARITY_STRICT_SW=1 node scripts/release-parity.cjs && node tests/report-task-rule.unit.cjs && node tests/task-context.unit.cjs && node tests/heading-path.unit.cjs && node tests/escape.unit.cjs && node tests/vendor-map.unit.cjs && npm run vendor:verify && npm run validate:quick && npm run e2e"
   },
   "devDependencies": {

@@ -54,13 +54,13 @@
   const ACTIONS = {
     none: [
       { id: 'new', icon: 'file-plus', label: 'New', primary: true, run: newNote, title: 'New note — Today or named (Alt+N; Alt+T = Today)' },
-      { id: 'open-file', icon: 'folder-open', label: 'Open file', run: () => click('btnOpen'), title: 'Open a Markdown file' },
-      { id: 'open-ws', icon: 'folder', label: 'Workspace', run: () => click('btnOpenWorkspace'), title: 'Open a workspace folder' },
+      { id: 'open-file', icon: 'folder-open', label: 'Open file', run: () => click('btnOpen'), title: 'Open one Markdown file on its own (standalone)' },
+      { id: 'open-ws', icon: 'folder', label: 'Open workspace', run: () => click('btnOpenWorkspace'), title: 'Open a workspace folder (notes, tasks, projects)' },
     ],
     ws: [
       { id: 'new-note', icon: 'file-plus', label: 'New', primary: true, run: newNote, title: 'New note — Today or named (Alt+N; Alt+T = Today)' },
       { id: 'open-file', icon: 'folder-open', label: 'Open file', run: () => click('btnOpen'), title: 'Open a file outside the workspace' },
-      { id: 'open-ws', icon: 'folder', label: 'Workspace', run: () => click('btnOpenWorkspace'), title: 'Open another workspace folder' },
+      { id: 'open-ws', icon: 'folder', label: 'Open workspace', run: () => click('btnOpenWorkspace'), title: 'Open another workspace folder' },
     ],
   };
   let lastActionsKey = '';
@@ -325,6 +325,14 @@
     } catch { return ''; }
   }
 
+  // UI-A1b — where the current file lives (quiet line above the file name).
+  function wsName() { const s = globalThis.WORKSPACE_STATE; return (s && (s.rootHandle?.name || s.rootName || s.name)) || 'workspace'; }
+  function whereHtml() {
+    if (!wsOpen()) return '<div class="mmeSbDocWhere" data-where="standalone">Standalone file</div>';
+    if (activePath()) return '<div class="mmeSbDocWhere" data-where="workspace" title="' + esc(activePath()) + '">Workspace · <b>' + esc(wsName()) + '</b></div>';
+    return '<div class="mmeSbDocWhere" data-where="outside" title="This file is not part of the open workspace">Outside workspace · ' + esc(wsName()) + '</div>';
+  }
+
   function docCardInner() {
     const st = docTitle();
     const text = editorText();
@@ -333,7 +341,7 @@
     const links = linksForDoc(text);
     const projects = projectsForDoc(text);
     const openN = tasks.filter((t) => !t.done).length;
-    let h = '<div class="mmeSbDocName"><b class="mmeSbEllip" title="' + esc(st.name) + '">' + esc(st.name) + '</b>' +
+    let h = whereHtml() + '<div class="mmeSbDocName"><b class="mmeSbEllip" title="' + esc(st.name) + '">' + esc(st.name) + '</b>' +
       '<span class="mmeSbDot" data-state="' + (st.dirty ? 'dirty' : 'saved') + '" role="img" aria-label="' + (st.dirty ? 'Unsaved changes' : 'Saved') + '"></span>' + noteActionsHtml(text) + '</div>' + docMeta();
     let secs = '';
     if (tasks.length) secs += section('tasks', 'check-square', 'Tasks', openN + ' open · ' + (tasks.length - openN) + ' done', tasksBody(tasks), ws ? { kind: 'tasks', title: 'Open Task Board' } : null);
@@ -383,8 +391,8 @@
   function onDocClick(e) {
     const ex = e.target.closest('[data-sb-expand]');
     if (ex) {
-      if (ex.dataset.sbExpand === 'tasks') { const b = $('workspaceTaskBoardBtn'); if (b) b.click(); else log('missing #workspaceTaskBoardBtn'); }
-      else openProjects(ex.dataset.name || '');
+      // UI-A1b: ⤢ from Current Document opens the view filtered to this file.
+      openScoped(ex.dataset.sbExpand === 'tasks' ? 'tasks' : 'projects');
       return;
     }
     const sec = e.target.closest('[data-sb-sec]');
@@ -485,11 +493,25 @@
   function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; }
 
   // ---------- Region 3: compact workspace panels ----------
-  async function openProjects(name) {
+  // UI-A1b — open Task Board / Projects filtered to the current file.
+  function openScoped(kind) {
+    const path = activePath();
+    if (kind === 'tasks') {
+      if (globalThis.MME_TOPBAR?.clearReturnTargetAndPill) globalThis.MME_TOPBAR.clearReturnTargetAndPill();
+      const B = globalThis.MME_TASK_BOARD, btn = $('workspaceTaskBoardBtn');
+      if (B && typeof B.open === 'function') B.open(btn, { source: path });
+      else if (btn) btn.click(); else log('missing #workspaceTaskBoardBtn');
+      return;
+    }
+    openProjects('', path);
+  }
+  globalThis.MME_SB_OPEN_SCOPED = openScoped;
+
+  async function openProjects(name, source) {
     try {
       if (globalThis.MME_TOPBAR?.clearReturnTargetAndPill) globalThis.MME_TOPBAR.clearReturnTargetAndPill();
       const V = globalThis.MME_PROJECTS_VIEW;
-      if (V && name) { V.clearFilters?.(); V.setFilter?.('search', name); }
+      if (V && (name || source)) { V.clearFilters?.(); if (source) V.setFilter?.('source', source); else V.setFilter?.('search', name); }
       const H = globalThis.MME_WORKSPACE_HOST;
       if (H && typeof H.switchTo === 'function') await H.switchTo('projects', { reason: 'sidebar project open' });
       else click('workspaceProjectsOpenButton');
@@ -590,6 +612,8 @@
     const ob = $('workspaceProjectsOpenButton');
     if (ob && ob.dataset.mmeSb !== '1') {
       ob.dataset.mmeSb = '1';
+      // UI-A1b: the Workspace Projects button (a real click) always opens everything.
+      ob.addEventListener('click', (ev) => { if (ev.isTrusted) { try { globalThis.MME_PROJECTS_VIEW?.clearFilters?.(); } catch {} } }, true);
       ob.title = 'Open Projects';
       ob.setAttribute('aria-label', 'Open Projects');
       if (globalThis.MME_ICONS?.svg) ob.innerHTML = globalThis.MME_ICONS.svg('maximize');

@@ -17,6 +17,25 @@
   //   limitations?, helpTopic? (links to a Help topic ID).
   const RELEASES = Object.freeze([
     {
+      version: '0.9.14',
+      title: 'MarkmapEditor 0.9.14: Editor and sidebar fixes',
+      summary: t`Small fixes after 0.9.13. The tool row menus always open on top and the row wraps on narrow screens. Find closes with a second click. The sidebar says whether the file is standalone or in a workspace, and ⤢ opens Tasks or Projects filtered to the current file.`,
+      expanded: false,
+      changes: [
+        { group: 'Editor', items: [
+          'H ▾ and More ▾ open on top and are never cut off; on a narrow editor the tool row wraps to a second line instead of hiding buttons.',
+          'Find opens and closes with the same button; the × in the search bar is always visible (Esc also closes).',
+          'A task typed into an empty template line now gets its automatic note on Save (⋯ opened dd/mm).',
+        ] },
+        { group: 'Sidebar', items: [
+          'Above the file name: Standalone file, Workspace · name, or Outside workspace.',
+          'Buttons: New · Open file · Open workspace.',
+          '⤢ on Tasks or Projects in Current Document opens the view filtered to this file; change Source at the top to see everything. The Workspace buttons always open everything.',
+        ] },
+      ],
+      tryIt: 'Open a workspace note with tasks and click ⤢ next to Tasks in the sidebar.',
+    },
+    {
       version: '0.9.13',
       title: 'MarkmapEditor 0.9.13: A calmer editor',
       summary: t`The editor is easier to read. The note header folds into one line, headings stand out, and the automatic notes the app keeps for tasks and projects become a small ⋯ chip. The tools are one row with words. Only the view changes — your file stays exactly the same.`,

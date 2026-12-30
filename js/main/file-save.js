@@ -441,12 +441,17 @@ function reconcileTasksBeforeSave() {
   // even though its line number changed. The observed current checkbox is
   // authoritative; applySaveLifecycle only edits the task-local mme-task
   // comment (the checkbox marker is never rewritten here).
-  const match = lifecycle.matchTasksForSave(__taskBaseline, currentTasks);
+  // UI-A1b: empty template placeholders ("- [ ]" with no text) have no identity;
+  // leave them out so filling one in reads as a new Task (opened=…), not ambiguous.
+  const __hasText = (t) => !!String((t && t.text) || '').replace(/<!--[\s\S]*?-->/g, '').replace(/(^|\s)#p[1-3]\b/g, ' ').trim();
+  const baseTasks = __taskBaseline.filter(__hasText);
+  const curTasks = currentTasks.filter(__hasText);
+  const match = lifecycle.matchTasksForSave(baseTasks, curTasks);
   const ambiguous = match.ambiguous;
 
   for (const pair of match.pairs) {
-    const baseline = __taskBaseline[pair.baseline];
-    const current = currentTasks[pair.current];
+    const baseline = baseTasks[pair.baseline];
+    const current = curTasks[pair.current];
     if (!baseline || !current) continue;
 
     // Checkbox-authoritative: only act when the current checkbox disagrees
@@ -484,7 +489,7 @@ function reconcileTasksBeforeSave() {
   // metadata writer (no manual mme-task construction in main.js).
   for (const newIndex of match.newIndices || []) {
     if (!Number.isInteger(newIndex)) continue;
-    const current = currentTasks[newIndex];
+    const current = curTasks[newIndex];
     if (!current || typeof current.raw !== 'string' || !current.raw) continue;
 
     const lineIndex = current.line - 1;

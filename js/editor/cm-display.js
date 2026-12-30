@@ -6,6 +6,7 @@
 //     "⋯" chip; the cursor line shows the raw text; ⋯ menu "Show automatic notes".
 import { StateField, StateEffect } from 'codemirror/state/dist/index.js';
 import { EditorView, Decoration, WidgetType } from 'codemirror/view/dist/index.js';
+import { openSearchPanel, closeSearchPanel, searchPanelOpen } from 'codemirror/search/dist/index.js';
 
 const K_AUTO = 'mme.showAutoNotes';
 const K_FOLD = 'mme.foldHeader';
@@ -45,6 +46,7 @@ function summaryOf(kind, fields) {
     if (g('completed')) return 'done ' + dm(g('completed'));
     if (g('status')) return g('status');
     if (g('started')) return 'started ' + dm(g('started'));
+    if (g('opened')) return 'opened ' + dm(g('opened'));
     return 'notes';
   }
   return [g('stage') || g('status') || g('state'), g('quarter') || g('close') || g('delivery')].filter(Boolean).join(' · ') || 'notes';
@@ -73,7 +75,11 @@ function openCard(view, w, anchor) {
   const row = document.createElement('div'); row.className = 'mmeAutoCardBtns';
   const btn = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.addEventListener('click', () => { closeCard(); fn(); }); row.appendChild(b); };
   const openId = w.kind === 'task' ? 'workspaceTaskBoardBtn' : 'workspaceProjectsOpenButton';
-  if (document.getElementById(openId)) btn(w.kind === 'task' ? 'Open in Task Board' : 'Open in Projects', () => document.getElementById(openId)?.click());
+  if (document.getElementById(openId)) btn(w.kind === 'task' ? 'Open in Task Board' : 'Open in Projects', () => {
+    const scoped = globalThis.MME_SB_OPEN_SCOPED;
+    if (typeof scoped === 'function') scoped(w.kind === 'task' ? 'tasks' : 'projects');
+    else document.getElementById(openId)?.click();
+  });
   btn('Show raw', () => {
     try {
       const ln = Math.min(Math.max(1, w.line), view.state.doc.lines);
@@ -261,6 +267,13 @@ export function installEditorDisplay(view) {
     state() { const v = view.state.field(displayField); return { folded: v.folded, chips: v.chips, hiddenLines: v.hiddenLines, open: v.open, prefs: { ...v.prefs } }; },
     setCursorLine(n) { const ln = Math.min(Math.max(1, n), view.state.doc.lines); view.dispatch({ selection: { anchor: view.state.doc.line(ln).from } }); },
     cursor() { return view.state.selection.main.head; },
+    searchOpen() { try { return !!searchPanelOpen(view.state); } catch { return false; } },
+    toggleSearch() {
+      try {
+        if (searchPanelOpen(view.state)) { closeSearchPanel(view); view.focus(); }
+        else { openSearchPanel(view); }
+      } catch (e) { try { window.__cmOpenSearchPanel?.(); } catch {} }
+    },
     openHeader(o) { view.dispatch({ effects: setOpen.of(o !== false) }); },
   };
   globalThis.MME_EDITOR_DISPLAY = api;

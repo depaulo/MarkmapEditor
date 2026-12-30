@@ -1,5 +1,5 @@
 // @ts-nocheck
-// UI-A1 — one editor tool row with words (0.9.13). It only forwards clicks to the
+// UI-A1/UI-A1b — one editor tool row with words (0.9.13). It only forwards clicks to the
 // existing editor buttons (same commands, same owners); the old icon row and the
 // pencil panel stay in the DOM, hidden by css/uia1.css while this bar is present.
 (function () {
@@ -16,6 +16,15 @@
   let menu = null;
   function closeMenu() { if (menu) { menu.remove(); menu = null; document.removeEventListener('mousedown', outside, true); } }
   function outside(e) { if (menu && !menu.contains(e.target) && !e.target.closest('.mmeEdBarMenuBtn')) closeMenu(); }
+  function onKey(e) { if (e.key === 'Escape' && menu) { closeMenu(); } }
+  document.addEventListener('keydown', onKey, true);
+  window.addEventListener('resize', () => closeMenu());
+  // Find toggles: a second click closes the search panel.
+  function toggleFind() {
+    const D = globalThis.MME_EDITOR_DISPLAY;
+    if (D && typeof D.toggleSearch === 'function') { D.toggleSearch(); return; }
+    fire($('editorBtnSearch'));
+  }
   function openMenu(btn, items) {
     const was = menu && menu.__owner === btn;
     closeMenu();
@@ -31,9 +40,12 @@
       b.addEventListener('click', () => { closeMenu(); run(); });
       menu.appendChild(b);
     });
-    btn.parentElement.appendChild(menu);
-    menu.style.left = btn.offsetLeft + 'px';
-    menu.style.top = (btn.offsetTop + btn.offsetHeight + 2) + 'px';
+    // UI-A1b: the menu lives on <body> (fixed) so the row can never clip it.
+    document.body.appendChild(menu);
+    const r = btn.getBoundingClientRect();
+    const mw = menu.offsetWidth || 160, mh = menu.offsetHeight || 200;
+    menu.style.left = Math.max(4, Math.min(window.innerWidth - mw - 4, r.left)) + 'px';
+    menu.style.top = (r.bottom + 2 + mh > window.innerHeight ? Math.max(4, r.top - mh - 2) : r.bottom + 2) + 'px';
     setTimeout(() => document.addEventListener('mousedown', outside, true), 0);
   }
 
@@ -54,7 +66,7 @@
     bar.setAttribute('role', 'toolbar');
     bar.setAttribute('aria-label', 'Editor tools');
     bar.append(
-      make('Find', 'Find & replace (Ctrl+F)', () => fire($('editorBtnSearch'))),
+      make('Find', 'Find & replace (Ctrl+F) — click again to close', () => toggleFind()),
       make('<span class="sep"></span>', '', () => {}, 'mmeEdBarSep'),
       make('<b>B</b>', 'Bold', () => fire(cmd('bold'))),
       make('<i>I</i>', 'Italic', () => fire(cmd('italic'))),
@@ -73,7 +85,7 @@
     const sync = () => { bar.hidden = !!overlay.hidden; if (bar.hidden) closeMenu(); };
     sync();
     new MutationObserver(sync).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
-    globalThis.MME_EDITOR_BAR = { bar, closeMenu };
+    globalThis.MME_EDITOR_BAR = { bar, closeMenu, menuOpen: () => !!menu };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();

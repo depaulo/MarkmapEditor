@@ -1264,7 +1264,11 @@
     }
   }
 
-  function open(invokerButton) {
+  function open(invokerButton, opts) {
+    // UI-A1b: opened from Current Document → filtered to that file; otherwise all sources.
+    storedSourceFilter = opts && typeof opts.source === 'string' ? opts.source : SOURCE_FILTER_DEFAULT;
+    // fix1: the Source <select> survives close; reset it too so the old file filter can't come back.
+    try { const srcSel = document.getElementById('mmeTaskBoardSourceFilter'); if (srcSel) srcSel.value = storedSourceFilter; } catch {}
     if (!getWorkspaceState()?.rootHandle) {
       showToast('Open a workspace first.', 'warn', 2200);
       return;

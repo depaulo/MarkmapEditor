@@ -56,7 +56,7 @@ const ymd = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d
 
   // Sidebar: same 3 buttons (no workspace)
   const sbNone = await page.evaluate(() => [...document.querySelectorAll('#mmeSbActions .mmeSbAct span')].map((s) => s.textContent));
-  check('sidebar (no workspace): New · Open file · Workspace', sbNone.join('|') === 'New|Open file|Workspace', sbNone);
+  check('sidebar (no workspace): New · Open file · Open workspace', sbNone.join('|') === 'New|Open file|Open workspace', sbNone);
 
   // New → Named without workspace
   await page.evaluate(() => MME_NEWNOTE.open('named'));
@@ -136,7 +136,7 @@ const ymd = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d
   check('workspace today again: opens existing, template off', again.dis && again.go === 'Open today' && /already exists/.test(again.info), again);
   await page.keyboard.press('Escape');
   const sbWs = await page.evaluate(() => ({ b: [...document.querySelectorAll('#mmeSbActions .mmeSbAct span')].map((s) => s.textContent), sw: !!document.getElementById('mmeSbSwitchWs') }));
-  check('sidebar (workspace): same 3 buttons, no extra switch icon', sbWs.b.join('|') === 'New|Open file|Workspace' && !sbWs.sw, sbWs);
+  check('sidebar (workspace): same 3 buttons, no extra switch icon', sbWs.b.join('|') === 'New|Open file|Open workspace' && !sbWs.sw, sbWs);
 
   // ⋯ menu + Playground reopen
   await page.evaluate(() => MME_NEWNOTE.openPlayground());

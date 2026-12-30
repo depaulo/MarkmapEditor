@@ -4,7 +4,7 @@ html.mme-edbar #editorOverlayToolsPanel { display: none !important; }
 #mmeEdBar {
   position: relative; order: -3; flex: none; display: flex; align-items: center; gap: 2px;
   padding: 4px 8px; border-bottom: 1px solid var(--mme-border, rgba(127,127,127,.25));
-  overflow-x: auto; scrollbar-width: none; font-size: 12.5px;
+  flex-wrap: wrap; row-gap: 2px; font-size: 12.5px;
 }
 #mmeEdBar[hidden] { display: none; }
 #mmeEdBar .mmeEdBarBtn {
@@ -16,7 +16,7 @@ html.mme-edbar #editorOverlayToolsPanel { display: none !important; }
 #mmeEdBar .mmeEdBarSep { width: 1px; padding: 0; margin: 0 4px; height: 16px; background: var(--mme-border, rgba(127,127,127,.3)); cursor: default; }
 #mmeEdBar .mmeEdBarGrow { flex: 1 1 auto; min-width: 8px; padding: 0; cursor: default; }
 .mmeEdBarMenu {
-  position: absolute; z-index: 60; min-width: 150px; padding: 4px; display: flex; flex-direction: column;
+  position: fixed; z-index: 1000; min-width: 150px; padding: 4px; display: flex; flex-direction: column;
   background: var(--mme-raised, #fff); color: var(--mme-text, #222); border: 1px solid var(--mme-border, rgba(127,127,127,.3));
   border-radius: 8px; box-shadow: var(--mme-shadow, 0 6px 20px rgba(0,0,0,.15));
 }
@@ -55,3 +55,15 @@ html.dark .mmeAutoCard { background: var(--mme-raised, #252526); color: var(--mm
 .mmeAutoCardBtns { display: flex; gap: 6px; flex-wrap: wrap; }
 .mmeAutoCardBtns button { padding: 3px 9px; border-radius: 6px; border: 1px solid var(--mme-border, rgba(127,127,127,.35)); background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .mmeAutoCardBtns button:hover { background: rgba(127,127,127,.14); }
+/* UI-A1b — search panel close (×) always visible */
+.cm-panel.cm-search { position: relative; padding-right: 30px !important; }
+.cm-panel.cm-search button[name="close"] {
+  display: inline-block !important; position: absolute; top: 4px; right: 6px; width: 22px; height: 22px; padding: 0;
+  border: 0; border-radius: 5px; background: transparent; color: var(--mme-text, inherit); font-size: 18px; line-height: 20px; cursor: pointer; opacity: .75;
+}
+.cm-panel.cm-search button[name="close"]:hover { opacity: 1; background: rgba(127,127,127,.18); }
+
+/* UI-A1b — where the current file lives (sidebar) */
+#mmeSbDocCard .mmeSbDocWhere { font-size: 11px; color: var(--mme-muted, #6b7280); margin: 0 0 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mmeSbDocCard .mmeSbDocWhere b { font-weight: 600; color: var(--mme-text, inherit); }
+#mmeSbDocCard .mmeSbDocWhere[data-where="outside"] { color: var(--mme-warning, #b45309); }
