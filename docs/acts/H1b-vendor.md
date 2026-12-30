@@ -19,10 +19,10 @@ Every outside library loads from `vendor/` in the app folder: the app starts and
 - Updating a library later = change the pinned URL in sw.js + index.html, run `npm run vendor:fetch`, commit.
 
 ## Steps
-- [ ] 1. `node apply-h1b.cjs --check` → `node apply-h1b.cjs`
-- [ ] 2. `npm run vendor:fetch` (internet needed once) → `VENDOR OK — N files …`
-- [ ] 3. `npm run check` (includes vendor:verify, vendor-map unit, e2e:h1b)
-- [ ] 4. commit (including `vendor/`) → push → STATE.md
+- [x] 1. `node apply-h1b.cjs --check` → `node apply-h1b.cjs`
+- [x] 2. `npm run vendor:fetch` (internet needed once) → `VENDOR OK — N files …`
+- [x] 3. `npm run check` (includes vendor:verify, vendor-map unit, e2e:h1b)
+- [x] 4. commit (including `vendor/`) → push → STATE.md
 
 ## Owner check (by hand)
 1. Turn Wi-Fi off (or DevTools → Network → Offline), hard-reload: editor, map, math `$x^2$` and Read view code colours all work.
