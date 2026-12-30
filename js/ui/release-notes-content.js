@@ -17,6 +17,21 @@
   //   limitations?, helpTopic? (links to a Help topic ID).
   const RELEASES = Object.freeze([
     {
+      version: '0.9.13',
+      title: 'MarkmapEditor 0.9.13: A calmer editor',
+      summary: t`The editor is easier to read. The note header folds into one line, headings stand out, and the automatic notes the app keeps for tasks and projects become a small ⋯ chip. The tools are one row with words. Only the view changes — your file stays exactly the same.`,
+      expanded: false,
+      changes: [
+        { group: 'Editor', items: [
+          'Note header (type, date) folds into one line like ▸ meeting · 2026-12-29. Click it to open or fold. ⋯ → Fold note header turns this off.',
+          'Headings are bigger and bold; #, list marks and Project: are quieter; task boxes use your accent colour; #p1/#p2/#p3 are tinted.',
+          'Automatic task and project notes show as a ⋯ chip. Click it for the details, Open in Task Board/Projects, or Show raw. Put the cursor on the line to see the raw text. ⋯ → Show automatic notes shows them everywhere.',
+          'One tool row with words: Find · B · I · H ▾ · ☐ Task · • List · Link · Image · More ▾ · Copy.',
+        ] },
+      ],
+      tryIt: 'Open a meeting note, then click the ▸ header chip and a ⋯ chip.',
+    },
+    {
       version: '0.9.12',
       title: 'MarkmapEditor 0.9.12: Works with no internet',
       summary: t`The libraries the app uses (map, editor, Markdown, math, code colours) now ship inside the app instead of being downloaded from outside websites. The app starts and works fully offline, also on networks that block those websites. Nothing changes in how it looks or works.`,

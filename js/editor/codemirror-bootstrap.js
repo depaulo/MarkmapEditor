@@ -120,6 +120,10 @@ try {
   });
 
   view = new EditorView({ state, parent: host });
+  // UI-A1 — display-only editor layer (folded header, heading styles, ⋯ notes chip).
+  import('./cm-display.js')
+    .then((m) => m.installEditorDisplay(view))
+    .catch((e) => { try { console.warn('editor display failed:', e); window.log?.('editor display failed: ' + (e?.message || e)); } catch {} });
 
   window.__cmOpenSearchPanel = function __cmOpenSearchPanel() {
     try {

@@ -17,7 +17,7 @@ const txt = path.join(tmp, 'notes.txt'); fs.writeFileSync(txt, 'hello');
   for (const s of ['#btnWelcomeContinue', '#btnWelcomeClose']) { if (await page.locator(s).isVisible()) await page.locator(s).click(); }
   await page.evaluate(() => {
     document.getElementById('mmeFixtureBanner')?.remove();
-    globalThis.__edText = () => (document.querySelector('.cm-content') ? document.querySelector('.cm-content').innerText : document.getElementById('md').value);
+    globalThis.__edText = () => (window.__cmGetText ? window.__cmGetText() : document.getElementById('md').value);
     globalThis.__edTarget = () => document.querySelector('.cm-content') || document.getElementById('md');
   });
   console.log('editor: ' + (await page.evaluate(() => (document.querySelector('.cm-content') ? 'CodeMirror' : 'textarea fallback'))));

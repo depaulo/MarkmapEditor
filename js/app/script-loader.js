@@ -155,6 +155,8 @@ function appendStylesheet(href) {
   // window / Quick guide / Playground owner.
   appendScript('./js/templates/start-content.js');
   appendScript('./js/ui/new-note.js');
+  // UI-A1 — one editor tool row with words (forwards to the existing buttons).
+  appendScript('./js/ui/editor-bar.js');
 
   // R-META2 — metadata template split. Load before templates-menu so
   // metadata/body composition helpers are available.

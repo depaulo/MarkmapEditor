@@ -1,0 +1,57 @@
+/* UI-A1 — editor display (0.9.13). Display only. Uses theme variables; accent follows theme. */
+html.mme-edbar #editorOverlayControls,
+html.mme-edbar #editorOverlayToolsPanel { display: none !important; }
+#mmeEdBar {
+  position: relative; order: -3; flex: none; display: flex; align-items: center; gap: 2px;
+  padding: 4px 8px; border-bottom: 1px solid var(--mme-border, rgba(127,127,127,.25));
+  overflow-x: auto; scrollbar-width: none; font-size: 12.5px;
+}
+#mmeEdBar[hidden] { display: none; }
+#mmeEdBar .mmeEdBarBtn {
+  flex: none; height: 26px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px;
+  background: transparent; color: var(--mme-text, inherit); font: inherit; cursor: pointer; white-space: nowrap;
+}
+#mmeEdBar .mmeEdBarBtn:hover { background: var(--mme-hover, rgba(127,127,127,.12)); }
+#mmeEdBar .mmeEdBarBtn:focus-visible { outline: 2px solid var(--mme-accent, #0d9488); outline-offset: 1px; }
+#mmeEdBar .mmeEdBarSep { width: 1px; padding: 0; margin: 0 4px; height: 16px; background: var(--mme-border, rgba(127,127,127,.3)); cursor: default; }
+#mmeEdBar .mmeEdBarGrow { flex: 1 1 auto; min-width: 8px; padding: 0; cursor: default; }
+.mmeEdBarMenu {
+  position: absolute; z-index: 60; min-width: 150px; padding: 4px; display: flex; flex-direction: column;
+  background: var(--mme-raised, #fff); color: var(--mme-text, #222); border: 1px solid var(--mme-border, rgba(127,127,127,.3));
+  border-radius: 8px; box-shadow: var(--mme-shadow, 0 6px 20px rgba(0,0,0,.15));
+}
+html.dark .mmeEdBarMenu { background: var(--mme-raised, #252526); color: var(--mme-text, #ddd); }
+.mmeEdBarMenu button { text-align: left; padding: 5px 10px; border: 0; border-radius: 5px; background: transparent; color: inherit; font: inherit; font-size: 12.5px; cursor: pointer; }
+.mmeEdBarMenu button:hover, .mmeEdBarMenu button:focus-visible { background: var(--mme-hover, rgba(127,127,127,.14)); outline: none; }
+
+/* 2 — headings and quiet marks (still plain text) */
+.cm-line.cm-mme-h { font-weight: 700; }
+.cm-line.cm-mme-h1 { font-size: 1.32em; line-height: 1.5; }
+.cm-line.cm-mme-h2 { font-size: 1.16em; line-height: 1.5; }
+.cm-line.cm-mme-h3 { font-size: 1.06em; }
+.cm-line.cm-mme-h span { text-decoration: none !important; }
+.cm-mme-mark, .cm-mme-mark span { color: var(--mme-muted, #8a8f98) !important; font-weight: 400; opacity: .75; }
+.cm-mme-box, .cm-mme-box span { color: var(--mme-accent, #0d9488) !important; }
+.cm-mme-pri { border-radius: 4px; padding: 0 3px; font-size: .9em; background: rgba(127,127,127,.12); }
+.cm-mme-pri1 { color: #c2410c; } .cm-mme-pri2 { color: #a16207; } .cm-mme-pri3 { color: #4d7c0f; }
+html.dark .cm-mme-pri1 { color: #fb923c; } html.dark .cm-mme-pri2 { color: #facc15; } html.dark .cm-mme-pri3 { color: #a3e635; }
+
+/* 1 — folded header, 8 — automatic notes chip */
+.cm-mme-fm, .cm-mme-auto {
+  display: inline-block; padding: 0 7px; margin: 0 2px; border-radius: 999px; font-size: .82em; line-height: 1.6;
+  color: var(--mme-muted, #6b7280); background: var(--mme-accent-soft, rgba(127,127,127,.12)); cursor: pointer; user-select: none; vertical-align: baseline;
+}
+.cm-mme-fm:hover, .cm-mme-auto:hover { background: rgba(127,127,127,.22); }
+.cm-mme-auto { margin-left: 8px; }
+.mmeAutoCard {
+  position: absolute; z-index: 80; min-width: 220px; max-width: 320px; padding: 10px 12px; font-size: 12.5px;
+  background: var(--mme-raised, #fff); color: var(--mme-text, #222); border: 1px solid var(--mme-border, rgba(127,127,127,.3));
+  border-radius: 10px; box-shadow: var(--mme-shadow, 0 8px 24px rgba(0,0,0,.16));
+}
+html.dark .mmeAutoCard { background: var(--mme-raised, #252526); color: var(--mme-text, #ddd); }
+.mmeAutoCardTitle { font-weight: 650; margin-bottom: 6px; }
+.mmeAutoCard dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0 0 8px; }
+.mmeAutoCard dt { color: var(--mme-muted, #6b7280); } .mmeAutoCard dd { margin: 0; overflow-wrap: anywhere; }
+.mmeAutoCardBtns { display: flex; gap: 6px; flex-wrap: wrap; }
+.mmeAutoCardBtns button { padding: 3px 9px; border-radius: 6px; border: 1px solid var(--mme-border, rgba(127,127,127,.35)); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.mmeAutoCardBtns button:hover { background: rgba(127,127,127,.14); }
