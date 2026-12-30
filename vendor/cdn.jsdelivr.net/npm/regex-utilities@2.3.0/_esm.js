@@ -1,0 +1,7 @@
+/**
+ * Bundled by jsDelivr using Rollup v4.62.2 and esbuild v0.28.1.
+ * Original file: /npm/regex-utilities@2.3.0/src/index.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+const f=Object.freeze({DEFAULT:"DEFAULT",CHAR_CLASS:"CHAR_CLASS"});function r(t,i,s,c){const u=new RegExp(String.raw`${i}|(?<$skip>\[\^?|\\?.)`,"gsu"),n=[!1];let e=0,l="";for(const o of t.matchAll(u)){const{0:a,groups:{$skip:g}}=o;if(!g&&(!c||c===f.DEFAULT==!e)){s instanceof Function?l+=s(o,{context:e?f.CHAR_CLASS:f.DEFAULT,negated:n[n.length-1]}):l+=s;continue}a[0]==="["?(e++,n.push(a[1]==="^")):a==="]"&&e&&(e--,n.pop()),l+=a}return l}function h(t,i,s,c){r(t,i,s,c)}function p(t,i,s=0,c){if(!new RegExp(i,"su").test(t))return null;const u=new RegExp(`${i}|(?<$skip>\\\\?.)`,"gsu");u.lastIndex=s;let n=0,e;for(;e=u.exec(t);){const{0:l,groups:{$skip:o}}=e;if(!o&&(!c||c===f.DEFAULT==!n))return e;l==="["?n++:l==="]"&&n&&n--,u.lastIndex==e.index&&u.lastIndex++}return null}function C(t,i,s){return!!p(t,i,0,s)}function d(t,i){const s=/\\?./gsu;s.lastIndex=i;let c=t.length,u=0,n=1,e;for(;e=s.exec(t);){const[l]=e;if(l==="[")u++;else if(u)l==="]"&&u--;else if(l==="(")n++;else if(l===")"&&(n--,!n)){c=e.index;break}}return t.slice(i,c)}export{f as Context,p as execUnescaped,h as forEachUnescaped,d as getGroupContents,C as hasUnescaped,r as replaceUnescaped};

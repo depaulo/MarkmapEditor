@@ -554,12 +554,65 @@ function filterNewAssets(items, set) {
   return out;
 }
 
+// H1b — markmap asks for its feature assets (KaTeX, highlight.js, webfontloader)
+// on jsDelivr; serve the local copies in vendor/ instead (same rule as
+// scripts/lib/vendor-map.cjs). Unknown hosts are left as they are.
+function mmeVendorUrl(url) {
+  try {
+    const u = new URL(url, document.baseURI);
+    if (u.host !== 'cdn.jsdelivr.net' && u.host !== 'deno.land') return url;
+    let p = u.pathname;
+    if (p.endsWith('/+esm')) p = p.slice(0, -5) + '/_esm.js';
+    else if (!/\.(m?js|css|woff2?|ttf|json|wasm)$/i.test(p)) p = p.replace(/\/$/, '') + '/_entry.js';
+    return new URL('vendor/' + u.host + p, document.baseURI).href;
+  } catch {
+    return url;
+  }
+}
+function mmeVendorAsset(item) {
+  if (!item || typeof item !== 'object' || !item.data) return item;
+  const data = { ...item.data };
+  if (typeof data.src === 'string') data.src = mmeVendorUrl(data.src);
+  if (typeof data.href === 'string') data.href = mmeVendorUrl(data.href);
+  return { ...item, data };
+}
+globalThis.mmeVendorUrl = mmeVendorUrl;
+
+// H1b fix2 — markmap plugins (KaTeX, highlight.js) add their own <script>/<link>
+// tags with jsDelivr addresses. Rewrite those addresses to the vendor/ copy at the
+// moment they are set, whatever code sets them. Other addresses are untouched.
+(function installVendorShim() {
+  try {
+    const hook = (proto, prop) => {
+      const d = Object.getOwnPropertyDescriptor(proto, prop);
+      if (!d || typeof d.set !== 'function' || d.set.__mmeVendor) return;
+      const set = function (v) { return d.set.call(this, typeof v === 'string' ? mmeVendorUrl(v) : v); };
+      set.__mmeVendor = true;
+      Object.defineProperty(proto, prop, { configurable: true, enumerable: d.enumerable, get: d.get, set });
+    };
+    hook(HTMLScriptElement.prototype, 'src');
+    hook(HTMLLinkElement.prototype, 'href');
+    const sa = Element.prototype.setAttribute;
+    if (!sa.__mmeVendor) {
+      const wrapped = function (name, value) {
+        const n = String(name).toLowerCase();
+        if ((n === 'src' && this instanceof HTMLScriptElement) || (n === 'href' && this instanceof HTMLLinkElement)) value = mmeVendorUrl(String(value));
+        return sa.call(this, name, value);
+      };
+      wrapped.__mmeVendor = true;
+      Element.prototype.setAttribute = wrapped;
+    }
+  } catch (err) {
+    try { log('Vendor shim not installed: ' + (err?.message || err)); } catch {}
+  }
+})();
+
 async function ensureAssets(features, phase = 'render') {
   const { loadCSS, loadJS } = window.markmap;
   const t = ensureTransformer();
   const assets = t.getUsedAssets(features);
-  const styles = normalizeAssetList(assets.styles);
-  const scripts = normalizeAssetList(assets.scripts);
+  const styles = normalizeAssetList(assets.styles).map(mmeVendorAsset);
+  const scripts = normalizeAssetList(assets.scripts).map(mmeVendorAsset);
   const newStyles = filterNewAssets(styles, loadedCss);
   const newScripts = filterNewAssets(scripts, loadedJs);
   if (newStyles.length) {

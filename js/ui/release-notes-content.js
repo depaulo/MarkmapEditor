@@ -17,6 +17,19 @@
   //   limitations?, helpTopic? (links to a Help topic ID).
   const RELEASES = Object.freeze([
     {
+      version: '0.9.12',
+      title: 'MarkmapEditor 0.9.12: Works with no internet',
+      summary: t`The libraries the app uses (map, editor, Markdown, math, code colours) now ship inside the app instead of being downloaded from outside websites. The app starts and works fully offline, also on networks that block those websites. Nothing changes in how it looks or works.`,
+      expanded: false,
+      changes: [
+        { group: 'Offline', items: [
+          'Map (markmap, d3), editor (CodeMirror), Markdown (marked), math (KaTeX + fonts) and code colours (Shiki, highlight.js) load from the app folder (vendor/).',
+          'The offline cache stores the same local copies; no outside request is needed at start.',
+          'Nothing else changes: same versions of every library, same look, same exports.',
+        ] },
+      ],
+    },
+    {
       version: '0.9.11',
       title: 'MarkmapEditor 0.9.11: New note, templates, Quick guide and Playground',
       summary: t`One New button opens a window with Today and Named, and a template list. The sidebar keeps the same three buttons with or without a workspace. Welcome follows your theme colour and shows real examples; the Quick guide explains the basics on one screen and the Playground is a note with every syntax to try.`,

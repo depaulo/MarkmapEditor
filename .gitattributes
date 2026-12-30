@@ -1,0 +1,2 @@
+# H1b — vendored libraries: byte-for-byte copies, not our code.
+vendor/** -whitespace linguist-vendored

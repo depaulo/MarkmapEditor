@@ -31,7 +31,7 @@ function normalizeShikiLang(lang) {
 
 async function initShiki() {
   if (!__shikiHighlighterPromise) {
-    __shikiHighlighterPromise = import('https://cdn.jsdelivr.net/npm/shiki@4.0.2/+esm').then(
+    __shikiHighlighterPromise = import(new URL('vendor/cdn.jsdelivr.net/npm/shiki@4.0.2/_esm.js', document.baseURI).href).then(
       ({ createHighlighter }) => {
         return createHighlighter({
           themes: ['github-light', 'github-dark'],

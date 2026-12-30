@@ -10,17 +10,17 @@
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <!-- External libraries (Markmap + Markdown) -->
-    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2"></script>
-    <script src="https://cdn.jsdelivr.net/npm/markmap-lib@0.18.13"></script>
-    <script src="https://cdn.jsdelivr.net/npm/markmap-view@0.18.13"></script>
-    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+    <!-- Libraries (Markmap + Markdown). H1b: local copies in vendor/ (scripts/vendor-fetch.cjs) -->
+    <script src="./vendor/cdn.jsdelivr.net/npm/d3@7.9.2/_entry.js"></script>
+    <script src="./vendor/cdn.jsdelivr.net/npm/markmap-lib@0.18.13/_entry.js"></script>
+    <script src="./vendor/cdn.jsdelivr.net/npm/markmap-view@0.18.13/_entry.js"></script>
+    <script src="./vendor/cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
 
     <!-- Import map (CodeMirror) -->
     <script type="importmap">
       {
         "imports": {
-          "codemirror/": "https://deno.land/x/codemirror_esm@v6.0.1/esm/"
+          "codemirror/": "./vendor/deno.land/x/codemirror_esm@v6.0.1/esm/"
         }
       }
     </script>
