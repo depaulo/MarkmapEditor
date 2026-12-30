@@ -2,17 +2,16 @@
 Update at the end of every ACT and every session. Keep under ~80 lines.
 
 ## Now
-- Version: 0.9.13 (sw.js APP_VERSION `markmap-journal-pwa-0.9.13-editor`)
+- Version: 0.9.14 (sw.js APP_VERSION `markmap-journal-pwa-0.9.14-fixes`)
 - Branch: development · last accepted tag: accepted/0.9.5
 - Active ACT: none
-- Status: COMPLETE — UI-A1 (0.9.13) committed as 636fcd0, pushed to development. All tests pass: release parity OK, unit tests pass, validate:quick 3/3, all e2e suites pass including e2e:uia1.
+- Status: COMPLETE — UI-A1b (0.9.14) committed as 720b9d6, pushed to development. All tests pass: release parity OK, unit tests pass, validate:quick 3/3, all e2e suites pass including e2e:uia1b.
 
 ## Next ACTs (in order)
-1. UI-A2
-2. UI-A3
-3. UI-B
-4. UI-C
-5. 1.0 RC
+1. UI-A2+A3 (map + Read; cursor branch last, droppable)
+2. UI-B
+3. UI-C
+4. 1.0 RC
 
 ## Done ACTs
 - U3 — Welcome + starter document (commit 5d03337)
@@ -37,6 +36,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - TPL — New note window, templates, Welcome, Quick guide, Playground (commit 6a65987)
 - H1b — Offline libraries (commit 3b52647)
 - UI-A1 — Editor display (commit 636fcd0)
+- UI-A1b — Editor/sidebar fixes (commit 720b9d6)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -133,6 +133,9 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - UI-A1:
   1. Open a note with header + tasks + Project: — header is one chip, notes are ⋯ chips, arrow keys move smoothly past the hidden project line.
   2. Click ⋯ → card; Show raw; ⋯ menu toggles; dark theme and another accent look right.
+- UI-A1b:
+  1. Today note: type a task into the empty `- [ ]`, Save → the line gets a ⋯ "opened" chip. Narrow editor: all tool buttons visible, H ▾/More ▾ work; Find opens/closes.
+  2. Sidebar shows Standalone/Workspace/Outside; ⤢ Tasks/Projects open filtered to the file; the Workspace panel buttons open all.
 - H2b:
   1. Long note file names shorten with … (date visible).
   2. Back to Composer/Save turn accent on hover.

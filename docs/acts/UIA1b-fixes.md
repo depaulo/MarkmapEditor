@@ -9,10 +9,10 @@ Owner feedback on 0.9.13. Display/navigation only, plus one save-matching fix.
 - Save: empty template tasks (`- [ ]` with no text) are ignored by the save matcher, so filling one in becomes a new task (gets `opened=`) instead of "ambiguous". ⋯ chip shows "opened dd/mm".
 
 Steps
-- [ ] 1 patcher --check, apply, delete patcher
-- [ ] 2 npm run check — all PASS (incl. e2e:uia1b)
-- [ ] 3 commit feat(uia1b) + push
-- [ ] 4 STATE.md + docs commit
+- [x] 1 patcher --check, apply, delete patcher
+- [x] 2 npm run check — all PASS (incl. e2e:uia1b)
+- [x] 3 commit feat(uia1b) + push
+- [x] 4 STATE.md + docs commit
 
 Owner checks
 - Today note: type a task into the empty `- [ ]`, Save → the line gets a ⋯ "opened" chip. Narrow editor: all tool buttons visible, H ▾/More ▾ work; Find opens/closes.
