@@ -2,16 +2,15 @@
 Update at the end of every ACT and every session. Keep under ~80 lines.
 
 ## Now
-- Version: 0.9.14 (sw.js APP_VERSION `markmap-journal-pwa-0.9.14-fixes`)
+- Version: 0.9.15 (sw.js APP_VERSION `markmap-journal-pwa-0.9.15-read`)
 - Branch: development · last accepted tag: accepted/0.9.5
 - Active ACT: none
-- Status: COMPLETE — UI-A1b (0.9.14) committed as 720b9d6, pushed to development. All tests pass: release parity OK, unit tests pass, validate:quick 3/3, all e2e suites pass including e2e:uia1b.
+- Status: COMPLETE — UI-A2+A3 (0.9.15) committed as d44d21f, pushed to development. All tests pass: release parity OK, unit tests pass, validate:quick 3/3, all e2e suites pass including e2e:uia2.
 
 ## Next ACTs (in order)
-1. UI-A2+A3 (map + Read; cursor branch last, droppable)
-2. UI-B
-3. UI-C
-4. 1.0 RC
+1. UI-B
+2. UI-C
+3. 1.0 RC
 
 ## Done ACTs
 - U3 — Welcome + starter document (commit 5d03337)
@@ -37,6 +36,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - H1b — Offline libraries (commit 3b52647)
 - UI-A1 — Editor display (commit 636fcd0)
 - UI-A1b — Editor/sidebar fixes (commit 720b9d6)
+- UI-A2+A3 — Map controls, Read / HTML Preview, map branch outline (commit d44d21f)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -136,6 +136,10 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 - UI-A1b:
   1. Today note: type a task into the empty `- [ ]`, Save → the line gets a ⋯ "opened" chip. Narrow editor: all tool buttons visible, H ▾/More ▾ work; Find opens/closes.
   2. Sidebar shows Standalone/Workspace/Outside; ⤢ Tasks/Projects open filtered to the file; the Workspace panel buttons open all.
+- UI-A2+A3:
+  1. Edit + Map: controls have words; "Level N" follows − / +; click Fullscreen, then press Esc.
+  2. Put the cursor in different sections: the matching map node is outlined; nothing moves. ⋯ → Highlight map branch toggles it.
+  3. HTML Preview (Layout → Review): Top · Fullscreen · More ▾; Copy/Export under More; Read mode and Preview show chips, the Project card and bordered tables in light and dark.
 - H2b:
   1. Long note file names shorten with … (date visible).
   2. Back to Composer/Save turn accent on hover.

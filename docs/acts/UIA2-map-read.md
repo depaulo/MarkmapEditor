@@ -25,10 +25,10 @@ Changed: index.html, js/ui/{icons,sidebar,topbar,view-layout}.js, js/editor/cm-d
 js/main.js, js/app/script-loader.js, css/html-preview.css, sw.js, release files, package.json, e2e-{uia1b,tpl,report-sidebar}.
 
 ## Steps
-- [ ] 1 patcher --check, apply, delete patcher
-- [ ] 2 npm run check — all PASS (incl. e2e:uia2)
-- [ ] 3 commit feat(uia2) + push
-- [ ] 4 STATE.md + docs commit
+- [x] 1 patcher --check, apply, delete patcher
+- [x] 2 npm run check — all PASS (incl. e2e:uia2)
+- [x] 3 commit feat(uia2) + push
+- [x] 4 STATE.md + docs commit
 
 ## Owner checks
 1. Edit + Map: controls have words; "Level N" follows − / +; click Fullscreen, then press Esc.
