@@ -133,12 +133,12 @@ const mapState = (page) => page.evaluate(() => ({
   await page.click('#mmeReadMore'); await page.click('.mmeReadMoreMenu button:nth-child(2)'); await page.waitForTimeout(250);
   const clip = await page.evaluate(() => window.__clip);
   check('Copy text: the document, without chips or card', clip[0] && /Customer meeting/.test(clip[0]) && /Project: Site upgrade \[500000 USD\] \[28Q2\]/.test(clip[0]) && !/29 Dec 2026|500,000|View in Projects/.test(clip[0]), (clip[0] || '').slice(0, 200));
-  check('Copy HTML: plain markup, no display decorations', clip[1] && !/mmeRead|data-mme/.test(clip[1]) && /<p>Project: Site upgrade \[500000 USD\] \[28Q2\]<\/p>/.test(clip[1]), (clip[1] || '').slice(0, 200));
+  check('Copy HTML: plain markup, no display decorations', clip[1] && !/mmeRead|data-mme|data-src/.test(clip[1]) && /<p>Project: Site upgrade \[500000 USD\] \[28Q2\]<\/p>/.test(clip[1]), (clip[1] || '').slice(0, 200));
   const dl = page.waitForEvent('download', { timeout: 8000 }).catch(() => null);
   await page.click('#mmeReadMore'); await page.click('.mmeReadMoreMenu button:nth-child(3)');
   const d = await dl; let exported = '';
   if (d) { const p = await d.path(); exported = require('fs').readFileSync(p, 'utf8'); }
-  check('Export HTML still downloads a clean file', !!d && /Customer meeting/.test(exported) && !/mmeRead|data-mme/.test(exported), { got: !!d, size: exported.length });
+  check('Export HTML still downloads a clean file', !!d && /Customer meeting/.test(exported) && !/mmeRead|data-mme|data-src/.test(exported), { got: !!d, size: exported.length });
   check('the file text is still unchanged', (await page.evaluate(() => window.__cmGetText())) === MD, null);
 
   await page.evaluate(() => { const p = document.getElementById('htmlPane'); p.scrollTop = 400; }); 

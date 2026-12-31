@@ -925,7 +925,7 @@ async function exportHtmlPreview() {
 
     const isDark = document.documentElement.classList.contains('dark');
     const title = currentFileName || 'markmap.md';
-    const bodyHtml = await renderHtmlWithShiki(mdEl.value);
+    const bodyHtml = await renderHtmlWithShiki(mdEl.value, { staticTheme: true });
 
     const css = __standaloneHtmlCss(isDark);
 

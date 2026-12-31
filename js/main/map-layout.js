@@ -186,6 +186,8 @@ function initViewLayoutRegistry() {
 
 function _onEditorScroll() {
   if (_scrollSyncBusy) return;
+  // UI-A4: js/ui/doc-sync.js owns scroll sync when CodeMirror is running (the textarea fallback keeps this path)
+  if (globalThis.MME_DOC_SYNC?.active && globalThis.MME_EDITOR_DISPLAY) return;
   syncHtmlScrollToEditor('editor scroll');
 }
 
@@ -369,6 +371,13 @@ function _getApproxEditorLineFromScroll() {
 
 function syncHtmlScrollToEditor(reason = 'sync') {
   if (htmlPane.style.display !== 'block') return;
+  // UI-A4: line-based sync. Falls through to the heading/proportion code below only when
+  // the new module is missing or has no source-line map for this render.
+  try {
+    if (globalThis.MME_DOC_SYNC?.active && htmlPane.getAttribute('data-src-map') && htmlPane.getAttribute('data-src-map') !== 'none') {
+      if (globalThis.MME_DOC_SYNC.syncAll('editor', reason)) return;
+    }
+  } catch {}
 
   const ed = _getEditorScrollEl();
   if (!ed) return;
@@ -546,6 +555,11 @@ function _pickClosestByLine(candidates, currentLine) {
 }
 
 function _scrollEditorToLine(lineNo, reason = 'jump') {
+  try {
+    // UI-A4: the map click also brings the Read view / HTML Preview to this heading
+    // (the editor may be hidden while Read is shown).
+    globalThis.MME_DOC_SYNC?.revealLine?.(lineNo, { source: 'map' });
+  } catch {}
   try {
     if (typeof window.__cmScrollToLine === 'function') {
       window.__cmScrollToLine(lineNo);

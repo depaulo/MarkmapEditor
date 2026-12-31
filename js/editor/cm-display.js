@@ -272,6 +272,28 @@ export function installEditorDisplay(view) {
     state() { const v = view.state.field(displayField); return { folded: v.folded, chips: v.chips, hiddenLines: v.hiddenLines, open: v.open, prefs: { ...v.prefs } }; },
     setCursorLine(n) { const ln = Math.min(Math.max(1, n), view.state.doc.lines); view.dispatch({ selection: { anchor: view.state.doc.line(ln).from } }); },
     cursor() { return view.state.selection.main.head; },
+    // UI-A4 — scroll position as a (fractional, 0-based) SOURCE LINE, used by the scroll sync.
+    lineAtTop() {
+      try {
+        const sc = view.scrollDOM;
+        const block = view.lineBlockAtHeight(sc.scrollTop - view.documentPadding.top);
+        const ln = view.state.doc.lineAt(block.from).number - 1;
+        const frac = block.height > 0 ? Math.max(0, Math.min(1, (sc.scrollTop - view.documentPadding.top - block.top) / block.height)) : 0;
+        return ln + frac;
+      } catch { return 0; }
+    },
+    scrollTopToLine(line) {
+      try {
+        const doc = view.state.doc;
+        const l = Math.max(0, Math.min(doc.lines - 1, Math.floor(line)));
+        const frac = Math.max(0, Math.min(1, line - l));
+        const block = view.lineBlockAt(doc.line(l + 1).from);
+        const sc = view.scrollDOM;
+        sc.scrollTop = Math.max(0, block.top + frac * block.height + view.documentPadding.top);
+        return sc.scrollTop;
+      } catch { return null; }
+    },
+    scrollEl() { return view.scrollDOM; },
     searchOpen() { try { return !!searchPanelOpen(view.state); } catch { return false; } },
     toggleSearch() {
       try {

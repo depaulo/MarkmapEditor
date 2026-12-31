@@ -162,6 +162,9 @@ function appendStylesheet(href) {
   appendScript('./js/ui/map-bar.js');
   appendScript('./js/ui/read-bar.js');
 
+  // UI-A4 — one scroll/position model (editor, Read, HTML Preview, map).
+  appendScript('./js/ui/doc-sync.js');
+
   // R-META2 — metadata template split. Load before templates-menu so
   // metadata/body composition helpers are available.
   appendScript('./js/templates/metadata-templates.js');

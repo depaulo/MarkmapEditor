@@ -481,6 +481,7 @@ async function switchToRead() {
 
   try {
     readSurface = ensureDocumentReadSurface();
+    globalThis.MME_DOC_SYNC?.wire?.(); // UI-A4: the Read surface is created on first use; attach its scroll listener now
 
     // ACT 5C — capture editor state before render/hide so the restored
     // selection and scroll reflect the live editor at command time.
@@ -505,6 +506,8 @@ async function switchToRead() {
     if (cmScroller instanceof HTMLElement) {
       readingPosition = _getScrollRatio(cmScroller);
     }
+    // UI-A4: remember the SOURCE LINE at the top of the editor (captured while it is visible).
+    const readStartLine = globalThis.MME_DOC_SYNC?.capture?.('editor');
 
     readSurface.hidden = false;
 
@@ -519,7 +522,11 @@ async function switchToRead() {
     // ACT 5C — align Read Surface after rendered layout is measurable.
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        alignDocumentReadSurface(readSurface, readingPosition);
+        if (readStartLine != null && readSurface.getAttribute('data-src-map') && readSurface.getAttribute('data-src-map') !== 'none') {
+          globalThis.MME_DOC_SYNC.apply('read', readStartLine);
+        } else {
+          alignDocumentReadSurface(readSurface, readingPosition);
+        }
       });
     });
 
@@ -579,6 +586,9 @@ async function switchToEdit() {
     readSurface instanceof HTMLElement
       ? _getScrollRatio(readSurface)
       : null;
+  // UI-A4: the SOURCE LINE at the top of the Read view (captured while it is visible).
+  const readLine =
+    readSurface instanceof HTMLElement ? globalThis.MME_DOC_SYNC?.capture?.('read') : null;
 
   if (readSurface) {
     readSurface.hidden = true;
@@ -605,7 +615,9 @@ async function switchToEdit() {
   // current Read scroll rather than the stale Edit scrollTop. Guarded to 0–1;
   // skipped when there was no Read Surface (first boot), preserving the restored
   // Edit scrollTop instead of zeroing it.
-  if (readRatio !== null) {
+  if (readLine != null && globalThis.MME_DOC_SYNC) {
+    globalThis.MME_DOC_SYNC.apply('editor', readLine);
+  } else if (readRatio !== null) {
     const cmScroller = document.querySelector('#cmHost .cm-scroller');
 
     if (cmScroller instanceof HTMLElement) {

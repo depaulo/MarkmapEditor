@@ -36,27 +36,10 @@ let __shikiHighlighterPromise = null;
       const htmlPaneEl = document.getElementById('htmlPane');
       const mdEl = document.getElementById('md');
 
-      if (
-        htmlPaneEl &&
-        mdEl &&
-        htmlPaneEl.style.display === 'block' &&
-        typeof renderHtmlWithShiki === 'function'
-      ) {
-        htmlPaneEl.innerHTML = await renderHtmlWithShiki(mdEl.value);
-        mmeDecorateRendered(htmlPaneEl, mdEl.value);
-
-        if (typeof buildHtmlHeadingIndex === 'function') {
-          buildHtmlHeadingIndex();
-        }
-
-        if (typeof syncHtmlScrollToEditor === 'function') {
-          syncHtmlScrollToEditor('dark mode html refresh');
-        }
-
-        if (typeof log === 'function') {
-          log('Dark mode: HTML pane refreshed only');
-        }
-      }
+      // UI-A4: code blocks carry both themes as CSS variables (see renderHtmlWithShiki),
+      // so the HTML Preview and the Read view repaint at once and nothing is re-rendered.
+      void htmlPaneEl;
+      void mdEl;
 
       if (typeof syncToolbarHeight === 'function') {
         syncToolbarHeight();

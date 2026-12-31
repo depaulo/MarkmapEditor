@@ -173,11 +173,15 @@ function wikiExpand(str) {
   return result || value;
 }
 
-async function renderHtmlWithShiki(mdText) {
+// opts.staticTheme === true -> one fixed theme (used by Export HTML: the file has no
+// theme switch). Otherwise code blocks carry BOTH themes as CSS variables, so a
+// light/dark change repaints them at once without re-rendering the document.
+async function renderHtmlWithShiki(mdText, opts) {
   const highlighter = await initShiki();
 
   const isDark = document.documentElement.classList.contains('dark');
   const theme = isDark ? 'github-dark' : 'github-light';
+  const dualTheme = !(opts && opts.staticTheme === true);
 
   const renderer = new marked.Renderer();
 
@@ -213,10 +217,16 @@ async function renderHtmlWithShiki(mdText) {
     const normalizedLang = normalizeShikiLang(lang);
 
     try {
-      const html = highlighter.codeToHtml(String(code), {
-        lang: normalizedLang,
-        theme,
-      });
+      const html = highlighter.codeToHtml(
+        String(code),
+        dualTheme
+          ? {
+              lang: normalizedLang,
+              themes: { light: 'github-light', dark: 'github-dark' },
+              defaultColor: false,
+            }
+          : { lang: normalizedLang, theme }
+      );
 
       return `
 <div class="code-block">
@@ -706,6 +716,7 @@ function mmeDecorateRendered(container, markdown) {
     if (!(container instanceof HTMLElement)) return;
     container.querySelectorAll('[data-mme-deco]').forEach((n) => n.remove());
     const source = String(markdown || '');
+    mmeStampSourceLines(container, source); // UI-A4: before chips/cards, so only real blocks are matched
     const fm = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/.exec(source);
     const head = fm ? fm[1] : '';
     const type = /^type:[ \t]*([A-Za-z][\w-]*)[ \t]*$/m.exec(head)?.[1];
@@ -761,6 +772,112 @@ function mmeDecorateRendered(container, markdown) {
 function mmeStripReadDecorations(container) {
   const clone = container.cloneNode(true);
   clone.querySelectorAll('[data-mme-deco]').forEach((n) => n.remove());
+  clone.querySelectorAll('[data-src-line]').forEach((n) => { n.removeAttribute('data-src-line'); n.removeAttribute('data-src-lines'); }); // UI-A4 stamps
   clone.querySelectorAll('[data-mme-orig]').forEach((n) => n.replaceWith(...n.childNodes));
   return clone;
+}
+
+// UI-A4 — source-line stamping. The Markdown lexer already knows where every top-level block
+// starts; matching those blocks to the rendered children (same order) gives each rendered
+// element a data-src-line (0-based, same as the editor). Scroll sync then maps positions by
+// SOURCE LINE instead of by scroll proportion. All-or-nothing: if the rendered blocks do not
+// line up with the tokens (raw HTML blocks, unusual markup) nothing is stamped except the
+// headings, and the sync falls back to heading anchors, then to proportion.
+function mmeCountNewlines(text) {
+  let n = 0;
+  for (let i = 0; i < text.length; i += 1) if (text.charCodeAt(i) === 10) n += 1;
+  return n;
+}
+
+function mmeStampSourceLines(container, markdown) {
+  try {
+    if (!(container instanceof HTMLElement)) return 'none';
+    container.querySelectorAll('[data-src-line]').forEach((el) => {
+      el.removeAttribute('data-src-line');
+      el.removeAttribute('data-src-lines');
+    });
+    if (typeof marked === 'undefined' || typeof marked.lexer !== 'function') return 'none';
+
+    const source = stripMmeTaskMetadataForRender(stripLeadingFrontmatterForRender(markdown));
+    const tokens = marked.lexer(source.replace(/\r\n?/g, '\n'));
+    const blocks = [];
+    let ok = true;
+    let line = 0;
+    for (const token of tokens) {
+      const raw = String(token.raw || '');
+      const span = mmeCountNewlines(raw);
+      const type = token.type;
+      if (type === 'space' || type === 'def') {
+        // no element
+      } else if (type === 'html') {
+        // Only a comment-only HTML block (e.g. <!-- mme-project: ... -->) renders no element.
+        if (!/^\s*(<!--[\s\S]*?-->\s*)+$/.test(raw)) ok = false;
+      } else if (['heading', 'paragraph', 'list', 'code', 'table', 'blockquote', 'hr'].includes(type)) {
+        blocks.push({ token, line, span: Math.max(1, span) });
+      } else {
+        ok = false; // unknown block type: do not guess
+      }
+      line += span;
+    }
+
+    const kids = Array.from(container.children).filter((el) => !el.hasAttribute('data-mme-deco'));
+    const want = {
+      heading: /^H[1-6]$/,
+      paragraph: /^P$/,
+      list: /^(UL|OL)$/,
+      code: /^(DIV|PRE)$/,
+      table: /^TABLE$/,
+      blockquote: /^BLOCKQUOTE$/,
+      hr: /^HR$/,
+    };
+    if (ok && kids.length === blocks.length && blocks.every((b, i) => want[b.token.type].test(kids[i].tagName))) {
+      blocks.forEach((b, i) => {
+        const el = kids[i];
+        el.setAttribute('data-src-line', String(b.line));
+        el.setAttribute('data-src-lines', String(b.span));
+        if (b.token.type === 'list' && Array.isArray(b.token.items)) {
+          const lis = Array.from(el.children).filter((c) => c.tagName === 'LI');
+          if (lis.length === b.token.items.length) {
+            let at = b.line;
+            b.token.items.forEach((item, k) => {
+              const n = Math.max(1, mmeCountNewlines(String(item.raw || '')));
+              lis[k].setAttribute('data-src-line', String(at));
+              lis[k].setAttribute('data-src-lines', String(n));
+              at += mmeCountNewlines(String(item.raw || ''));
+            });
+          }
+        }
+      });
+      container.setAttribute('data-src-map', 'blocks');
+      container.setAttribute('data-src-total', String(line));
+      globalThis.MME_DOC_SYNC?.invalidate?.(container);
+      return 'blocks';
+    }
+
+    // Fallback: headings only (they are the same elements, in the same order, as the
+    // "# Title" lines outside code fences).
+    const heads = [];
+    let inFence = false;
+    source.split('\n').forEach((text, i) => {
+      if (/^\s*(```|~~~)/.test(text)) inFence = !inFence;
+      else if (!inFence && /^#{1,6}\s+\S/.test(text)) heads.push(i);
+    });
+    const hEls = Array.from(container.querySelectorAll(':scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6'));
+    if (heads.length && heads.length === hEls.length) {
+      hEls.forEach((el, i) => {
+        el.setAttribute('data-src-line', String(heads[i]));
+        el.setAttribute('data-src-lines', '1');
+      });
+      container.setAttribute('data-src-map', 'headings');
+      container.setAttribute('data-src-total', String(source.split('\n').length));
+      globalThis.MME_DOC_SYNC?.invalidate?.(container);
+      return 'headings';
+    }
+    container.setAttribute('data-src-map', 'none');
+    globalThis.MME_DOC_SYNC?.invalidate?.(container);
+    return 'none';
+  } catch (e) {
+    try { container.setAttribute('data-src-map', 'none'); } catch {}
+    return 'none';
+  }
 }

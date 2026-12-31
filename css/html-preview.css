@@ -20,14 +20,37 @@
   height: auto;
 }
 
-#htmlPane pre.shiki {
+/* Code blocks: shared by the HTML Preview and the Read view. Both Shiki themes are in the
+   markup as CSS variables, so light/dark switches instantly (no re-render). */
+:is(#htmlPane, #documentReadSurface) pre.shiki {
   padding: 12px;
   border-radius: 8px;
   overflow: auto;
   border: 1px solid var(--html-border);
+  background-color: var(--shiki-light-bg, var(--code-bg));
+  color: var(--shiki-light, var(--text));
 }
 
-#htmlPane pre.shiki code {
+:is(#htmlPane, #documentReadSurface) pre.shiki span {
+  color: var(--shiki-light, inherit);
+  font-style: var(--shiki-light-font-style, inherit);
+  font-weight: var(--shiki-light-font-weight, inherit);
+  text-decoration: var(--shiki-light-text-decoration, inherit);
+}
+
+html.dark :is(#htmlPane, #documentReadSurface) pre.shiki {
+  background-color: var(--shiki-dark-bg, var(--code-bg));
+  color: var(--shiki-dark, var(--text));
+}
+
+html.dark :is(#htmlPane, #documentReadSurface) pre.shiki span {
+  color: var(--shiki-dark, inherit);
+  font-style: var(--shiki-dark-font-style, inherit);
+  font-weight: var(--shiki-dark-font-weight, inherit);
+  text-decoration: var(--shiki-dark-text-decoration, inherit);
+}
+
+:is(#htmlPane, #documentReadSurface) pre.shiki code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
   font-size: 12px;
 }

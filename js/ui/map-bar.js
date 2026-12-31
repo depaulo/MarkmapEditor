@@ -13,6 +13,7 @@
   let on = true;
   try { on = localStorage.getItem(KEY) !== '0'; } catch {}
 
+  let follow = null;       // UI-A4: set while the user scrolls Read / Preview; cleared by the cursor
   let applying = false;
   let raf = 0;
   let levelTimer = 0;
@@ -50,7 +51,7 @@
       const svg = $('mapSvg'), pane = $('mapPane');
       if (!on || !svg || !pane || !pane.getClientRects().length) { clear(); return; }
       if (typeof _extractHeadingPathsFromMarkdown !== 'function' || typeof _normalizeHeadingText !== 'function' || typeof stripHeadingPrefix !== 'function' || typeof _cleanNodeTextForMatch !== 'function' || typeof md === 'undefined') { clear(); return; }
-      const line = cursorLine();
+      const line = follow != null ? follow : cursorLine();
       if (typeof line !== 'number') { clear(); return; }
       const text = md.value;
       if (text !== cache.text) cache = { text, heads: _extractHeadingPathsFromMarkdown(text) };
@@ -130,7 +131,8 @@
   else init();
 
   globalThis.MME_MAP_BAR = {
-    cursorChanged: schedule,
+    cursorChanged() { follow = null; schedule(); },
+    followLine(n) { const v = (n == null ? null : Number(n)); if (v === follow) return; follow = v; schedule(); },
     refresh: () => { last = { key: '', el: null }; updateLevel(); apply(); },
     isEnabled: () => on,
     setEnabled,

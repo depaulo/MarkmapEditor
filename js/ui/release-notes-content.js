@@ -17,6 +17,25 @@
   //   limitations?, helpTopic? (links to a Help topic ID).
   const RELEASES = Object.freeze([
     {
+      version: '0.9.16',
+      title: 'MarkmapEditor 0.9.16: Scrolling and theme, in sync',
+      summary: t`The editor, the Read view, the HTML Preview and the map now follow each other by source line. Scroll any of them and the others keep the same place; clicking a map node brings the Read view and the Preview to that heading; Edit and Read keep your place when you switch. Code blocks change with the theme at once.`,
+      expanded: false,
+      changes: [
+        { group: 'Scrolling', items: [
+          'Editor, Read view and HTML Preview follow each other in both directions. They used to follow by scroll proportion, which drifted; now they use the Markdown source line.',
+          'Switching between Edit and Read keeps the same line at the top.',
+          'Clicking a map node scrolls the Read view and the HTML Preview to that heading.',
+          'Scrolling the Read view or the HTML Preview moves the map outline to the section on screen (it never pans, zooms or unfolds the map). Clicking or moving the cursor in the editor outlines its section.',
+          'Notes with raw HTML or no headings still sync, a little less exactly.',
+        ] },
+        { group: 'Theme', items: [
+          'Code blocks in the Read view and the HTML Preview switch between light and dark at once (before, they kept the old colours until the document was re-rendered). Export HTML still saves one fixed theme.',
+        ] },
+      ],
+      tryIt: 'Open a long note, show the HTML Preview, and scroll either side. Then switch to Read and back.',
+    },
+    {
       version: '0.9.15',
       title: 'MarkmapEditor 0.9.15: Clearer Map and Read',
       summary: t`The map controls now have words and show the current Level. The cursor's heading is outlined on the map. Read and HTML Preview share one look: header chips, a reading column up to 720 px, tables that work in light and dark, and a small card for Project lines. The Preview bar keeps Top and Fullscreen; Copy text, Copy HTML and Export HTML are under More. Esc now leaves Fullscreen.`,
