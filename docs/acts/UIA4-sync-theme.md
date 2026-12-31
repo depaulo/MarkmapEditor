@@ -28,10 +28,10 @@ Which surfaces exist (Read view and HTML Preview are still two surfaces; unifyin
 files, export content.
 
 ## Steps
-- [ ] 1 patcher --check, apply, delete patcher
-- [ ] 2 npm run check — all PASS (incl. e2e:sync)
-- [ ] 3 commit feat(uia4) + push
-- [ ] 4 STATE.md + docs commit
+- [x] 1 patcher --check, apply, delete patcher
+- [x] 2 npm run check — all PASS (incl. e2e:sync)
+- [x] 3 commit feat(uia4) + push
+- [x] 4 STATE.md + docs commit
 
 ## Owner checks
 1. Open a long note with code blocks. Switch the theme (top bar) with Read and with the HTML Preview open: code blocks change at once.

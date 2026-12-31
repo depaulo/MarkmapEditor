@@ -2,15 +2,16 @@
 Update at the end of every ACT and every session. Keep under ~80 lines.
 
 ## Now
-- Version: 0.9.15 (sw.js APP_VERSION `markmap-journal-pwa-0.9.15-read`)
+- Version: 0.9.16 (sw.js APP_VERSION `markmap-journal-pwa-0.9.16-sync`)
 - Branch: development · last accepted tag: accepted/0.9.5
 - Active ACT: none
-- Status: COMPLETE — UI-A2+A3 (0.9.15) committed as d44d21f, pushed to development. All tests pass: release parity OK, unit tests pass, validate:quick 3/3, all e2e suites pass including e2e:uia2.
+- Status: COMPLETE — UI-A4 (0.9.16) committed as 146f76d, pushed to development. All tests pass: release parity OK, unit tests pass, validate:quick 3/3, all e2e suites pass including e2e:sync.
 
 ## Next ACTs (in order)
-1. UI-B
-2. UI-C
-3. 1.0 RC
+1. UI-B1 sidebar consistency (mockup approved?)
+2. UI-B2 one rendered-document surface
+3. UI-C
+4. 1.0 RC
 
 ## Done ACTs
 - U3 — Welcome + starter document (commit 5d03337)
@@ -37,6 +38,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - UI-A1 — Editor display (commit 636fcd0)
 - UI-A1b — Editor/sidebar fixes (commit 720b9d6)
 - UI-A2+A3 — Map controls, Read / HTML Preview, map branch outline (commit d44d21f)
+- UI-A4 — Scroll/position sync + instant theme (commit 146f76d)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -140,6 +142,10 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
   1. Edit + Map: controls have words; "Level N" follows − / +; click Fullscreen, then press Esc.
   2. Put the cursor in different sections: the matching map node is outlined; nothing moves. ⋯ → Highlight map branch toggles it.
   3. HTML Preview (Layout → Review): Top · Fullscreen · More ▾; Copy/Export under More; Read mode and Preview show chips, the Project card and bordered tables in light and dark.
+- UI-A4:
+  1. Open a long note with code blocks. Switch the theme (top bar) with Read and with the HTML Preview open: code blocks change at once.
+  2. HTML Preview open: scroll the editor, then the preview — the other side follows. Switch Edit → Read → Edit: you stay on the same text.
+  3. Read view + map visible: click a map node (the Read view scrolls to it); scroll the Read view (the map outline follows). Click in the editor: its section is outlined.
 - H2b:
   1. Long note file names shorten with … (date visible).
   2. Back to Composer/Save turn accent on hover.
