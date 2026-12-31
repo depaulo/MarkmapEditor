@@ -22,10 +22,10 @@ Which actions exist where; what each click opens; the data; the Workspace panels
 Projects, Index, Report) — their consistency is UI-B2.
 
 ## Steps
-- [ ] 1 patcher --check, apply, delete patcher
-- [ ] 2 npm run check — all PASS (incl. e2e:sbg)
-- [ ] 3 commit feat(uib1) + push
-- [ ] 4 STATE.md + docs commit
+- [x] 1 patcher --check, apply, delete patcher
+- [x] 2 npm run check — all PASS (incl. e2e:sbg)
+- [x] 3 commit feat(uib1) + push
+- [x] 4 STATE.md + docs commit
 
 ## Owner checks
 1. Light and dark, sidebar at your usual width: Current Document vs the Tasks and Projects panels look like one family (header, rows, pill).
