@@ -17,6 +17,22 @@
   //   limitations?, helpTopic? (links to a Help topic ID).
   const RELEASES = Object.freeze([
     {
+      version: '0.9.17',
+      title: 'MarkmapEditor 0.9.17: One look for tasks and projects in the sidebar',
+      summary: t`Current Document and the Workspace panels now use the same header, group, task and project rows. Same sizes, same count pill, same chevron; a Project is the same card in both places; Workspace tasks show their status as a dot. Nothing changes in what each click does.`,
+      expanded: false,
+      changes: [
+        { group: 'Sidebar', items: [
+          'One header everywhere: chevron · icon · name · count · ⤢ (and ? on the Workspace panels). The Workspace panels no longer use small uppercase titles.',
+          'Tasks: the same row in Current Document and in the Workspace Tasks panel — marker, name, priority chip, quiet sub line. Current Document keeps the checkbox and the editable priority; the Workspace panel shows a status dot (to do, ongoing, backlog, done) and the file and line on the sub line.',
+          'Projects: the same card in both — badge (! when the stage or value is missing, otherwise the stage initial), name, value with the currency under it, and "stage · date". The accent bar is gone.',
+          'Workspace Knowledge is no longer cut off: its badge is now the file count; the open tasks are in the tooltip.',
+          'Current Document rows no longer run past the edge of the card.',
+        ] },
+      ],
+      tryIt: 'Open a workspace note with tasks and a Project: line, then compare Current Document with the Tasks and Projects panels below it.',
+    },
+    {
       version: '0.9.16',
       title: 'MarkmapEditor 0.9.16: Scrolling and theme, in sync',
       summary: t`The editor, the Read view, the HTML Preview and the map now follow each other by source line. Scroll any of them and the others keep the same place; clicking a map node brings the Read view and the Preview to that heading; Edit and Read keep your place when you switch. Code blocks change with the theme at once.`,

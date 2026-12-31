@@ -61,7 +61,7 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   await page.evaluate(() => window.hideHelpOverlay?.()); await page.waitForTimeout(400);
   await page.click('#mmeMoreBtn'); await page.click('[data-mme-item=release-notes]'); await page.waitForTimeout(800);
   const topEntryVersion = await page.locator('.releaseEntryVersion').first().textContent();
-  check('h Release Notes top entry = 0.9.16', topEntryVersion === '0.9.16', topEntryVersion);
+  check('h Release Notes top entry = 0.9.17', topEntryVersion === '0.9.17', topEntryVersion);
   check('no page errors', errors.length === 0, errors);
   await browser.close();
   process.exit(fails ? 1 : 0);

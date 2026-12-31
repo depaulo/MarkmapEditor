@@ -571,8 +571,10 @@
             const line = Number(task.line || 0);
 
             const breadcrumb = escapeHtml(task.context?.breadcrumb || '');
+            // UI-B1: the row shows its status as a dot (todo · ongoing · backlog · done).
+            const rowStatus = escapeHtml(task.effectiveStatus || (task.done ? 'done' : 'todo'));
             return `
-              <div class="workspaceTaskRow${doneClass}" data-task-id="${escapeHtml(task.id || '')}">
+              <div class="workspaceTaskRow${doneClass}" data-task-id="${escapeHtml(task.id || '')}" data-status="${rowStatus}">
                 <div class="workspaceTaskRowMain">
                   <button
                     type="button"
@@ -586,9 +588,9 @@
                   >${task.done ? '☑' : '☐'}</button>
                   ${priorityBadge}
                   <span class="workspaceTaskRowText">${displayText}</span>
-                  ${breadcrumb ? `<div class="mmeCrumb" title="${breadcrumb}">${breadcrumb}</div>` : ''}
                 </div>
                 <div class="workspaceTaskRowMeta">
+                  ${breadcrumb ? `<div class="mmeCrumb" title="${breadcrumb}">${breadcrumb}</div>` : ''}
                   <button
                     type="button"
                     class="workspaceTaskOpenBtn"

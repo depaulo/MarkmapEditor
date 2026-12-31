@@ -687,9 +687,10 @@ function renderWorkspaceIndexSummary() {
     // actions never fight for one crowded line. The badge stays inside the
     // panel-toggle button, so collapse delegation and the existing handlers
     // are untouched.
-    badge.innerHTML =
-      `<span class="workspaceIndexBadgeCount">${index.files.length} files</span>` +
-      `<span class="workspaceIndexBadgeCount">${openTasks} open</span>`;
+    // UI-B1: one short count (indexed files — like Notes and Knowledge show their item count) so the
+    // title "Workspace Knowledge" is never cut off by its own badge; the open tasks move to the tooltip.
+    badge.innerHTML = `<span class="workspaceIndexBadgeCount">${index.files.length}</span>`;
+    badge.title = `${index.files.length} files \u00b7 ${openTasks} open ${openTasks === 1 ? 'task' : 'tasks'}`;
   }
 
   const updated = document.getElementById('workspaceIndexUpdated');

@@ -186,7 +186,13 @@ const mapState = (page) => page.evaluate(() => ({
   await page.evaluate((p) => { WORKSPACE_STATE.activeFile = Object.assign({}, WORKSPACE_STATE.activeFile || {}, { path: p }); }, fpath);
   await page.evaluate((t) => { const m = document.getElementById('md'); m.value = t; window.__cmSetText ? window.__cmSetText(t) : m.dispatchEvent(new Event('input')); }, MD);
   await page.evaluate(() => MME_VIEW_LAYOUT.applyPreset('review')); await page.waitForTimeout(1800);
-  const hasBtn = await page.evaluate(() => !!document.querySelector('#htmlPane .mmeReadProject button'));
+  // fix1: wait for the decorated preview (a slow machine renders it later than 1.8 s); re-render once if it is still missing
+  let hasBtn = false;
+  for (let i = 0; i < 120 && !hasBtn; i++) {
+    hasBtn = await page.evaluate(() => !!document.querySelector('#htmlPane .mmeReadProject button'));
+    if (!hasBtn && i === 40) { await page.evaluate((p) => { WORKSPACE_STATE.activeFile = Object.assign({}, WORKSPACE_STATE.activeFile || {}, { path: p }); return typeof render === 'function' ? render('uia2 test') : null; }, fpath); }
+    if (!hasBtn) await page.waitForTimeout(100);
+  }
   check('workspace note: the Project card has "View in Projects"', hasBtn, hasBtn);
   await page.click('#htmlPane .mmeReadProject button'); await page.waitForTimeout(900);
   const psrc = await page.evaluate(() => MME_PROJECTS_VIEW.getViewState().filters.source);

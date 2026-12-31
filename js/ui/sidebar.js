@@ -279,17 +279,27 @@
     return h;
   }
 
+  // UI-B1 — one project row for Current Document and the Workspace panel:
+  // badge (! when stage or value is missing, else the stage initial) · name · value (currency under it),
+  // then "stage · date". Same classes, same CSS (css/sbgrammar.css).
+  function stageInitial(stage) { const s = String(stage || '').trim(); return s ? s.charAt(0).toUpperCase() : ''; }
+  function projectBadgeHtml(warn, stage) {
+    return '<span class="sbPjIcon ' + (warn ? 'is-warn" title="Stage or value missing">!' : 'is-ok"' + (stage ? ' title="' + esc(stage) + '"' : '') + '>' + esc(stageInitial(stage))) + '</span>';
+  }
+  function projectValueHtml(p) {
+    const hasVal = !!p && p.value != null && p.value !== '' && isFinite(Number(p.value));
+    const cur = hasVal ? (p.currency ? String(p.currency).toUpperCase() : 'no cur.') : '';
+    return '<span class="sbPjVal' + (hasVal ? '' : ' is-none') + '">' + (hasVal ? esc(Number(p.value).toLocaleString()) : '\u2014') + (cur ? '<small>' + esc(cur) + '</small>' : '') + '</span>';
+  }
   function projectsBody(projects, ws) {
     return projects.map((p) => {
-      const warn = ws && (!p.stage || p.value == null);
+      const hasVal = p.value != null && p.value !== '' && isFinite(Number(p.value));
+      const warn = ws && (!p.stage || !hasVal);
       const line = Number(p.sourceLine || p.line || 0);
-      return '<div class="mmeSbProject">' +
-        '<div class="mmeSbRowTitle">' +
-          '<button type="button" class="mmeSbNameLink mmeSbEllip" data-sb-project="' + esc(p.name || '') + '" data-line="' + line + '" title="Go to line ' + line + '">' + esc(p.name || 'Project') + '</button>' +
-          (p.stage ? '<span class="mmeSbStage">' + esc(p.stage) + '</span>' : '') +
-          (warn ? '<span class="mmeSbWarn" title="Stage or value missing">!</span>' : '') +
-        '</div>' +
-        '<div class="mmeSbMeta">' + esc(projectValue(p)) + (projectWhen(p) ? ' · ' + esc(projectWhen(p)) : '') + '</div></div>';
+      const sub = (p.stage ? p.stage : 'No stage') + ' \u00b7 ' + (sbProjectDate(p) || 'no date');
+      return '<div class="mmeSbProject sbPj">' + projectBadgeHtml(warn, p.stage) +
+        '<span class="sbPjMain"><button type="button" class="mmeSbNameLink workspaceProjectName" data-sb-project="' + esc(p.name || '') + '" data-line="' + line + '" title="Go to line ' + line + '">' + esc(p.name || 'Project') + '</button>' +
+        '<span class="sbPjSub">' + esc(sub) + '</span></span>' + projectValueHtml(p) + '</div>';
     }).join('');
   }
 
@@ -344,7 +354,7 @@
     let h = whereHtml() + '<div class="mmeSbDocName"><b class="mmeSbEllip" title="' + esc(st.name) + '">' + esc(st.name) + '</b>' +
       '<span class="mmeSbDot" data-state="' + (st.dirty ? 'dirty' : 'saved') + '" role="img" aria-label="' + (st.dirty ? 'Unsaved changes' : 'Saved') + '"></span>' + noteActionsHtml(text) + '</div>' + docMeta();
     let secs = '';
-    if (tasks.length) secs += section('tasks', 'check-square', 'Tasks', openN + ' open · ' + (tasks.length - openN) + ' done', tasksBody(tasks), ws ? { kind: 'tasks', title: 'Open Task Board' } : null);
+    if (tasks.length) secs += section('tasks', 'check-square', 'Tasks', openN + ' open', tasksBody(tasks), ws ? { kind: 'tasks', title: 'Open Task Board' } : null);
     if (links.out.length || links.inn.length) secs += section('links', 'link', 'Links', links.out.length + ' out' + (ws ? ' · ' + links.inn.length + ' in' : ''), linksBody(links));
     if (projects.length) secs += section('projects', 'layout', 'Projects', String(projects.length), projectsBody(projects, ws), ws ? { kind: 'projects', name: projects.length === 1 ? projects[0].name || '' : '', title: 'Open in Projects' } : null);
     h += secs || '<div class="mmeSbMuted mmeSbEmptyDoc">Nothing tracked yet. Type <code>- [ ]</code> for a task, <code>[[Note]]</code> for a link or <code>Project:</code> for a project.</div>';
@@ -363,8 +373,7 @@
     return '<div class="mmeSbSec' + (open ? ' is-open' : '') + '" data-sec="' + id + '">' +
       '<div class="mmeSbSecHeadRow">' +
       '<button type="button" class="mmeSbSecHead" data-sb-sec="' + id + '" aria-expanded="' + open + '">' +
-        icon(ic) + '<span class="mmeSbSecLabel">' + esc(label) + '</span><span class="mmeSbSecSum">' + esc(summary) + '</span>' +
-        '<span class="mmeSbSecChev" aria-hidden="true"></span></button>' +
+        '<span class="mmeSbSecChev" aria-hidden="true">\u25B6</span>' + icon(ic) + '<span class="mmeSbSecLabel">' + esc(label) + '</span><span class="mmeSbSecSum">' + esc(summary) + '</span></button>' +
       (expand ? '<button type="button" class="mmeSbExpand" data-sb-expand="' + esc(expand.kind) + '" data-name="' + esc(expand.name || '') + '" title="' + esc(expand.title) + '" aria-label="' + esc(expand.title) + '">' + icon('maximize') + '</button>' : '') +
       '</div>' +
       (open ? '<div class="mmeSbSecBody">' + body + '</div>' : '') + '</div>';
@@ -550,6 +559,21 @@
     return '';
   }
 
+  // UI-B1 — same header grammar as Current Document: chevron · icon · label · count · actions.
+  const PANEL_ICONS = { workspaceTasksPanel: 'check-square', workspaceProjectsPanel: 'layout', workspaceJournalsPanel: 'file', workspaceConceptsPanel: 'sparkle', workspaceReportPanel: 'file', workspaceArchivePanel: 'download' };
+  function decorateHeaders() {
+    Object.keys(PANEL_ICONS).forEach((id) => {
+      const left = document.querySelector('#' + id + ' .workspacePanelHeaderLeft');
+      if (!left || left.querySelector(':scope > .mmeSbHdIcon')) return;
+      const s = document.createElement('span');
+      s.className = 'mmeSbHdIcon';
+      s.setAttribute('aria-hidden', 'true');
+      s.innerHTML = icon(PANEL_ICONS[id]);
+      const chev = left.querySelector(':scope > .workspacePanelChevron');
+      if (chev) chev.insertAdjacentElement('afterend', s); else left.insertBefore(s, left.firstChild);
+    });
+  }
+
   function compactTasks() {
     const list = $('workspaceTasksList') || document.querySelector('#workspaceTasksPanel .workspaceTasksList');
     if (!list) return;
@@ -597,11 +621,10 @@
         const hasVal = !!p && p.value != null && p.value !== '' && isFinite(Number(p.value));
         const warn = !p || !p.stage || !hasVal;
         const sub = (p && p.stage ? p.stage : 'No stage') + ' · ' + (sbProjectDate(p) || 'no date');
-        const cur = hasVal ? (p.currency ? String(p.currency).toUpperCase() : 'no cur.') : '';
         it.classList.add('sbPj');
-        it.innerHTML = '<span class="sbPjIcon ' + (warn ? 'is-warn" title="Stage or value missing">!' : 'is-ok">') + '</span>' +
+        it.innerHTML = projectBadgeHtml(warn, p && p.stage) +
           '<span class="sbPjMain"><span class="workspaceProjectName">' + esc(nameEl.textContent.trim()) + '</span><span class="sbPjSub">' + esc(sub) + '</span></span>' +
-          '<span class="sbPjVal' + (hasVal ? '' : ' is-none') + '">' + (hasVal ? esc(Number(p.value).toLocaleString()) : '—') + (cur ? '<small>' + esc(cur) + '</small>' : '') + '</span>' +
+          projectValueHtml(p) +
           '<span class="workspaceProjectSource" hidden>' + esc(srcText) + '</span>';
       }
       if (srcText) it.title = 'Go to ' + srcText;
@@ -668,7 +691,7 @@
         syncStateClass();
         renderActions();
         renderDoc(force);
-        if (wsOpen()) { compactNotes(); compactTasks(); compactProjects(); }
+        if (wsOpen()) { decorateHeaders(); compactNotes(); compactTasks(); compactProjects(); }
         globalThis.MME_ICONS?.applyStatic?.();
       } catch (e) { log('render failed: ' + (e?.message || e)); }
     });
@@ -696,6 +719,6 @@
     log('ready');
   }
 
-  globalThis.MME_SIDEBAR = Object.freeze({ refresh: () => schedule(true), parseTasks });
+  globalThis.MME_SIDEBAR = Object.freeze({ refresh: () => schedule(true), parseTasks, __projectRowHtml: (p, ws) => projectsBody([p], ws) }); // __projectRowHtml: test hook
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
