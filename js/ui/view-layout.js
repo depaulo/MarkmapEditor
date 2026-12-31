@@ -429,10 +429,13 @@
     try {
       // A visible <dialog> or role=dialog surface consumes Escape first.
       // S4A: an open Layout menu also owns Escape (closes the menu only).
-      return Boolean(
-        document.querySelector('dialog[open], [role="dialog"]:not([hidden])') ||
-        isLayoutMenuOpen()
-      );
+      // UI-A2: only a dialog that is actually on screen counts. A dialog inside a
+      // hidden overlay (Welcome, New note, Quick guide…) used to swallow Escape, so
+      // Esc never left Fullscreen.
+      const onScreen = Array.from(
+        document.querySelectorAll('dialog[open], [role="dialog"]:not([hidden])')
+      ).some((el) => el.getClientRects().length > 0);
+      return Boolean(onScreen || isLayoutMenuOpen());
     } catch {
       return false;
     }
@@ -518,6 +521,8 @@
     try { root.dataset.mmeFullscreenPane = pane.id; } catch {}
     if (el) el.classList.add('mme-pane-fullscreen-target');
     fsUpdateTopVar();
+    // UI-A2: Esc leaves Fullscreen. The listener existed but was never bound.
+    bindFsListeners();
     ensureFsExitControl(pane);
     fsState = { paneId: pane.id, hiddenBefore, snapshot, enteredAt: Date.now(), el };
     try { pane.adapter.applyLayout?.({ mode: 'enter', baselineLayout: snapshot.targetLayout }); } catch {}

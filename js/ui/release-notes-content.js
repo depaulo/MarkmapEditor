@@ -17,6 +17,26 @@
   //   limitations?, helpTopic? (links to a Help topic ID).
   const RELEASES = Object.freeze([
     {
+      version: '0.9.15',
+      title: 'MarkmapEditor 0.9.15: Clearer Map and Read',
+      summary: t`The map controls now have words and show the current Level. The cursor's heading is outlined on the map. Read and HTML Preview share one look: header chips, a reading column up to 720 px, tables that work in light and dark, and a small card for Project lines. The Preview bar keeps Top and Fullscreen; Copy text, Copy HTML and Export HTML are under More. Esc now leaves Fullscreen.`,
+      expanded: false,
+      changes: [
+        { group: 'Map', items: [
+          'Controls: − Level N + · Fit · Expand all · Fold all · Style · Hide · Fullscreen.',
+          'The heading that holds your cursor is outlined on the map. It never pans, zooms or unfolds the map; if the heading is folded away, its nearest visible parent is outlined. ⋯ → Highlight map branch turns it off.',
+          'Esc leaves Fullscreen (it did nothing before); the Exit Fullscreen button still works.',
+        ] },
+        { group: 'Read and HTML Preview', items: [
+          'Header chips (type, date), a reading column up to 720 px, and tables with borders and a header row in light and dark.',
+          'A Project line becomes a small card: name · value · quarter, with View in Projects when the note is in a workspace. The file is not changed, and copy/export keep the plain line.',
+          'Preview bar: Top · Fullscreen · More ▾ (Copy text · Copy HTML · Export HTML). × still closes only the Preview.',
+        ] },
+        { group: 'Sidebar', items: ['The third button now says Workspace.'] },
+      ],
+      tryIt: 'Put the cursor under a heading and look at the map; then open Read or HTML Preview on a note with a Project: line.',
+    },
+    {
       version: '0.9.14',
       title: 'MarkmapEditor 0.9.14: Editor and sidebar fixes',
       summary: t`Small fixes after 0.9.13. The tool row menus always open on top and the row wraps on narrow screens. Find closes with a second click. The sidebar says whether the file is standalone or in a workspace, and ⤢ opens Tasks or Projects filtered to the current file.`,

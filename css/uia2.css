@@ -1,0 +1,112 @@
+/* UI-A2 / A3 — labelled map controls, Read/Preview presentation, map branch outline.
+   Display only. Colours come from the theme tokens; the accent follows ⋯ → Accent. */
+
+/* ---- Map controls with words ---- */
+#mapOverlayControls button,
+html #mapOverlayControls #mapBtnHide,
+html #mapOverlayControls #mapBtnFullscreen,
+html.compact #mapOverlayControls button {
+  width: auto;
+  min-width: 30px;
+  padding: 0 9px;
+  font: 600 12px/1 var(--mme-font-sans, system-ui, sans-serif);
+  white-space: nowrap;
+}
+.mmeMapLevel { display: inline-flex; align-items: center; gap: 4px; }
+.mmeMapLevel button,
+html.compact #mapOverlayControls .mmeMapLevel button { min-width: 28px; padding: 0 7px; font-size: 15px; }
+#mapLevelLabel {
+  min-width: 54px;
+  text-align: center;
+  font: 600 12px/1 var(--mme-font-sans, system-ui, sans-serif);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* ---- A3: the node of the heading that holds the editor cursor ---- */
+#mapSvg g.mme-cursor-branch foreignObject > div > div {
+  border-radius: 5px;
+  background: var(--mme-accent-soft, rgba(31, 122, 114, 0.12));
+  box-shadow: 0 0 0 1.5px var(--mme-accent, #1f7a72);
+}
+
+/* ---- Read and HTML Preview: one reading column, header chips, Project card ---- */
+:is(#documentReadSurface, #htmlPane) > * {
+  max-width: 720px;
+  margin-inline: auto;
+}
+#htmlPane { padding-bottom: 72px; }
+:is(#documentReadSurface, #htmlPane) .mmeReadMeta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+:is(#documentReadSurface, #htmlPane) .mmeReadMeta > span {
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.8em;
+  color: var(--mme-accent, #1f7a72);
+  background: var(--mme-accent-soft, rgba(31, 122, 114, 0.12));
+}
+:is(#documentReadSurface, #htmlPane) .mmeReadOrig { display: none; }
+:is(#documentReadSurface, #htmlPane) .mmeReadProject {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 7px 12px;
+  border: 1px solid var(--table-border, rgba(127, 127, 127, 0.4));
+  border-inline-start: 3px solid var(--mme-accent, #1f7a72);
+  border-radius: 8px;
+}
+:is(#documentReadSurface, #htmlPane) .mmeReadProject > span { opacity: 0.8; }
+:is(#documentReadSurface, #htmlPane) .mmeReadProject > button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mme-accent, #1f7a72);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+:is(#documentReadSurface, #htmlPane) .mmeReadProject > button:hover { text-decoration: underline; }
+/* Copy text reads the document, not the decorations. */
+#htmlPane.mmeCopying [data-mme-deco] { display: none !important; }
+#htmlPane.mmeCopying [data-mme-orig] { display: inline !important; }
+
+/* ---- HTML Preview bar: Top · Fullscreen · More ▾ (Copy/Export live in the menu) ---- */
+html.mme-read-more #htmlOverlayControls #htmlBtnCopyText,
+html.mme-read-more #htmlOverlayControls #htmlBtnCopyHtml,
+html.mme-read-more #htmlOverlayControls #htmlBtnExport { display: none !important; }
+#htmlOverlayControls button,
+html.compact #htmlOverlayControls button {
+  width: auto;
+  min-width: 30px;
+  padding: 0 9px;
+  font: 600 12px/1 var(--mme-font-sans, system-ui, sans-serif);
+  white-space: nowrap;
+}
+#htmlOverlayControls #htmlBtnTop { order: 1; }
+#htmlOverlayControls #htmlBtnFullscreen { order: 2; }
+#htmlOverlayControls #mmeReadMore { order: 3; }
+.mmeReadMoreMenu {
+  position: fixed;
+  z-index: 10050;
+  min-width: 150px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  background: var(--mme-raised, #fff);
+  color: var(--mme-text, #222);
+  border: 1px solid var(--mme-border, rgba(127, 127, 127, 0.3));
+  border-radius: 8px;
+  box-shadow: var(--mme-shadow, 0 6px 20px rgba(0, 0, 0, 0.18));
+}
+.mmeReadMoreMenu button {
+  text-align: left;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: 500 12.5px/1.2 var(--mme-font-sans, system-ui, sans-serif);
+  cursor: pointer;
+}
+.mmeReadMoreMenu button:hover,
+.mmeReadMoreMenu button:focus-visible { background: var(--mme-hover, rgba(127, 127, 127, 0.14)); outline: none; }

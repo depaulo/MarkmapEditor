@@ -760,6 +760,7 @@ function render(source = 'render()') {
       await updateMindmap(source);
       if (htmlPane.style.display === 'block') {
         htmlPane.innerHTML = await renderHtmlWithShiki(md.value);
+        mmeDecorateRendered(htmlPane, md.value);
         buildHtmlHeadingIndex();
         log(`${source}: HTML pane updated`);
         syncHtmlScrollToEditor('render html updated');
@@ -804,6 +805,7 @@ function showHtmlPreview() {
         return false;
       }
       htmlPane.innerHTML = html;
+      mmeDecorateRendered(htmlPane, md.value);
       buildHtmlHeadingIndex();
       log('HTML pane refreshed');
       syncHtmlScrollToEditor('showHtmlPreview show');
@@ -920,7 +922,7 @@ function ensureMapHideButton() {
     const btn = document.createElement('button');
     btn.id = 'mapBtnHide';
     btn.type = 'button';
-    btn.textContent = '✕';
+    btn.textContent = 'Hide';
     btn.title = 'Hide Map';
     btn.setAttribute('aria-label', 'Hide Map');
     btn.addEventListener('click', (e) => {
@@ -933,7 +935,7 @@ function ensureMapHideButton() {
       const fsBtn = document.createElement('button');
       fsBtn.id = 'mapBtnFullscreen';
       fsBtn.type = 'button';
-      fsBtn.textContent = '⛶';
+      fsBtn.textContent = 'Fullscreen';
       fsBtn.title = 'Fullscreen Map';
       fsBtn.setAttribute('aria-label', 'Fullscreen Map');
       fsBtn.addEventListener('click', (e) => {
@@ -976,7 +978,7 @@ function ensureHtmlFullscreenButton() {
     const btn = document.createElement('button');
     btn.id = 'htmlBtnFullscreen';
     btn.type = 'button';
-    btn.textContent = '⛶';
+    btn.textContent = 'Fullscreen';
     btn.title = 'Fullscreen HTML Preview';
     btn.setAttribute('aria-label', 'Fullscreen HTML Preview');
     btn.addEventListener('click', (e) => {

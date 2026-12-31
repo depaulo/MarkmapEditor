@@ -660,3 +660,107 @@ function parseVisibleHeaderFields(text) {
 
   return fields;
 }
+
+// UI-A2 — display-only decorations on rendered documents (Read view and HTML Preview).
+// Adds header chips (type, date) and turns a "Project: Name [value CUR] [27Q3]" line
+// into a small card. The Markdown, the renderer and every export stay untouched:
+// decoration nodes carry data-mme-deco, the original text is kept inside
+// [data-mme-orig], and mmeStripReadDecorations() restores the plain markup for copying.
+function mmeFormatReadDate(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
+  if (!m) return String(value || '');
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  if (d.getMonth() !== Number(m[2]) - 1) return String(value);
+  try {
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  } catch {
+    return String(value);
+  }
+}
+
+function mmeParseReadProject(text) {
+  const m = /^\s*Project:\s*(.*\S)\s*$/i.exec(String(text || ''));
+  if (!m) return null;
+  const rest = m[1];
+  const name = rest.replace(/\s*\[[^\]]*\]/g, '').trim();
+  if (!name) return null;
+  let value = '';
+  let currency = '';
+  let quarter = '';
+  for (const t of Array.from(rest.matchAll(/\[([^\]]*)\]/g), (x) => x[1].trim())) {
+    let v;
+    if ((v = /^(\d[\d.,]*)\s*([A-Za-z]{3})$/.exec(t))) {
+      const n = Number(v[1].replace(/,/g, ''));
+      value = Number.isFinite(n) && /^\d+(\.\d+)?$/.test(v[1].replace(/,/g, '')) ? n.toLocaleString('en-US') : v[1];
+      currency = v[2].toUpperCase();
+    } else if ((v = /^(\d{2}|\d{4})\s*-?\s*Q([1-4])$/i.exec(t))) {
+      quarter = v[1] + 'Q' + v[2];
+    }
+  }
+  if (!value && !quarter) return null; // plain/legacy line: leave it as written
+  return { name, value, currency, quarter };
+}
+
+function mmeDecorateRendered(container, markdown) {
+  try {
+    if (!(container instanceof HTMLElement)) return;
+    container.querySelectorAll('[data-mme-deco]').forEach((n) => n.remove());
+    const source = String(markdown || '');
+    const fm = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/.exec(source);
+    const head = fm ? fm[1] : '';
+    const type = /^type:[ \t]*([A-Za-z][\w-]*)[ \t]*$/m.exec(head)?.[1];
+    const date = /^date:[ \t]*(\d{4}-\d{2}-\d{2})[ \t]*$/m.exec(head)?.[1];
+    if (type || date) {
+      const row = document.createElement('div');
+      row.className = 'mmeReadMeta';
+      row.setAttribute('data-mme-deco', 'meta');
+      for (const value of [type, date ? mmeFormatReadDate(date) : '']) {
+        if (!value) continue;
+        const chip = document.createElement('span');
+        chip.textContent = value;
+        row.appendChild(chip);
+      }
+      container.insertBefore(row, container.firstChild);
+    }
+    const ws = typeof WORKSPACE_STATE !== 'undefined' ? WORKSPACE_STATE : null;
+    for (const el of Array.from(container.querySelectorAll('p, li'))) {
+      if (el.children.length) continue; // links, emphasis, nested lists: leave as rendered
+      const p = mmeParseReadProject(el.textContent);
+      if (!p) continue;
+      const orig = document.createElement('span');
+      orig.className = 'mmeReadOrig';
+      orig.setAttribute('data-mme-orig', '');
+      while (el.firstChild) orig.appendChild(el.firstChild);
+      const card = document.createElement('span');
+      card.className = 'mmeReadProject';
+      card.setAttribute('data-mme-deco', 'project');
+      const name = document.createElement('strong');
+      name.textContent = p.name;
+      card.appendChild(name);
+      for (const part of [[p.value, p.currency].filter(Boolean).join(' '), p.quarter]) {
+        if (!part) continue;
+        const span = document.createElement('span');
+        span.textContent = part;
+        card.appendChild(span);
+      }
+      if (ws && ws.rootHandle && ws.activeFile && ws.activeFile.path && globalThis.MME_SB_OPEN_SCOPED) {
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.textContent = 'View in Projects \u2197';
+        open.title = 'Open Projects for this note';
+        open.addEventListener('click', () => globalThis.MME_SB_OPEN_SCOPED?.('projects'));
+        card.appendChild(open);
+      }
+      el.append(orig, card);
+    }
+  } catch (e) {
+    try { log(`Read decorations skipped: ${e?.message || e}`); } catch {}
+  }
+}
+
+function mmeStripReadDecorations(container) {
+  const clone = container.cloneNode(true);
+  clone.querySelectorAll('[data-mme-deco]').forEach((n) => n.remove());
+  clone.querySelectorAll('[data-mme-orig]').forEach((n) => n.replaceWith(...n.childNodes));
+  return clone;
+}

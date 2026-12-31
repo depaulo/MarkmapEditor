@@ -17,7 +17,7 @@ const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self
 // follow the existing user-controlled Update Ready contract. All changed assets
 // are deterministic precache entries, so a new identity ensures installed clients
 // receive the complete accepted package.
-const APP_VERSION = 'markmap-journal-pwa-0.9.14-fixes';
+const APP_VERSION = 'markmap-journal-pwa-0.9.15-read';
 // Stable base prefix for every cache this application owns. Activation cleanup
 // deletes only caches matching this prefix so unrelated origin caches are
 // never touched.
@@ -125,6 +125,9 @@ const LOCAL_APP_SHELL = [
   './js/ui/new-note.js',
   './js/editor/cm-display.js',
   './js/ui/editor-bar.js',
+  './js/ui/map-bar.js',
+  './js/ui/read-bar.js',
+  './css/uia2.css',
   './css/uia1.css',
   './js/editor/editor-visibility.js',
   './js/core/context.js',

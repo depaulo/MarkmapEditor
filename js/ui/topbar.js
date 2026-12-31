@@ -186,6 +186,7 @@
     { sep: true },
     { sec: 'Editor' },
     { id: 'auto-notes', icon: 'list', label: 'Show automatic notes', kb: () => (globalThis.MME_EDITOR_DISPLAY?.get().showAuto ? 'On' : 'Off'), run: () => globalThis.MME_EDITOR_DISPLAY?.toggle('showAuto'), keepOpen: true },
+    { id: 'map-branch', icon: 'map', label: 'Highlight map branch', kb: () => (globalThis.MME_MAP_BAR?.isEnabled?.() === false ? 'Off' : 'On'), run: () => globalThis.MME_MAP_BAR?.toggle?.(), keepOpen: true },
     { id: 'fold-header', icon: 'rows', label: 'Fold note header', kb: () => (globalThis.MME_EDITOR_DISPLAY?.get().foldHeader === false ? 'Off' : 'On'), run: () => globalThis.MME_EDITOR_DISPLAY?.toggle('foldHeader'), keepOpen: true },
     { sep: true },
     { sec: 'Developer' },

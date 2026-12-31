@@ -158,6 +158,10 @@ function appendStylesheet(href) {
   // UI-A1 — one editor tool row with words (forwards to the existing buttons).
   appendScript('./js/ui/editor-bar.js');
 
+  // UI-A2/A3 — map level readout + cursor branch, and the HTML Preview More menu.
+  appendScript('./js/ui/map-bar.js');
+  appendScript('./js/ui/read-bar.js');
+
   // R-META2 — metadata template split. Load before templates-menu so
   // metadata/body composition helpers are available.
   appendScript('./js/templates/metadata-templates.js');

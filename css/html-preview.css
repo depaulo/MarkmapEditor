@@ -41,24 +41,26 @@
   font-size: 0.9em;
 }
 
-#htmlPane table {
+/* Tables: the Read view (#documentReadSurface) and the HTML Preview (#htmlPane) share
+   one theme-aware style. --table-border / --table-head-bg exist for light and dark. */
+:is(#htmlPane, #documentReadSurface) table {
   border-collapse: collapse;
   width: 100%;
   margin: 12px 0;
 }
 
-#htmlPane th,
-#htmlPane td {
+:is(#htmlPane, #documentReadSurface) th,
+:is(#htmlPane, #documentReadSurface) td {
   border: 1px solid var(--table-border);
   padding: 6px 8px;
 }
 
-#htmlPane thead th {
+:is(#htmlPane, #documentReadSurface) thead th {
   background: var(--table-head-bg);
   font-weight: 700;
 }
 
-#htmlPane tbody tr:nth-child(even) {
+:is(#htmlPane, #documentReadSurface) tbody tr:nth-child(even) {
   background: rgba(127, 127, 127, 0.06);
 }
 

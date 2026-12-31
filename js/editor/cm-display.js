@@ -253,8 +253,13 @@ const caretGuard = EditorView.updateListener.of((u) => {
   }, 0);
 });
 
+// UI-A3 — tell the map where the cursor is (outline only; never moves the map).
+const cursorToMap = EditorView.updateListener.of((u) => {
+  if (u.selectionSet || u.docChanged) { try { globalThis.MME_MAP_BAR?.cursorChanged?.(); } catch {} }
+});
+
 export function installEditorDisplay(view) {
-  view.dispatch({ effects: StateEffect.appendConfig.of([displayField, caretGuard]) });
+  view.dispatch({ effects: StateEffect.appendConfig.of([displayField, caretGuard, cursorToMap]) });
   const api = {
     get: () => ({ ...view.state.field(displayField).prefs }),
     set(p) {

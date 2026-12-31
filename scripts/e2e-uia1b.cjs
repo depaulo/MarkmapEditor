@@ -45,7 +45,7 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
     where: document.querySelector('#mmeSbDocCard .mmeSbDocWhere')?.textContent || '',
     btns: [...document.querySelectorAll('#mmeSbActions .mmeSbAct span')].map((s) => s.textContent),
   }));
-  check('sidebar: "Standalone file" + New · Open file · Open workspace', sb.where === 'Standalone file' && sb.btns.join('|') === 'New|Open file|Open workspace', sb);
+  check('sidebar: "Standalone file" + New · Open file · Workspace', sb.where === 'Standalone file' && sb.btns.join('|') === 'New|Open file|Workspace', sb);
   check('no page errors (A)', errors.length === 0, errors);
   await browser.close();
 
@@ -74,6 +74,17 @@ const check = (name, ok, got) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name} 
   await page.waitForTimeout(800);
   const psrc = await page.evaluate(() => MME_PROJECTS_VIEW.getViewState().filters.source);
   check('⤢ Projects opens Projects filtered to the current file', !!pp && psrc === pp, { pp, psrc });
+
+  // UI-A2 regression, with REAL clicks: back to the Workspace, then the Workspace Projects
+  // button must open Projects for ALL sources (no leftover current-file filter).
+  for (const sel of ['#btnWelcomeContinue', '#btnWelcomeClose']) { if (await page.locator(sel).isVisible().catch(() => false)) await page.locator(sel).click(); }
+  await page.click('.projectsReturnAction', { timeout: 8000 });
+  await page.waitForTimeout(600);
+  if (!(await page.locator('#workspaceProjectsOpenButton').isVisible())) await page.click('[data-workspace-panel-toggle="projects"]', { timeout: 5000 });
+  await page.click('#workspaceProjectsOpenButton', { timeout: 8000 });
+  await page.waitForSelector('.projectsReturnAction', { state: 'visible', timeout: 8000 });
+  const pall = await page.evaluate(() => ({ view: MME_PROJECTS_VIEW.getViewState().filters.source, select: document.querySelector('.projectsFilterSelect[data-filter="source"]')?.value }));
+  check('Workspace Projects button (real click) opens all sources', pall.view === '' && pall.select === '', pall);
 
   check('no page errors (B)', errors.length === 0, errors);
   await browser.close();

@@ -43,6 +43,7 @@ let __shikiHighlighterPromise = null;
         typeof renderHtmlWithShiki === 'function'
       ) {
         htmlPaneEl.innerHTML = await renderHtmlWithShiki(mdEl.value);
+        mmeDecorateRendered(htmlPaneEl, mdEl.value);
 
         if (typeof buildHtmlHeadingIndex === 'function') {
           buildHtmlHeadingIndex();

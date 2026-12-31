@@ -399,6 +399,7 @@ async function renderDocumentReadSurface(surface) {
   }
 
   surface.innerHTML = rendered;
+  mmeDecorateRendered(surface, markdown);
 
   return surface;
 }

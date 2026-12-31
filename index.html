@@ -52,6 +52,7 @@
     <link rel="stylesheet" href="./css/img.css" />
     <link rel="stylesheet" href="./css/tpl.css" />
     <link rel="stylesheet" href="./css/uia1.css" />
+    <link rel="stylesheet" href="./css/uia2.css" />
     <link rel="stylesheet" href="./css/report-r2.css" />
     <link rel="stylesheet" href="./css/report-peek.css" />
   </head>
@@ -389,12 +390,15 @@ Project: Example project [10000 USD]
         </button>
         <div id="mapPane">
           <div id="mapOverlayControls" aria-label="Mindmap controls">
-            <button id="mapBtnLevelUp" type="button" title="Expand one level">➕</button>
-            <button id="mapBtnLevelDown" type="button" title="Collapse one level">➖</button>
-            <button id="mapBtnFit" type="button" title="Fit map">🎯</button>
-            <button id="mapBtnExpandAll" type="button" title="Expand all">🔼</button>
-            <button id="mapBtnCollapseAll" type="button" title="Collapse all">🔽</button>
-            <button id="mapBtnStyle" type="button" title="Map style">🎨</button>
+            <span class="mmeMapLevel" role="group" aria-label="Map level">
+              <button id="mapBtnLevelDown" type="button" title="Collapse one level" aria-label="Collapse one level">&minus;</button>
+              <span id="mapLevelLabel" aria-live="polite">Level</span>
+              <button id="mapBtnLevelUp" type="button" title="Expand one level" aria-label="Expand one level">+</button>
+            </span>
+            <button id="mapBtnFit" type="button" title="Fit map">Fit</button>
+            <button id="mapBtnExpandAll" type="button" title="Expand all">Expand all</button>
+            <button id="mapBtnCollapseAll" type="button" title="Collapse all">Fold all</button>
+            <button id="mapBtnStyle" type="button" title="Map style">Style &#9662;</button>
           </div>
 
           <svg id="mapSvg"></svg>
@@ -427,7 +431,7 @@ Project: Example project [10000 USD]
             title="Scroll HTML preview to top"
             aria-label="Scroll HTML preview to top"
           >
-            ⤒
+            Top
           </button>
         </div>
         <button

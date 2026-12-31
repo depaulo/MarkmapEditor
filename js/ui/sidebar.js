@@ -55,12 +55,12 @@
     none: [
       { id: 'new', icon: 'file-plus', label: 'New', primary: true, run: newNote, title: 'New note — Today or named (Alt+N; Alt+T = Today)' },
       { id: 'open-file', icon: 'folder-open', label: 'Open file', run: () => click('btnOpen'), title: 'Open one Markdown file on its own (standalone)' },
-      { id: 'open-ws', icon: 'folder', label: 'Open workspace', run: () => click('btnOpenWorkspace'), title: 'Open a workspace folder (notes, tasks, projects)' },
+      { id: 'open-ws', icon: 'folder', label: 'Workspace', run: () => click('btnOpenWorkspace'), title: 'Open a workspace folder (notes, tasks, projects)' },
     ],
     ws: [
       { id: 'new-note', icon: 'file-plus', label: 'New', primary: true, run: newNote, title: 'New note — Today or named (Alt+N; Alt+T = Today)' },
       { id: 'open-file', icon: 'folder-open', label: 'Open file', run: () => click('btnOpen'), title: 'Open a file outside the workspace' },
-      { id: 'open-ws', icon: 'folder', label: 'Open workspace', run: () => click('btnOpenWorkspace'), title: 'Open another workspace folder' },
+      { id: 'open-ws', icon: 'folder', label: 'Workspace', run: () => click('btnOpenWorkspace'), title: 'Open another workspace folder' },
     ],
   };
   let lastActionsKey = '';

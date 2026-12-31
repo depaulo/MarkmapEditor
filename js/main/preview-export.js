@@ -247,7 +247,10 @@ async function copyHtmlPreviewText() {
     return;
   }
 
-  const text = pane.innerText || pane.textContent || '';
+  // UI-A2: copy the document text, not the chips/cards added for display.
+  pane.classList.add('mmeCopying');
+  let text;
+  try { text = pane.innerText || pane.textContent || ''; } finally { pane.classList.remove('mmeCopying'); }
 
   try {
     await navigator.clipboard.writeText(text);
@@ -268,7 +271,8 @@ async function copyHtmlPreviewHtml() {
   }
 
   // IMG: copy the original ./assets paths, not the blob: URLs used for display.
-  const html = (globalThis.MME_IMG ? globalThis.MME_IMG.cleanHtml(pane) : pane.innerHTML) || '';
+  const plain = mmeStripReadDecorations(pane); // UI-A2: without display-only decorations
+  const html = (globalThis.MME_IMG ? globalThis.MME_IMG.cleanHtml(plain) : plain.innerHTML) || '';
 
   try {
     await navigator.clipboard.writeText(html);
