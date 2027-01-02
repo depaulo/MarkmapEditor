@@ -671,6 +671,15 @@ function parseVisibleHeaderFields(text) {
   return fields;
 }
 
+// UI-B2 — the ONE place where rendered HTML is put into a document surface (Read view or
+// HTML Preview): markup, source-line stamps, chips and Project cards. Both surfaces use it,
+// so what one shows the other shows too.
+function mmeApplyRendered(surface, html, markdown) {
+  surface.innerHTML = html;
+  mmeDecorateRendered(surface, markdown);
+  return surface;
+}
+
 // UI-A2 — display-only decorations on rendered documents (Read view and HTML Preview).
 // Adds header chips (type, date) and turns a "Project: Name [value CUR] [27Q3]" line
 // into a small card. The Markdown, the renderer and every export stay untouched:

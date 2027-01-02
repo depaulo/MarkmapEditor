@@ -34,8 +34,10 @@ const local = new URL(APP_URL).host;
   await page.evaluate(() => MME_NEWNOTE.openPlayground({ quiet: true }));
   await page.evaluate(() => { const t = '# H1b\n\n## Math $x^2$\n\n## Code\n\n```js\nconst a = 1;\n```\n'; if (window.__cmSetText) window.__cmSetText(t); else { md.value = t; md.dispatchEvent(new Event('input')); } });
   await page.evaluate(() => (typeof render === 'function' ? render('h1b test') : null));
-  await page.waitForTimeout(2500);
-  const map = await page.evaluate(() => ({ nodes: document.querySelectorAll('#mapSvg g.markmap-node').length, katex: !!window.katex, katexInMap: !!document.querySelector('#mapSvg .katex') }));
+  // wait for the map instead of a fixed pause: a slow machine draws it later (this check flaked once under load)
+  const readMap = () => page.evaluate(() => ({ nodes: document.querySelectorAll('#mapSvg g.markmap-node').length, katex: !!window.katex, katexInMap: !!document.querySelector('#mapSvg .katex') }));
+  let map = await readMap();
+  for (let i = 0; i < 150 && !(map.nodes >= 3 && map.katexInMap); i++) { await page.waitForTimeout(100); map = await readMap(); }
   check('map renders nodes', map.nodes >= 3, map);
   check('KaTeX loaded from vendor/ and used in the map', map.katex && map.katexInMap, map);
 

@@ -40,6 +40,8 @@ function renderDocumentModeTools() {
     editorControls.setAttribute('aria-hidden', isRead ? 'true' : 'false');
   }
 
+  globalThis.MME_READ_BAR?.sync?.(); // UI-B2: Top · Fullscreen · More ▾ belong to Read
+
   if (editToggle instanceof HTMLElement) {
     editToggle.hidden = isRead;
     editToggle.setAttribute('aria-hidden', isRead ? 'true' : 'false');
@@ -398,8 +400,7 @@ async function renderDocumentReadSurface(surface) {
     );
   }
 
-  surface.innerHTML = rendered;
-  mmeDecorateRendered(surface, markdown);
+  mmeApplyRendered(surface, rendered, markdown);
 
   return surface;
 }
@@ -480,6 +481,9 @@ async function switchToRead() {
   let readingPosition = 0;
 
   try {
+    // UI-B2: remember the SOURCE LINE first — hiding the Preview widens the editor and re-wraps its lines.
+    const readStartLine = globalThis.MME_DOC_SYNC?.capture?.('editor');
+    globalThis.MME_DOC_SURFACES?.beforeRead?.(); // the HTML Preview steps aside while Read is on
     readSurface = ensureDocumentReadSurface();
     globalThis.MME_DOC_SYNC?.wire?.(); // UI-A4: the Read surface is created on first use; attach its scroll listener now
 
@@ -506,9 +510,6 @@ async function switchToRead() {
     if (cmScroller instanceof HTMLElement) {
       readingPosition = _getScrollRatio(cmScroller);
     }
-    // UI-A4: remember the SOURCE LINE at the top of the editor (captured while it is visible).
-    const readStartLine = globalThis.MME_DOC_SYNC?.capture?.('editor');
-
     readSurface.hidden = false;
 
     readSurface.setAttribute('aria-hidden', 'false');
@@ -554,6 +555,7 @@ async function switchToRead() {
     documentMode = 'edit';
 
     renderWorkspaceDocumentModeControl?.();
+    globalThis.MME_DOC_SURFACES?.afterEdit?.(); // UI-B2: give the Preview back if Read had hidden it
 
     throw error;
   }
@@ -634,6 +636,9 @@ async function switchToEdit() {
 
   // ACT 5D.1 - restore Editor overlay controls in Edit; pencil reopens mutation panel
   renderDocumentModeTools();
+
+  // UI-B2: bring the HTML Preview back if Read had hidden it (it syncs to the editor line on show).
+  globalThis.MME_DOC_SURFACES?.afterEdit?.(readLine);
 
   return true;
 }

@@ -20,9 +20,10 @@
     "e2e:uia2": "node scripts/e2e-uia2.cjs",
     "e2e:sync": "node scripts/e2e-sync.cjs",
     "e2e:sbg": "node scripts/e2e-sbg.cjs",
+    "e2e:surf": "node scripts/e2e-surf.cjs",
     "vendor:fetch": "node scripts/vendor-fetch.cjs",
     "vendor:verify": "node scripts/vendor-fetch.cjs --verify",
-    "e2e": "npm run e2e:report && npm run e2e:c1 && npm run e2e:c1b && npm run e2e:k2 && npm run e2e:sb1 && npm run e2e:r2 && npm run e2e:h2 && npm run e2e:h3 && npm run e2e:img && npm run e2e:tpl && npm run e2e:h1b && npm run e2e:uia1 && npm run e2e:uia1b && npm run e2e:uia2 && npm run e2e:sync && npm run e2e:sbg",
+    "e2e": "npm run e2e:report && npm run e2e:c1 && npm run e2e:c1b && npm run e2e:k2 && npm run e2e:sb1 && npm run e2e:r2 && npm run e2e:h2 && npm run e2e:h3 && npm run e2e:img && npm run e2e:tpl && npm run e2e:h1b && npm run e2e:uia1 && npm run e2e:uia1b && npm run e2e:uia2 && npm run e2e:sync && npm run e2e:sbg && npm run e2e:surf",
     "check": "node --check sw.js && RELEASE_PARITY_STRICT_SW=1 node scripts/release-parity.cjs && node tests/report-task-rule.unit.cjs && node tests/task-context.unit.cjs && node tests/heading-path.unit.cjs && node tests/escape.unit.cjs && node tests/vendor-map.unit.cjs && npm run vendor:verify && npm run validate:quick && npm run e2e"
   },
   "devDependencies": {

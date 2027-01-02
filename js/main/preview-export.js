@@ -239,8 +239,13 @@ function constrainHtmlControlsToPane() {
   }
 }
 
-async function copyHtmlPreviewText() {
-  const pane = document.getElementById('htmlPane');
+// UI-B2: `surface` = a surface id ('htmlPane' | 'documentReadSurface'); click handlers call without one.
+function mmeSurfaceFromArg(surface) {
+  return document.getElementById(typeof surface === 'string' ? surface : 'htmlPane');
+}
+
+async function copyHtmlPreviewText(surface) {
+  const pane = mmeSurfaceFromArg(surface);
 
   if (!pane) {
     showToast?.('HTML preview not found', 'error', 1800);
@@ -262,8 +267,8 @@ async function copyHtmlPreviewText() {
   }
 }
 
-async function copyHtmlPreviewHtml() {
-  const pane = document.getElementById('htmlPane');
+async function copyHtmlPreviewHtml(surface) {
+  const pane = mmeSurfaceFromArg(surface);
 
   if (!pane) {
     showToast?.('HTML preview not found', 'error', 1800);

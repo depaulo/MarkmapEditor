@@ -17,6 +17,27 @@
   //   limitations?, helpTopic? (links to a Help topic ID).
   const RELEASES = Object.freeze([
     {
+      version: '0.9.18',
+      title: 'MarkmapEditor 0.9.18: Read and HTML Preview, one document surface',
+      summary: t`Read and the HTML Preview now behave as one. The same note is never shown twice, Read has the same action bar as the Preview, and links in Read open their notes.`,
+      expanded: false,
+      changes: [
+        { group: 'Read', items: [
+          'Links in the Read view now work: a [[wiki link]] opens its note and you stay in Read. Before, they looked like links but did nothing.',
+          'Read has the same bar as the HTML Preview: Top · Fullscreen · More ▾ (Copy text, Copy HTML, Export HTML), bottom right. Fullscreen shows the reading area across the window; Esc leaves it.',
+          'Copy text and Copy HTML from Read leave out the chips and the Project card, like the Preview does.',
+          'Links in Read and the Preview use your accent colour (the default blue was hard to read in dark mode).',
+        ] },
+        { group: 'One document, never twice', items: [
+          'Switching to Read while the HTML Preview is open hides the Preview for as long as Read is on. It comes back when you return to Edit. A Preview you closed yourself stays closed.',
+          'Showing the Preview while Read is on (Layout ▸ Review or Presentation) takes you back to Edit first.',
+          'Read always appears: if a layout had hidden the editor pane, Read shows it.',
+          'Your place is kept: the line at the top of the editor is the line at the top of Read, and back.',
+        ] },
+      ],
+      tryIt: 'Open a note with a [[link]], show the HTML Preview, switch to Read, click the link, then press Fullscreen and Esc.',
+    },
+    {
       version: '0.9.17',
       title: 'MarkmapEditor 0.9.17: One look for tasks and projects in the sidebar',
       summary: t`Current Document and the Workspace panels now use the same header, group, task and project rows. Same sizes, same count pill, same chevron; a Project is the same card in both places; Workspace tasks show their status as a dot. Nothing changes in what each click does.`,

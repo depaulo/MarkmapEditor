@@ -814,6 +814,37 @@
 
   // ---- HTML Preview integration ----
 
+  // UI-B2: the Read view handles wiki links exactly like the HTML Preview (it did nothing before).
+  let readLinksWired = false;
+  function wireReadSurfaceListener() {
+    if (readLinksWired) return;
+    readLinksWired = true;
+    const pick = (event) => {
+      const t = event.target;
+      const surface = t && t.closest && t.closest('#documentReadSurface');
+      const link = surface && t.closest('[data-wiki-target]');
+      return link && surface.contains(link) ? link : null;
+    };
+    document.addEventListener('click', async (event) => {
+      const link = pick(event);
+      if (!link) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const target = link.dataset.wikiTarget || '';
+      if (target) await openTarget(target);
+    });
+    document.addEventListener('auxclick', async (event) => {
+      if (event.button !== 1 && !isCmdOrCtrlClick(event)) return;
+      const link = pick(event);
+      if (!link) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const target = link.dataset.wikiTarget || '';
+      if (target) await openTarget(target);
+    });
+    safeLog('WikiLinks: Read surface listener wired');
+  }
+
   function wireHtmlPreviewListener() {
     const htmlPane = document.getElementById('htmlPane');
     if (!htmlPane) return;
@@ -972,6 +1003,7 @@
     const htmlReady = !!document.getElementById('htmlPane');
     safeLog('WikiLinks: wire requested cm=' + cmReady + ' html=' + htmlReady);
     wireHtmlPreviewListener();
+    wireReadSurfaceListener();
     ensureOpenWikiLinkButton();
     if (!cmReady) {
       safeLog('WikiLinks: wire deferred - CodeMirror extension not yet installed');

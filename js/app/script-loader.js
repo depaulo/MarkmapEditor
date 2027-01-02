@@ -165,6 +165,9 @@ function appendStylesheet(href) {
   // UI-A4 — one scroll/position model (editor, Read, HTML Preview, map).
   appendScript('./js/ui/doc-sync.js');
 
+  // UI-B2 — Read and the HTML Preview as one document surface (the "never twice" rule).
+  appendScript('./js/ui/doc-surfaces.js');
+
   // R-META2 — metadata template split. Load before templates-menu so
   // metadata/body composition helpers are available.
   appendScript('./js/templates/metadata-templates.js');

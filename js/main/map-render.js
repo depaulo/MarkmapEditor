@@ -759,8 +759,7 @@ function render(source = 'render()') {
       log(`${source}: begin`);
       await updateMindmap(source);
       if (htmlPane.style.display === 'block') {
-        htmlPane.innerHTML = await renderHtmlWithShiki(md.value);
-        mmeDecorateRendered(htmlPane, md.value);
+        mmeApplyRendered(htmlPane, await renderHtmlWithShiki(md.value), md.value);
         buildHtmlHeadingIndex();
         log(`${source}: HTML pane updated`);
         syncHtmlScrollToEditor('render html updated');
@@ -784,6 +783,9 @@ function showHtmlPreview() {
     return Promise.resolve(false);
   }
 
+  // UI-B2: the same document is never shown twice — if Read is on, go back to Edit first.
+  const leavingRead = globalThis.MME_DOC_SURFACES?.leaveReadForPreview?.() || null;
+
   htmlPane.style.display = 'block';
   // Synchronize the HTML controls with the logical state immediately, before
   // the async content render completes. This is the same final-state owner
@@ -795,7 +797,8 @@ function showHtmlPreview() {
   updateHtmlPreviewButtons();
   log('HTML view SHOW');
 
-  return renderHtmlWithShiki(md.value)
+  return (leavingRead ? leavingRead.catch(() => {}) : Promise.resolve())
+    .then(() => renderHtmlWithShiki(md.value))
     .then((html) => {
       // S1: guard against stale async render. If the HTML pane was closed while
       // rendering (e.g. splitter drag-open then quick Close), do not re-apply
@@ -804,8 +807,7 @@ function showHtmlPreview() {
         log?.('HTML Preview show skipped: pane closed during render');
         return false;
       }
-      htmlPane.innerHTML = html;
-      mmeDecorateRendered(htmlPane, md.value);
+      mmeApplyRendered(htmlPane, html, md.value);
       buildHtmlHeadingIndex();
       log('HTML pane refreshed');
       syncHtmlScrollToEditor('showHtmlPreview show');

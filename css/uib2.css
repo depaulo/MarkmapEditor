@@ -1,0 +1,51 @@
+/* UI-B2 — the Read view's action bar looks and sits exactly like the HTML Preview's. */
+#readOverlayControls {
+  position: absolute;
+  right: 22px;
+  bottom: 14px;
+  z-index: 44;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  padding: 7px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--toolbar-border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(6px);
+}
+#readOverlayControls[hidden] { display: none !important; }
+#readOverlayControls button {
+  height: 28px;
+  min-width: 30px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 12px/1 var(--mme-font-sans, system-ui, sans-serif);
+  white-space: nowrap;
+  background: var(--toolbar-bg);
+  color: var(--text);
+  border: 1px solid var(--toolbar-border);
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+#readOverlayControls button:hover { background: var(--menu-hover); }
+#readOverlayControls button:active { transform: translateY(1px); }
+#readOverlayControls button:focus-visible { outline: 2px solid var(--focus-ring, #1976d2); outline-offset: 2px; }
+html.dark #readOverlayControls { background: rgba(37, 37, 38, 0.88); }
+html.dark #readOverlayControls button { background: var(--btn-bg); border-color: var(--btn-border); color: var(--text); }
+html.dark #readOverlayControls button:hover { background: var(--btn-hover); }
+html.compact #readOverlayControls { right: 18px; bottom: 10px; padding: 5px; gap: 4px; }
+/* the last lines of a note stay readable above the bar */
+#documentReadSurface { padding-bottom: 72px; }
+
+/* links in both surfaces use the accent (the browser's default dark blue was unreadable in dark mode) */
+:is(#htmlPane, #documentReadSurface) a:not(.renderedHeadingAnchor) { color: var(--mme-accent, #1f7a72); }
+:is(#htmlPane, #documentReadSurface) a:not(.renderedHeadingAnchor):hover { text-decoration: underline; }
+
+/* Copy text reads the document, not the chips/cards — on both surfaces (the Preview rule lives in uia2.css) */
+#documentReadSurface.mmeCopying [data-mme-deco] { display: none !important; }
+#documentReadSurface.mmeCopying [data-mme-orig] { display: inline !important; }
