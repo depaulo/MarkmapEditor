@@ -2,16 +2,15 @@
 Update at the end of every ACT and every session. Keep under ~80 lines.
 
 ## Now
-- Version: 0.9.17 (sw.js APP_VERSION `markmap-journal-pwa-0.9.17-sidebar`)
+- Version: 0.9.18 (sw.js APP_VERSION `markmap-journal-pwa-0.9.18-surface`)
 - Branch: development · last accepted tag: accepted/0.9.5
 - Active ACT: none
-- Status: COMPLETE — UI-B1 (0.9.17) committed as 5599e89, pushed to development. All tests pass: release parity OK, unit tests pass, validate:quick 3/3, all e2e suites pass including e2e:sbg.
+- Status: COMPLETE — UI-B2 (0.9.18) committed as c989c30, pushed to development. All tests pass: release parity OK, unit tests pass, validate:quick 3/3, all e2e suites pass including e2e:surf.
 
 ## Next ACTs (in order)
-1. UI-B2 one rendered-document surface (Read = Preview)
-2. UI-B3 expanded views (Task Board, Projects, Report)
-3. UI-C
-4. 1.0 RC
+1. UI-B3 expanded views (Task Board, Projects, Report)
+2. UI-C
+3. 1.0 RC
 
 ## Done ACTs
 - U3 — Welcome + starter document (commit 5d03337)
@@ -40,6 +39,7 @@ Update at the end of every ACT and every session. Keep under ~80 lines.
 - UI-A2+A3 — Map controls, Read / HTML Preview, map branch outline (commit d44d21f)
 - UI-A4 — Scroll/position sync + instant theme (commit 146f76d)
 - UI-B1 — One grammar for tasks and projects in the sidebar (commit 5599e89)
+- UI-B2 — Read and the HTML Preview as one document surface (commit c989c30)
 
 UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
 
@@ -151,6 +151,10 @@ UI/UX revision plan: docs/ROADMAP.md → UI/UX revision for 1.0
   1. Light and dark, sidebar at your usual width: Current Document vs the Tasks and Projects panels look like one family (header, rows, pill).
   2. Tasks: Current Document keeps checkbox + editable priority; the Workspace panel shows a dot and file:line. Projects: the same card in both.
   3. "Workspace Knowledge" is complete; hover its count for "N files · N open tasks". Collapse Tasks: only title and count remain.
+- UI-B2:
+  1. Edit + HTML Preview open → Read: the Preview steps aside; → Edit: it comes back. Layout ▸ Review while in Read: you land in Edit with the Preview, never both.
+  2. In Read: click a [[link]] (you stay in Read on the linked note); Top; More ▾ ▸ Copy text / Copy HTML / Export HTML; Fullscreen, then Esc.
+  3. Light and dark: the bar and the links look right; a layout that hid the editor (Presentation) still shows Read.
 - H2b:
   1. Long note file names shorten with … (date visible).
   2. Back to Composer/Save turn accent on hover.

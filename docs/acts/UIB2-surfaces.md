@@ -24,10 +24,10 @@ tested in Chromium (full vendor/) before the kit was written.
 The two surfaces are still two elements (the Preview keeps its pane, splitter and registry); expanded views (UI-B3); Find inside Read.
 
 ## Steps
-- [ ] 1 patcher --check, apply, delete patcher
-- [ ] 2 npm run check — all PASS (incl. e2e:surf)
-- [ ] 3 commit feat(uib2) + push
-- [ ] 4 STATE.md + docs commit
+- [x] 1 patcher --check, apply, delete patcher
+- [x] 2 npm run check — all PASS (incl. e2e:surf)
+- [x] 3 commit feat(uib2) + push
+- [x] 4 STATE.md + docs commit
 - [ ] 5 Repomix without vendor (name = RepomixOutput-<sw version>.xml), NOT committed
 
 ## Owner checks
